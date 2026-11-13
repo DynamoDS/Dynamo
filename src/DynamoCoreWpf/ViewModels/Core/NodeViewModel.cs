@@ -734,7 +734,8 @@ namespace Dynamo.ViewModels
         {
             var change = NodeModel?.AIChange;
             var strength = AIHaloOpacity;
-            var breathes = change != null && change.Kind != AIChangeKind.Moved;
+            // Moved nodes never breathe. Neither does any node when Windows animation is off.
+            var breathes = change != null && change.Kind != AIChangeKind.Moved && AIHaloGlow.PrefersMotion();
             var dispatcher = DynamoViewModel?.UIDispatcher;
             bool changed;
             AIHaloGlow dropLater = null;
@@ -929,7 +930,7 @@ namespace Dynamo.ViewModels
 
             lock (aiHaloSync)
             {
-                var glow = AIHaloGlow.Create(AIHaloOpacity, change.Kind != AIChangeKind.Moved);
+                var glow = AIHaloGlow.Create(AIHaloOpacity, change.Kind != AIChangeKind.Moved && AIHaloGlow.PrefersMotion());
                 if (isAIHaloHovered)
                 {
                     glow.Hold();
