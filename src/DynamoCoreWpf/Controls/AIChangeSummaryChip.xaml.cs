@@ -20,6 +20,9 @@ namespace Dynamo.UI.Controls
         /// <summary>"Previous change".</summary>
         internal Button PreviousButton => previousButton;
 
+        /// <summary>The step count, such as "– of 1".</summary>
+        internal Button StepButton => stepButton;
+
         private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
             chip.DataContext = (e.NewValue as WorkspaceViewModel)?.AIChangeSummaryChip;
