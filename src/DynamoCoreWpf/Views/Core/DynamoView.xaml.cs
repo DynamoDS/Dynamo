@@ -1055,7 +1055,7 @@ namespace Dynamo.Controls
 
         /// <summary>
         /// Tab on the window selects neighbouring nodes, so it never reaches the summary chip.
-        /// Tab lands on Previous change, then moves to the step count and stays there.
+        /// Tab lands on Previous change, then the step count, then Next change, and stays there.
         /// </summary>
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
@@ -1080,7 +1080,11 @@ namespace Dynamo.Controls
             {
                 Keyboard.Focus(chip.StepButton);
             }
-            else if (!ReferenceEquals(Keyboard.FocusedElement, chip.StepButton))
+            else if (ReferenceEquals(Keyboard.FocusedElement, chip.StepButton))
+            {
+                Keyboard.Focus(chip.NextButton);
+            }
+            else if (!ReferenceEquals(Keyboard.FocusedElement, chip.NextButton))
             {
                 Keyboard.Focus(chip.PreviousButton);
             }
