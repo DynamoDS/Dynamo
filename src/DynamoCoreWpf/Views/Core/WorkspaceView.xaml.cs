@@ -357,111 +357,116 @@ namespace Dynamo.Views
 
         private bool TryGetRenderBounds(out Rect bounds)
         {
-            bounds = new Rect();
+            // Rect.Union ignores empty rects, and an empty rect takes the other rect's value.
+            bounds = Rect.Empty;
 
-            var initialized = false;
             var dragCanvas = WpfUtilities.ChildOfType<DragCanvas>(this);
             var childrenCount = VisualTreeHelper.GetChildrenCount(dragCanvas);
             for (int index = 0; index < childrenCount; ++index)
             {
-                ContentPresenter contentPresenter = VisualTreeHelper.GetChild(dragCanvas, index) as ContentPresenter;
-                if (contentPresenter.Children().Count() < 1) continue;
-
-                var firstChild = VisualTreeHelper.GetChild(contentPresenter, 0);
-
-                switch (firstChild.GetType().Name)
-                {
-                    case "NodeView":
-                    case "NoteView":
-                    case "ConnectorPinView":
-                    case "AnnotationView":
-                        break;
-
-                    // Until we completely removed InfoBubbleView (or fixed its broken 
-                    // size calculation), we will not be including it in our size 
-                    // calculation here. This means that the info bubble, if any, will 
-                    // still go beyond the boundaries of the final PNG file. I would 
-                    // prefer not to add this hack here as it introduces multiple issues 
-                    // (including NaN for Grid inside the view and the fix would be too 
-                    // ugly to type in). Suffice to say that InfoBubbleView is not 
-                    // included in the size calculation for screen capture (work-around 
-                    // should be obvious).
-                    // 
-                    // case "InfoBubbleView":
-                    //     child = WpfUtilities.ChildOfType<Grid>(child);
-                    //     break;
-
-                    // We do not take anything other than those above 
-                    // into consideration when the canvas size is measured.
-                    // Wires are the exception: their template root has no view type of its own.
-                    default:
-                        if (!(contentPresenter.Content is ConnectorViewModel)) continue;
-                        break;
-                }
-
-                var connectorViewModel = contentPresenter.Content as ConnectorViewModel;
-
-                // Wires that are not drawn must not grow the image: wires inside a collapsed
-                // group, and wires the user hid that are not temporarily shown.
-                if (connectorViewModel != null &&
-                    (connectorViewModel.IsCollapsed ||
-                     (connectorViewModel.IsHidden && !connectorViewModel.IsTemporarilyDisplayed)))
-                {
-                    continue;
-                }
-
-                if (contentPresenter.Content is ConnectorPinViewModel pinViewModel &&
-                    (pinViewModel.IsCollapsed ||
-                     (pinViewModel.IsHidden && !pinViewModel.IsTemporarilyVisible)))
-                {
-                    continue;
-                }
-
-                Rect childBounds;
-                if (connectorViewModel != null)
-                {
-                    // Measure a wire by its curve, not by what is drawn. The drawn wire includes a
-                    // transparent, wider copy used for clicking, which gets thicker as the user zooms
-                    // out and would add empty margin to the export. The padding covers the 3px line
-                    // and the end dots. Pins on the wire are measured as their own canvas items.
-                    childBounds = connectorViewModel.ComputedBezierPathGeometry?.Bounds ?? Rect.Empty;
-                    if (!childBounds.IsEmpty)
-                    {
-                        childBounds.Inflate(ConnectorCurveBoundsPadding, ConnectorCurveBoundsPadding);
-                    }
-                }
-                else
-                {
-                    childBounds = VisualTreeHelper.GetDescendantBounds(contentPresenter as Visual);
-                }
-
-                if (childBounds.IsEmpty) continue;
-
-                // Presenter-local bounds, moved onto the canvas. Wires sit at Left/Top 0.
-                // Canvas draws an item with no Left/Top at 0, so treat a missing value the same way.
-                var left = (double)contentPresenter.GetValue(Canvas.LeftProperty);
-                var top = (double)contentPresenter.GetValue(Canvas.TopProperty);
-                childBounds.Offset(double.IsNaN(left) ? 0 : left, double.IsNaN(top) ? 0 : top);
-
-                if (initialized)
-                {
-                    bounds.Union(childBounds);
-                }
-                else
-                {
-                    initialized = true;
-                    bounds = childBounds;
-                }
+                var contentPresenter = VisualTreeHelper.GetChild(dragCanvas, index) as ContentPresenter;
+                bounds.Union(GetExportBounds(contentPresenter));
             }
 
             // Nothing found in the canvas, bail out.
-            if (!initialized) return false;
+            if (bounds.IsEmpty) return false;
 
             // Add padding to the edge and make them multiples of two (pad 10px on each side).
             bounds.Width = 20 + ((((int)Math.Ceiling(bounds.Width)) + 1) & ~0x01);
             bounds.Height = 20 + ((((int)Math.Ceiling(bounds.Height)) + 1) & ~0x01);
 
             return true;
+        }
+
+        /// <summary>
+        /// Returns the canvas bounds of one workspace item for the image export,
+        /// or <see cref="Rect.Empty"/> when the item does not count towards the export size.
+        /// </summary>
+        private static Rect GetExportBounds(ContentPresenter contentPresenter)
+        {
+            if (contentPresenter == null || !contentPresenter.Children().Any()) return Rect.Empty;
+            if (!IsMeasuredForExport(contentPresenter) || !IsDrawn(contentPresenter.Content)) return Rect.Empty;
+
+            var itemBounds = contentPresenter.Content is ConnectorViewModel connectorViewModel
+                ? GetConnectorCurveBounds(connectorViewModel)
+                : VisualTreeHelper.GetDescendantBounds(contentPresenter);
+            if (itemBounds.IsEmpty) return Rect.Empty;
+
+            // Presenter-local bounds, moved onto the canvas. Wires sit at Left/Top 0.
+            // Canvas draws an item with no Left/Top at 0, so treat a missing value the same way.
+            var left = (double)contentPresenter.GetValue(Canvas.LeftProperty);
+            var top = (double)contentPresenter.GetValue(Canvas.TopProperty);
+            itemBounds.Offset(double.IsNaN(left) ? 0 : left, double.IsNaN(top) ? 0 : top);
+
+            return itemBounds;
+        }
+
+        /// <summary>
+        /// Whether this kind of workspace item counts towards the export size.
+        /// </summary>
+        private static bool IsMeasuredForExport(ContentPresenter contentPresenter)
+        {
+            switch (VisualTreeHelper.GetChild(contentPresenter, 0).GetType().Name)
+            {
+                case "NodeView":
+                case "NoteView":
+                case "ConnectorPinView":
+                case "AnnotationView":
+                    return true;
+
+                // Until we completely removed InfoBubbleView (or fixed its broken 
+                // size calculation), we will not be including it in our size 
+                // calculation here. This means that the info bubble, if any, will 
+                // still go beyond the boundaries of the final PNG file. I would 
+                // prefer not to add this hack here as it introduces multiple issues 
+                // (including NaN for Grid inside the view and the fix would be too 
+                // ugly to type in). Suffice to say that InfoBubbleView is not 
+                // included in the size calculation for screen capture (work-around 
+                // should be obvious).
+                // 
+                // case "InfoBubbleView":
+                //     child = WpfUtilities.ChildOfType<Grid>(child);
+                //     break;
+
+                // We do not take anything other than those above 
+                // into consideration when the canvas size is measured.
+                // Wires are the exception: their template root has no view type of its own.
+                default:
+                    return contentPresenter.Content is ConnectorViewModel;
+            }
+        }
+
+        /// <summary>
+        /// Wires and pins that are not drawn must not grow the image: those inside a collapsed
+        /// group, and hidden ones that are not temporarily shown.
+        /// </summary>
+        private static bool IsDrawn(object content)
+        {
+            switch (content)
+            {
+                case ConnectorViewModel wire:
+                    return !wire.IsCollapsed && (!wire.IsHidden || wire.IsTemporarilyDisplayed);
+                case ConnectorPinViewModel pin:
+                    return !pin.IsCollapsed && (!pin.IsHidden || pin.IsTemporarilyVisible);
+                default:
+                    return true;
+            }
+        }
+
+        /// <summary>
+        /// Measures a wire by its curve, not by what is drawn. The drawn wire includes a
+        /// transparent, wider copy used for clicking, which gets thicker as the user zooms
+        /// out and would add empty margin to the export. The padding covers the 3px line
+        /// and the end dots. Pins on the wire are measured as their own canvas items.
+        /// </summary>
+        private static Rect GetConnectorCurveBounds(ConnectorViewModel connectorViewModel)
+        {
+            var curveBounds = connectorViewModel.ComputedBezierPathGeometry?.Bounds ?? Rect.Empty;
+            if (!curveBounds.IsEmpty)
+            {
+                curveBounds.Inflate(ConnectorCurveBoundsPadding, ConnectorCurveBoundsPadding);
+            }
+            return curveBounds;
         }
 
         private static bool IsRenderBoundsValidForExport(Rect bounds)
