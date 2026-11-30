@@ -6,7 +6,10 @@
              xmlns:p="clr-namespace:Dynamo.Wpf.Properties"
              DataContextChanged="OnDataContextChanged"
              MouseDown="OnMouseButton"
-             MouseUp="OnMouseButton">
+             MouseUp="OnMouseButton"
+             Focusable="False"
+             IsTabStop="False"
+             KeyboardNavigation.TabNavigation="Continue">
     <!-- AI summary chip (DYN-11011). DataContext: AIChangeSummaryChipViewModel. -->
     <UserControl.Resources>
         <ResourceDictionary>
@@ -76,10 +79,12 @@
             <StackPanel x:Name="stepper"
                         Orientation="Horizontal"
                         Visibility="{Binding CanShow, Converter={StaticResource BooleanToVisibilityCollapsedConverter}}">
-                <Button Content="&#x2039;"
+                <Button x:Name="previousButton"
+                        Content="&#x2039;"
                         Command="{Binding PreviousCommand}"
                         AutomationProperties.Name="{x:Static p:Resources.AIChangeSummaryChipPrevious}"
-                        Style="{StaticResource ChipButton}">
+                        Style="{StaticResource ChipButton}"
+                        GotKeyboardFocus="OnChipButtonGotKeyboardFocus">
                     <Button.Foreground>
                         <SolidColorBrush Color="{StaticResource AIPurple300}" />
                     </Button.Foreground>
