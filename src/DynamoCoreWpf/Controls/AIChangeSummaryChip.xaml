@@ -142,14 +142,17 @@
                     <SolidColorBrush Color="{StaticResource AIPurple300}" />
                 </Button.Foreground>
             </Button>
-            <Button Content="{x:Static p:Resources.AIChangeSummaryChipUndoAll}"
+            <Button x:Name="undoAllButton"
+                    Content="{x:Static p:Resources.AIChangeSummaryChipUndoAll}"
+                    AutomationProperties.Name="{x:Static p:Resources.AIChangeSummaryChipUndoAll}"
                     Command="{Binding UndoAllCommand}"
                     Foreground="{StaticResource DefaultFontColorBrush}"
                     Style="{StaticResource ChipButton}"
                     Margin="8,0,0,0"
                     Visibility="{Binding ShowUndoAll, Converter={StaticResource BooleanToVisibilityCollapsedConverter}}"
                     ToolTipService.ShowOnDisabled="True"
-                    AutomationProperties.HelpText="{Binding UndoAllToolTip}">
+                    AutomationProperties.HelpText="{Binding UndoAllToolTip}"
+                    GotKeyboardFocus="OnChipButtonGotKeyboardFocus">
                 <Button.ToolTip>
                     <ToolTip Content="{Binding UndoAllToolTip}" Style="{StaticResource GenericToolTipLight}" />
                 </Button.ToolTip>
