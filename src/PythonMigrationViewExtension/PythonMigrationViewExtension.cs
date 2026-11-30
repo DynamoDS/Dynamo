@@ -426,42 +426,69 @@ namespace Dynamo.PythonMigration
             {
                 acceptAll = () => acceptedNodes[node.GUID] = e.TurnId;
             }
-            var viewModel = PythonScriptConflictViewModel.Create(node, e, DynamoViewModel, acceptAll);
-
-            var window = new BaseDiffViewer(viewModel)
+            BaseDiffViewer window = null;
+            try
             {
-                Owner = LoadedParams.DynamoWindow
-            };
+                var viewModel = PythonScriptConflictViewModel.Create(node, e, DynamoViewModel, acceptAll);
 
-            var closed = false;
-            pythonReviewWindows[node.GUID] = window;
-            window.Closed += (_, _) =>
-            {
-                closed = true;
-                viewModel.OnWindowClosed();
-                if (pythonReviewWindows.TryGetValue(node.GUID, out var current) &&
-                    ReferenceEquals(current, window))
+                window = new BaseDiffViewer(viewModel);
+                window.Owner = LoadedParams.DynamoWindow;
+
+                var closed = false;
+                pythonReviewWindows[node.GUID] = window;
+                window.Closed += (_, _) =>
                 {
-                    pythonReviewWindows.Remove(node.GUID);
-                }
-            };
-
-            // The assistant stopped waiting.
-            if (e.Approval != null && e.CancellationToken.CanBeCanceled)
-            {
-                var registration = e.CancellationToken.Register(
-                    () => window.Dispatcher.BeginInvoke(new Action(() =>
+                    closed = true;
+                    viewModel.OnWindowClosed();
+                    if (pythonReviewWindows.TryGetValue(node.GUID, out var current) &&
+                        ReferenceEquals(current, window))
                     {
-                        if (!closed)
-                        {
-                            window.Close();
-                        }
-                    })));
-                window.Closed += (_, _) => registration.Dispose();
-            }
+                        pythonReviewWindows.Remove(node.GUID);
+                    }
+                };
 
-            // Non-blocking: the user may keep working.
-            window.Show();
+                // The assistant stopped waiting.
+                if (e.Approval != null && e.CancellationToken.CanBeCanceled)
+                {
+                    var registration = e.CancellationToken.Register(
+                        () => window.Dispatcher.BeginInvoke(new Action(() =>
+                        {
+                            if (!closed)
+                            {
+                                window.Close();
+                            }
+                        })));
+                    window.Closed += (_, _) => registration.Dispose();
+                }
+
+                // Non-blocking: the user may keep working.
+                window.Show();
+            }
+            catch (Exception ex)
+            {
+                // Complete the approval so nothing waits on it, and rethrow so the caller reports that
+                // the window could not be shown rather than a Reject.
+                DynamoViewModel?.Model?.Logger?.Log($"Could not show the Python review window: {ex.Message}");
+                if (window != null)
+                {
+                    if (pythonReviewWindows.TryGetValue(node.GUID, out var current) && ReferenceEquals(current, window))
+                    {
+                        pythonReviewWindows.Remove(node.GUID);
+                    }
+
+                    try
+                    {
+                        window.Close();
+                    }
+                    catch (Exception closeEx)
+                    {
+                        DynamoViewModel?.Model?.Logger?.Log($"Could not close the Python review window: {closeEx.Message}");
+                    }
+                }
+
+                e.Approval?.TrySetResult(false);
+                throw;
+            }
         }
 
         /// <summary>
