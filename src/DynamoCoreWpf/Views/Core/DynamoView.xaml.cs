@@ -1055,13 +1055,20 @@ namespace Dynamo.Controls
 
         /// <summary>
         /// Tab on the window selects neighbouring nodes, so it never reaches the summary chip.
-        /// Tab lands on Previous change, then the step count, then Next change, then Undo all.
-        /// The next Tab leaves. If Undo all cannot run, the next Tab after Next change leaves.
+        /// Tab lands on Previous change, then the step count, then Next change, then Undo all, and the next Tab leaves.
+        /// Shift+Tab walks back and leaves from Previous change.
         /// </summary>
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
             base.OnPreviewKeyDown(e);
-            if (e.Handled || e.Key != Key.Tab || Keyboard.Modifiers != System.Windows.Input.ModifierKeys.None)
+            if (e.Handled || e.Key != Key.Tab)
+            {
+                return;
+            }
+
+            var forward = Keyboard.Modifiers == System.Windows.Input.ModifierKeys.None;
+            var backward = Keyboard.Modifiers == System.Windows.Input.ModifierKeys.Shift;
+            if (!forward && !backward)
             {
                 return;
             }
@@ -1077,33 +1084,57 @@ namespace Dynamo.Controls
                 return;
             }
 
-            if (ReferenceEquals(Keyboard.FocusedElement, chip.PreviousButton))
+            var stops = ChipTabStops(chip);
+            if (stops.Count == 0)
             {
-                Keyboard.Focus(chip.StepButton);
+                return;
             }
-            else if (ReferenceEquals(Keyboard.FocusedElement, chip.StepButton))
+
+            var current = -1;
+            for (var i = 0; i < stops.Count; i++)
             {
-                Keyboard.Focus(chip.NextButton);
+                if (ReferenceEquals(Keyboard.FocusedElement, stops[i]))
+                {
+                    current = i;
+                    break;
+                }
             }
-            else if (ReferenceEquals(Keyboard.FocusedElement, chip.NextButton))
+
+            if (current < 0)
             {
-                if (!chip.UndoAllButton.IsVisible || !chip.UndoAllButton.IsEnabled)
+                if (!forward)
                 {
                     return;
                 }
 
-                Keyboard.Focus(chip.UndoAllButton);
-            }
-            else if (ReferenceEquals(Keyboard.FocusedElement, chip.UndoAllButton))
-            {
-                return;
+                Keyboard.Focus(stops[0]);
             }
             else
             {
-                Keyboard.Focus(chip.PreviousButton);
+                var next = forward ? current + 1 : current - 1;
+                if (next < 0 || next >= stops.Count)
+                {
+                    return;
+                }
+
+                Keyboard.Focus(stops[next]);
             }
 
             e.Handled = true;
+        }
+
+        private static List<Button> ChipTabStops(AIChangeSummaryChip chip)
+        {
+            var stops = new List<Button>();
+            foreach (var button in new[] { chip.PreviousButton, chip.StepButton, chip.NextButton, chip.UndoAllButton })
+            {
+                if (button != null && button.IsVisible && button.IsEnabled)
+                {
+                    stops.Add(button);
+                }
+            }
+
+            return stops;
         }
 
         private static bool IsTypingInSummaryChip(DependencyObject element)
