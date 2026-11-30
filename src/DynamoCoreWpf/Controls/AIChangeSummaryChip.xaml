@@ -118,10 +118,12 @@
                         Style="{StaticResource ChipStep}"
                         Foreground="{StaticResource DarkThemeBodyMediumBrush}"
                         GotKeyboardFocus="OnChipButtonGotKeyboardFocus" />
-                <Button Content="&#x203A;"
+                <Button x:Name="nextButton"
+                        Content="&#x203A;"
                         Command="{Binding NextCommand}"
                         AutomationProperties.Name="{x:Static p:Resources.AIChangeSummaryChipNext}"
-                        Style="{StaticResource ChipButton}">
+                        Style="{StaticResource ChipButton}"
+                        GotKeyboardFocus="OnChipButtonGotKeyboardFocus">
                     <Button.Foreground>
                         <SolidColorBrush Color="{StaticResource AIPurple300}" />
                     </Button.Foreground>
