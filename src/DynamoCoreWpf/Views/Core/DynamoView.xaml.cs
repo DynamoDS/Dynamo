@@ -400,19 +400,29 @@ namespace Dynamo.Controls
         private void OnRequestExportWorkSpaceAsImage(object parameter)
         {
             var workspace = this.ChildOfType<WorkspaceView>();
-            WorkspaceView.ExportImageResult isCurrentWorkSpaceValidForImage = workspace.IsWorkSpaceRenderValidAsImage(true);
+            Mouse.OverrideCursor = Cursors.Wait;
+            try
+            {
+                WorkspaceView.ExportImageResult isCurrentWorkSpaceValidForImage = workspace.ValidateAndCacheWorkspaceRender();
+                Mouse.OverrideCursor = null;
 
-            if (isCurrentWorkSpaceValidForImage == WorkspaceView.ExportImageResult.IsValidAsImage)
-            {
-                dynamoViewModel.ShowSaveImageDialogAndSave(parameter);
+                if (isCurrentWorkSpaceValidForImage == WorkspaceView.ExportImageResult.IsValidAsImage)
+                {
+                    dynamoViewModel.ShowSaveImageDialogAndSave(parameter);
+                }
+                else if (isCurrentWorkSpaceValidForImage == WorkspaceView.ExportImageResult.EmptyDrawing)
+                {
+                    dynamoViewModel.ToastManager?.CreateRealTimeInfoWindow(Res.CantExportWorkspaceAsImageEmptyMessage, true);
+                }
+                else if (isCurrentWorkSpaceValidForImage == WorkspaceView.ExportImageResult.NotValidAsImage)
+                {
+                    dynamoViewModel.ToastManager?.CreateRealTimeInfoWindow(Res.CantExportWorkspaceAsImageNotValidMessage, true);
+                }
             }
-            else if (isCurrentWorkSpaceValidForImage == WorkspaceView.ExportImageResult.EmptyDrawing)
+            finally
             {
-                dynamoViewModel.ToastManager?.CreateRealTimeInfoWindow(Res.CantExportWorkspaceAsImageEmptyMessage, true);
-            }
-            else if (isCurrentWorkSpaceValidForImage == WorkspaceView.ExportImageResult.NotValidAsImage)
-            {
-                dynamoViewModel.ToastManager?.CreateRealTimeInfoWindow(Res.CantExportWorkspaceAsImageNotValidMessage, true);
+                Mouse.OverrideCursor = null;
+                workspace.ClearRenderCache();
             }
         }
 
@@ -2007,7 +2017,9 @@ namespace Dynamo.Controls
         private void DynamoViewModelRequestSaveImage(object sender, ImageSaveEventArgs e)
         {
             var workspace = this.ChildOfType<WorkspaceView>();
-            workspace.IsWorkSpaceRenderValidAsImage(false, e.Path);
+
+            // Uses the image drawn during validation, or draws it now if there is none.
+            e.Success = workspace.SaveCachedWorkspaceRender(e.Path) == WorkspaceView.ExportImageResult.IsValidAsImage;
         }
 
         private void DynamoViewModelRequestSave3DImage(object sender, ImageSaveEventArgs e)

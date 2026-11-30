@@ -3959,11 +3959,14 @@ namespace Dynamo.ViewModels
 
         public void SaveImage(object parameters)
         {
-            OnRequestSaveImage(this, new ImageSaveEventArgs(parameters.ToString()));
+            var args = new ImageSaveEventArgs(parameters.ToString());
+            OnRequestSaveImage(this, args);
 
-            string message = String.Concat(WpfResources.ExportWorkspaceAsImage, parameters.ToString());
-
-            ToastManager?.CreateRealTimeInfoWindow(message, true);
+            if (args.Success)
+            {
+                string message = String.Concat(WpfResources.ExportWorkspaceAsImage, parameters.ToString());
+                ToastManager?.CreateRealTimeInfoWindow(message, true);
+            }
 
             Dynamo.Logging.Analytics.TrackTaskCommandEvent("ImageCapture",
                 "NodeCount", CurrentSpace.Nodes.Count());
