@@ -88,7 +88,7 @@
             <returns name="color">Výsledek barvy z násobení</returns>
         </member>
         <member name="M:DSCore.Color.Divide(DSCore.Color,System.Double)">
-            <summary>Vydělte vstupní barvu číselným dělitelem a vytvořte jasnější barvu a odeberte barevný nádech.</summary>
+            <summary>Vydělte vstupní barvu číselným dělitelem, tím vytvořte jasnější barvu a odeberte barevný nádech.</summary>
             <param name="color">Barva k dělení</param>
             <param name="dividend">Hodnota dělitele</param>
             <returns name="color">Výsledek barvy z dělení</returns>

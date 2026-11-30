@@ -82,13 +82,13 @@
             <returns name="color">Farbergebnis durch Addition zweier Farben</returns>
         </member>
         <member name="M:DSCore.Color.Multiply(DSCore.Color,System.Double)">
-            <summary>Multipliziert eine eingegebene Farbe mit einem numerischen Multiplikator, um eine dunklere Farbe zu erhalten. Der Alpha-Wert der eingegebenen Farbe muss kleiner sein als 255.</summary>
+            <summary>Multipliziert eine eingegebene Farbe mit einem numerischen Multiplikator, um eine hellere Farbe zu erhalten. Dabei muss der Alpha-Wert der eingegebenen Farbe kleiner sein als 255.</summary>
             <param name="color">Zu multiplizierende Farbe</param>
             <param name="multiplier">Multiplikatorwert</param>
             <returns name="color">Farbergebnis durch Multiplikation</returns>
         </member>
         <member name="M:DSCore.Color.Divide(DSCore.Color,System.Double)">
-            <summary>Teilt eine eingegebene Farbe durch einen numerischen Divisor, um eine hellere Farbe zu erhalten und die Farbtönung zu entfernen.</summary>
+            <summary>Teilt eine eingegebene Farbe durch einen numerischen Divisor, um eine dunklere Farbe zu erhalten und die Farbtönung zu entfernen</summary>
             <param name="color">Zu teilende Farbe</param>
             <param name="dividend">Dividend-Wert</param>
             <returns name="color">Farbergebnis durch Teilung</returns>

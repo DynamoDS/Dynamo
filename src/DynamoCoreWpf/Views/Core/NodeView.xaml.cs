@@ -82,8 +82,17 @@ namespace Dynamo.Controls
 
         private void NodeView_MouseLeave(object sender, MouseEventArgs e)
         {
+            // Leaving the node lets its glow run on
+            viewModel?.SetAIHaloHovered(false);
+
             if (viewModel != null && viewModel.OnMouseLeave != null)
                 viewModel.OnMouseLeave();
+        }
+
+        private void NodeView_MouseEnter(object sender, MouseEventArgs e)
+        {
+            // Hovering the node holds its glow at its current value
+            viewModel?.SetAIHaloHovered(true);
         }
 
         internal PreviewControl PreviewControl
@@ -129,6 +138,9 @@ namespace Dynamo.Controls
         private Rectangle nodeBackground;
         private Grid aiHalo;
         private Brush nodeBorderBrushWithoutHalo;
+        private AnimationClock aiHaloClock;
+        private AIHaloGlow aiHaloClockGlow;
+        private int aiHaloClockVersion;
         private Grid aiBadge;
         private ItemsControl outputPortControl;
         private Button optionsButton;
@@ -192,10 +204,14 @@ namespace Dynamo.Controls
         private static SolidColorBrush nodeTransientOverlayColor = SharedDictionaryManager.DynamoColorsAndBrushesDictionary["NodeTransientOverlayColor"] as SolidColorBrush;
         private static SolidColorBrush nodeAITouchedHaloBrush = SharedDictionaryManager.DynamoColorsAndBrushesDictionary["NodeAITouchedHaloBrush"] as SolidColorBrush;
 
-        // AI-touched halo - a glow that extends 8px past the node edge with an 18px Figma layer blur.
-        // Figma's layer blur value is twice the Gaussian standard deviation (18 -> 9),
-        // and WPF's BlurEffect uses a standard deviation of about Radius/3, so a radius of 27 gives the same falloff
+        // AI-touched halo. On a default node the glow extends 8px past the edge. A frozen node or a
+        // node with preview off already draws its own border, so the glow moves out to 16px and sits
+        // outside that border (DYN-11001). Figma's layer blur value is twice the Gaussian standard
+        // deviation (18 -> 9), and WPF's BlurEffect uses a standard deviation of about Radius/3, so a
+        // radius of 27 gives the same falloff.
+        private const double AIHaloNodeCornerRadius = 8;
         private const double AIHaloSpread = 8;
+        private const double AIHaloSpreadOutsideStateBorder = 16;
         private const double AIHaloBlurRadius = 27;
         private static readonly BlurEffect aiHaloBlur = new BlurEffect
         {
@@ -1363,6 +1379,13 @@ namespace Dynamo.Controls
             ViewModel.NodeLogic.PropertyChanged -= NodeLogic_PropertyChanged;
             ViewModel.NodeModel.ConnectorAdded -= NodeModel_ConnectorAdded;
             MouseLeave -= NodeView_MouseLeave;
+            MouseEnter -= NodeView_MouseEnter;
+
+            // A view that goes away under the mouse gets no MouseLeave; let the glow run on
+            ViewModel.SetAIHaloHovered(false);
+
+            // The glow lives on the view model; a rebuilt view resumes it
+            StopAIHaloAnimation();
 
             nameBackground.MouseDown -= NameBlock_OnMouseDown;
             EditableNameBox.LostFocus -= EditableNameBox_OnLostFocus;
@@ -1545,6 +1568,7 @@ namespace Dynamo.Controls
             ViewModel.NodeLogic.PropertyChanged += NodeLogic_PropertyChanged;
             ViewModel.NodeModel.ConnectorAdded += NodeModel_ConnectorAdded;
             MouseLeave += NodeView_MouseLeave;
+            MouseEnter += NodeView_MouseEnter;
 
             // The node may already carry an AI change record, for example when its view is rebuilt
             UpdateAIHalo();
@@ -1553,7 +1577,9 @@ namespace Dynamo.Controls
 
         private void ViewModel_PropertyChanged(object sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(NodeViewModel.AIHaloOpacity))
+            if (e.PropertyName == nameof(NodeViewModel.AIHaloGlow)
+                || e.PropertyName == nameof(NodeViewModel.IsFrozen)
+                || e.PropertyName == nameof(NodeViewModel.IsVisible))
             {
                 UpdateAIHalo();
             }
@@ -1568,7 +1594,15 @@ namespace Dynamo.Controls
         /// </summary>
         internal FrameworkElement AIHalo => aiHalo;
 
-        private void UpdateAIHalo()
+        /// <summary>
+        /// The clock playing the halo's glow, or null when none is playing. Exposed for tests.
+        /// </summary>
+        internal AnimationClock AIHaloClock => aiHaloClock;
+
+        /// <summary>
+        /// Shows, plays, resumes or hides the halo to match the view model's glow. Internal for tests.
+        /// </summary>
+        internal void UpdateAIHalo()
         {
             if (!Dispatcher.CheckAccess())
             {
@@ -1576,16 +1610,49 @@ namespace Dynamo.Controls
                 return;
             }
 
-            var opacity = ViewModel?.AIHaloOpacity ?? 0;
-            if (opacity <= 0)
+            var glow = ViewModel?.AIHaloGlow;
+
+            // No glow, still waiting to come on screen, or faded out: no halo
+            if (glow == null || !glow.IsGlowing)
             {
-                if (aiHalo != null)
-                {
-                    aiHalo.Visibility = Visibility.Collapsed;
-                    nodeBorder.BorderBrush = nodeBorderBrushWithoutHalo;
-                }
+                HideAIHalo();
                 return;
             }
+
+            var version = glow.Version;
+            if (aiHaloClock == null || !ReferenceEquals(aiHaloClockGlow, glow) || aiHaloClockVersion != version)
+            {
+                PlayAIHalo(glow, version);
+            }
+
+            // Freeze and preview-off change the spread without starting a new glow.
+            if (aiHalo != null)
+            {
+                ApplyAIHaloSpread();
+            }
+
+            // Hover holds the halo at its current value; leaving lets it run on from there. The
+            // glow's clock is the reference, so the halo matches it after every hold.
+            var controller = aiHaloClock?.Controller;
+            if (controller == null) return;
+
+            controller.Seek(glow.Elapsed, TimeSeekOrigin.BeginTime);
+            if (glow.IsHeld)
+            {
+                controller.Pause();
+            }
+            else
+            {
+                controller.Resume();
+            }
+        }
+
+        private void PlayAIHalo(AIHaloGlow glow, int version)
+        {
+            // Restart from the current opacity so the halo never blinks off; a rebuilt view reuses it.
+            var currentOpacity = aiHalo?.Visibility == Visibility.Visible ? aiHalo.Opacity : 0;
+            var startOpacity = glow.StartOpacityFor(version, currentOpacity);
+            StopAIHaloAnimation();
 
             if (aiHalo == null)
             {
@@ -1594,13 +1661,71 @@ namespace Dynamo.Controls
                 grid.Children.Add(aiHalo);
             }
 
-            aiHalo.Opacity = opacity;
-            aiHalo.Visibility = Visibility.Visible;
+            // Base value until the animation's first frame, so the halo never flashes at full strength
+            aiHalo.Opacity = startOpacity;
+            ApplyAIHaloSpread();
 
             // The node's 1px border is drawn in the canvas colour. Over the halo it would show as a
             // pale ring between the node and the glow, so it is hidden while the halo is on. The
             // border keeps its thickness, so the node's size and layout do not change.
+            aiHalo.Visibility = Visibility.Visible;
             nodeBorder.BorderBrush = Brushes.Transparent;
+
+            // Only the opacity animates. The blurred glow is a cached bitmap, so this never re-blurs.
+            var clock = glow.CreateAnimation(startOpacity).CreateClock();
+            clock.Completed += AIHaloClock_Completed;
+            aiHaloClock = clock;
+            aiHaloClockGlow = glow;
+            aiHaloClockVersion = version;
+            aiHalo.ApplyAnimationClock(UIElement.OpacityProperty, clock);
+        }
+
+        private void AIHaloClock_Completed(object sender, EventArgs e)
+        {
+            // Ignore a glow that was replaced before it finished
+            if (ReferenceEquals(sender, aiHaloClock))
+            {
+                HideAIHalo();
+            }
+        }
+
+        private void HideAIHalo()
+        {
+            StopAIHaloAnimation();
+
+            if (aiHalo != null && aiHalo.Visibility != Visibility.Collapsed)
+            {
+                aiHalo.Visibility = Visibility.Collapsed;
+                nodeBorder.BorderBrush = nodeBorderBrushWithoutHalo;
+            }
+        }
+
+        private void StopAIHaloAnimation()
+        {
+            if (aiHaloClock == null) return;
+
+            aiHaloClock.Completed -= AIHaloClock_Completed;
+            aiHaloClock.Controller?.Stop();
+            aiHalo?.ApplyAnimationClock(UIElement.OpacityProperty, null);
+            aiHaloClock = null;
+            aiHaloClockGlow = null;
+        }
+
+        /// <summary>
+        /// Puts the glow 8px outside a default node, or 16px when the node already draws a frozen or
+        /// preview-off border, so the glow sits outside that border.
+        /// </summary>
+        private void ApplyAIHaloSpread()
+        {
+            var outsideStateBorder = ViewModel != null && (ViewModel.IsFrozen || !ViewModel.IsVisible);
+            var spread = outsideStateBorder ? AIHaloSpreadOutsideStateBorder : AIHaloSpread;
+            aiHalo.Margin = new Thickness(-spread);
+
+            if (aiHalo.Children[0] is Border glow)
+            {
+                var corner = AIHaloNodeCornerRadius + spread;
+                glow.CornerRadius = new CornerRadius(corner, corner, 0, 0);
+            }
         }
 
         private static Grid CreateAIHalo()
@@ -1608,7 +1733,7 @@ namespace Dynamo.Controls
             var glow = new Border
             {
                 Background = nodeAITouchedHaloBrush,
-                CornerRadius = new CornerRadius(8 + AIHaloSpread, 8 + AIHaloSpread, 0, 0),
+                CornerRadius = new CornerRadius(AIHaloNodeCornerRadius + AIHaloSpread, AIHaloNodeCornerRadius + AIHaloSpread, 0, 0),
                 Effect = aiHaloBlur
             };
 
@@ -1963,8 +2088,15 @@ namespace Dynamo.Controls
             view?.mainGrid.Focus();
 
             Guid nodeGuid = ViewModel.NodeModel.GUID;
+            var wasSelected = ViewModel.IsSelected;
             ViewModel.DynamoViewModel.ExecuteCommand(
                 new DynCmd.SelectModelCommand(nodeGuid, Keyboard.Modifiers.AsDynamoType()));
+
+            // An already-selected node raises no selection change
+            if (wasSelected && ViewModel.IsSelected)
+            {
+                ViewModel.ClearAIChangeOnSelect();
+            }
 
             viewModel.OnSelected(this, EventArgs.Empty);
 
