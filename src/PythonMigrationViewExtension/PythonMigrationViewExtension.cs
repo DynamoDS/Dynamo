@@ -17,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
+using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
 
@@ -434,31 +435,16 @@ namespace Dynamo.PythonMigration
                 window = new BaseDiffViewer(viewModel);
                 window.Owner = LoadedParams.DynamoWindow;
 
-                var closed = false;
                 pythonReviewWindows[node.GUID] = window;
                 window.Closed += (_, _) =>
                 {
-                    closed = true;
                     viewModel.OnWindowClosed();
-                    if (pythonReviewWindows.TryGetValue(node.GUID, out var current) &&
-                        ReferenceEquals(current, window))
-                    {
-                        pythonReviewWindows.Remove(node.GUID);
-                    }
+                    ForgetReviewWindow(node.GUID, window);
                 };
 
-                // The assistant stopped waiting.
-                if (e.Approval != null && e.CancellationToken.CanBeCanceled)
+                if (e.Approval != null)
                 {
-                    var registration = e.CancellationToken.Register(
-                        () => window.Dispatcher.BeginInvoke(new Action(() =>
-                        {
-                            if (!closed)
-                            {
-                                window.Close();
-                            }
-                        })));
-                    window.Closed += (_, _) => registration.Dispose();
+                    CloseWhenCancelled(window, e.CancellationToken);
                 }
 
                 // Non-blocking: the user may keep working.
@@ -469,25 +455,57 @@ namespace Dynamo.PythonMigration
                 // Complete the approval so nothing waits on it, and rethrow so the caller reports that
                 // the window could not be shown rather than a Reject.
                 DynamoViewModel?.Model?.Logger?.Log($"Could not show the Python review window: {ex.Message}");
-                if (window != null)
-                {
-                    if (pythonReviewWindows.TryGetValue(node.GUID, out var current) && ReferenceEquals(current, window))
-                    {
-                        pythonReviewWindows.Remove(node.GUID);
-                    }
-
-                    try
-                    {
-                        window.Close();
-                    }
-                    catch (Exception closeEx)
-                    {
-                        DynamoViewModel?.Model?.Logger?.Log($"Could not close the Python review window: {closeEx.Message}");
-                    }
-                }
-
+                DiscardReviewWindow(node.GUID, window);
                 e.Approval?.TrySetResult(false);
                 throw;
+            }
+        }
+
+        private void ForgetReviewWindow(Guid nodeId, BaseDiffViewer window)
+        {
+            if (pythonReviewWindows.TryGetValue(nodeId, out var current) && ReferenceEquals(current, window))
+            {
+                pythonReviewWindows.Remove(nodeId);
+            }
+        }
+
+        private static void CloseWhenCancelled(BaseDiffViewer window, CancellationToken token)
+        {
+            if (!token.CanBeCanceled)
+            {
+                return;
+            }
+
+            var closed = false;
+            var registration = token.Register(() => window.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (!closed)
+                {
+                    window.Close();
+                }
+            })));
+            window.Closed += (_, _) =>
+            {
+                closed = true;
+                registration.Dispose();
+            };
+        }
+
+        private void DiscardReviewWindow(Guid nodeId, BaseDiffViewer window)
+        {
+            if (window == null)
+            {
+                return;
+            }
+
+            ForgetReviewWindow(nodeId, window);
+            try
+            {
+                window.Close();
+            }
+            catch (Exception ex)
+            {
+                DynamoViewModel?.Model?.Logger?.Log($"Could not close the Python review window: {ex.Message}");
             }
         }
 
