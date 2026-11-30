@@ -1053,6 +1053,63 @@ namespace Dynamo.Controls
             Keyboard.Focus(this);
         }
 
+        /// <summary>
+        /// Tab on the window selects neighbouring nodes, so it never reaches the summary chip.
+        /// While Previous change is showing, Tab lands on it and stays there.
+        /// </summary>
+        protected override void OnPreviewKeyDown(KeyEventArgs e)
+        {
+            base.OnPreviewKeyDown(e);
+            if (e.Handled || e.Key != Key.Tab || Keyboard.Modifiers != System.Windows.Input.ModifierKeys.None)
+            {
+                return;
+            }
+
+            if (IsTypingInSummaryChip(Keyboard.FocusedElement as DependencyObject))
+            {
+                return;
+            }
+
+            var chip = FindVisibleSummaryChip();
+            if (chip == null)
+            {
+                return;
+            }
+
+            if (!ReferenceEquals(Keyboard.FocusedElement, chip.PreviousButton))
+            {
+                Keyboard.Focus(chip.PreviousButton);
+            }
+
+            e.Handled = true;
+        }
+
+        private static bool IsTypingInSummaryChip(DependencyObject element)
+        {
+            for (var current = element; current != null; current = VisualTreeHelper.GetParent(current) ?? LogicalTreeHelper.GetParent(current))
+            {
+                if (current is TextBoxBase or PasswordBox || current is ICSharpCode.AvalonEdit.Editing.TextArea)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private AIChangeSummaryChip FindVisibleSummaryChip()
+        {
+            foreach (var chip in this.ChildrenOfType<AIChangeSummaryChip>())
+            {
+                if (chip.PreviousButton != null && chip.PreviousButton.IsVisible)
+                {
+                    return chip;
+                }
+            }
+
+            return null;
+        }
+
         private void OnRequestPaste()
         {
             // When focus is at webview2 component Keyboard.FocusedElement returns null so we interrupt the execution

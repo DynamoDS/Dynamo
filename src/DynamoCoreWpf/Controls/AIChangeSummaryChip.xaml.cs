@@ -17,6 +17,9 @@ namespace Dynamo.UI.Controls
             InitializeComponent();
         }
 
+        /// <summary>"Previous change".</summary>
+        internal Button PreviousButton => previousButton;
+
         private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
             chip.DataContext = (e.NewValue as WorkspaceViewModel)?.AIChangeSummaryChip;
