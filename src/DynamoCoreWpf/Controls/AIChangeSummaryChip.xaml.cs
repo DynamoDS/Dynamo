@@ -26,6 +26,9 @@ namespace Dynamo.UI.Controls
         /// <summary>"Next change".</summary>
         internal Button NextButton => nextButton;
 
+        /// <summary>"Undo all".</summary>
+        internal Button UndoAllButton => undoAllButton;
+
         private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
             chip.DataContext = (e.NewValue as WorkspaceViewModel)?.AIChangeSummaryChip;
