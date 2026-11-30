@@ -4,7 +4,10 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
 using CoreNodeModels.Input;
 using Dynamo.Graph.Nodes;
@@ -785,6 +788,135 @@ namespace DynamoCoreWpfTests
 
             Assert.IsTrue(Chip.CanUndoAll, "Available once the Assistant's undo group closes.");
             Assert.AreEqual(WpfResources.AIChangeSummaryChipUndoAllToolTip, Chip.UndoAllToolTip);
+        }
+
+        #endregion
+
+        #region Keyboard
+
+        [Test]
+        [Category("UnitTests")]
+        [SetUICulture("en-US")]
+        public void TabWalksTheStepperAndUndoAllThenLeaves()
+        {
+            PlaceByAssistantUndoably();
+            var chip = ChipView();
+            Assert.IsTrue(chip.UndoAllButton.IsEnabled);
+
+            var tab = PressTab();
+            Assert.IsTrue(tab.Handled);
+            Assert.IsTrue(chip.PreviousButton.IsKeyboardFocused);
+            Assert.AreEqual("Previous change", PeerName(chip.PreviousButton));
+
+            Assert.IsTrue(PressTab().Handled);
+            Assert.IsTrue(chip.StepButton.IsKeyboardFocused);
+            Assert.AreEqual(Chip.StepText, PeerName(chip.StepButton));
+
+            Assert.IsTrue(PressTab().Handled);
+            Assert.IsTrue(chip.NextButton.IsKeyboardFocused);
+            Assert.AreEqual("Next change", PeerName(chip.NextButton));
+
+            Assert.IsTrue(PressTab().Handled);
+            Assert.IsTrue(chip.UndoAllButton.IsKeyboardFocused);
+            Assert.AreEqual("Undo all", PeerName(chip.UndoAllButton));
+
+            Assert.IsFalse(PressTab().Handled, "The next Tab leaves Undo all.");
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void ShiftTabWalksBackAndLeavesFromPrevious()
+        {
+            PlaceByAssistantUndoably();
+            var chip = ChipView();
+
+            PressTab();
+            Assert.IsFalse(View.TryHandleSummaryChipTab(forward: false), "Shift+Tab on Previous change leaves the chip.");
+            Assert.IsTrue(chip.PreviousButton.IsKeyboardFocused);
+
+            Keyboard.Focus(chip.UndoAllButton);
+            Assert.IsTrue(View.TryHandleSummaryChipTab(forward: false));
+            Assert.IsTrue(chip.NextButton.IsKeyboardFocused);
+
+            Assert.IsTrue(View.TryHandleSummaryChipTab(forward: false));
+            Assert.IsTrue(chip.StepButton.IsKeyboardFocused);
+
+            Assert.IsTrue(View.TryHandleSummaryChipTab(forward: false));
+            Assert.IsTrue(chip.PreviousButton.IsKeyboardFocused);
+        }
+
+        [Test]
+        public void TabSkipsUndoAllWhenItCannotRun()
+        {
+            PlaceByAssistant();
+            var chip = ChipView();
+            Assert.IsFalse(chip.UndoAllButton.IsEnabled);
+
+            PressTab();
+            Assert.IsTrue(chip.PreviousButton.IsKeyboardFocused);
+            Assert.IsTrue(PressTab().Handled);
+            Assert.IsTrue(chip.StepButton.IsKeyboardFocused);
+            Assert.IsTrue(PressTab().Handled);
+            Assert.IsTrue(chip.NextButton.IsKeyboardFocused);
+            Assert.IsFalse(PressTab().Handled, "The next Tab leaves Next change when Undo all cannot run.");
+        }
+
+        [Test]
+        public void TabIsLeftAloneWhenTheStepperIsHidden()
+        {
+            DeleteByAssistant(AddNumberNode());
+            Assert.IsFalse(ChipView().PreviousButton.IsVisible);
+
+            Assert.IsFalse(PressTab().Handled, "Tab is left alone when there is no stepper.");
+        }
+
+        [Test]
+        public void TabDoesNothingToAHiddenChip()
+        {
+            PlaceByAssistantUndoably();
+            Chip.Dismiss();
+            DispatcherUtil.DoEvents();
+
+            Assert.IsFalse(PressTab().Handled, "Tab is left alone once the chip is hidden.");
+        }
+
+        [Test]
+        public void TabWhileTypingIsLeftAlone()
+        {
+            PlaceByAssistantUndoably();
+            var box = new TextBox();
+            View.ChildOfType<Grid>().Children.Add(box);
+            Keyboard.Focus(box);
+            DispatcherUtil.DoEvents();
+
+            var tab = PressTab();
+            Assert.IsFalse(tab.Handled, "Tab inside a text box is not taken by the chip.");
+            Assert.IsTrue(box.IsKeyboardFocused);
+        }
+
+        private AIChangeSummaryChip ChipView()
+        {
+            DispatcherUtil.DoEvents();
+            return View.ChildrenOfType<WorkspaceView>().First().ChildrenOfType<AIChangeSummaryChip>().First();
+        }
+
+        private KeyEventArgs PressTab()
+        {
+            var tab = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(View), 0, Key.Tab)
+            {
+                RoutedEvent = Keyboard.PreviewKeyDownEvent
+            };
+            View.RaiseEvent(tab);
+            DispatcherUtil.DoEvents();
+            return tab;
+        }
+
+        private static string PeerName(UIElement element)
+        {
+            var peer = UIElementAutomationPeer.CreatePeerForElement(element);
+            Assert.IsNotNull(peer, "Narrator has no name to read.");
+            Assert.AreEqual(AutomationControlType.Button, peer.GetAutomationControlType());
+            return peer.GetName();
         }
 
         #endregion

@@ -1078,16 +1078,30 @@ namespace Dynamo.Controls
                 return;
             }
 
+            if (TryHandleSummaryChipTab(forward))
+            {
+                e.Handled = true;
+            }
+        }
+
+        /// <summary>
+        /// Moves Tab through Previous change, the step count, Next change, and Undo all.
+        /// Returns false when the key should fall through, including Tab on the last button
+        /// and Shift+Tab on Previous change.
+        /// </summary>
+        /// <param name="forward">True for Tab, false for Shift+Tab.</param>
+        internal bool TryHandleSummaryChipTab(bool forward)
+        {
             var chip = FindVisibleSummaryChip();
             if (chip == null)
             {
-                return;
+                return false;
             }
 
             var stops = ChipTabStops(chip);
             if (stops.Count == 0)
             {
-                return;
+                return false;
             }
 
             var current = -1;
@@ -1104,23 +1118,21 @@ namespace Dynamo.Controls
             {
                 if (!forward)
                 {
-                    return;
+                    return false;
                 }
 
                 Keyboard.Focus(stops[0]);
+                return true;
             }
-            else
+
+            var next = forward ? current + 1 : current - 1;
+            if (next < 0 || next >= stops.Count)
             {
-                var next = forward ? current + 1 : current - 1;
-                if (next < 0 || next >= stops.Count)
-                {
-                    return;
-                }
-
-                Keyboard.Focus(stops[next]);
+                return false;
             }
 
-            e.Handled = true;
+            Keyboard.Focus(stops[next]);
+            return true;
         }
 
         private static List<Button> ChipTabStops(AIChangeSummaryChip chip)
