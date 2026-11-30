@@ -386,5 +386,93 @@ namespace DynamoCoreWpfTests
             var badgeImage = ((Grid)ViewOf(node).AIBadge).Children.OfType<Image>().Single();
             Assert.AreEqual(Visibility.Collapsed, badgeImage.Visibility);
         }
+
+        #region DYN-11014 acceptance: reported GUIDs, persistence and dirty state
+
+        private static bool IsHighlighted(NodeView view)
+        {
+            return view.AIHalo != null && view.AIHalo.Visibility == Visibility.Visible;
+        }
+
+        private HashSet<System.Guid> HighlightedNodeGuids()
+        {
+            DispatcherUtil.DoEvents();
+            return ViewModel.CurrentSpaceViewModel.Nodes
+                .Where(n => IsHighlighted(NodeViewWithGuid(n.NodeModel.GUID.ToString())))
+                .Select(n => n.NodeModel.GUID)
+                .ToHashSet();
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenToolCallsReportNodesThenHighlightedNodeGuidsEqualTheReportedGuids()
+        {
+            var placed = AddNumberNode();
+            var modified = AddNumberNode();
+            var moved = AddNumberNode();
+            var untouched = AddNumberNode();
+
+            // The GUIDs the tool calls reported, one change of each kind.
+            var reported = new HashSet<System.Guid> { placed.GUID, modified.GUID, moved.GUID };
+            Workspace.RecordAINodeChange(placed.GUID, AIChangeKind.Placed, TurnA);
+            Workspace.RecordAINodeChange(modified.GUID, AIChangeKind.Modified, TurnA, "Value", "1", "2");
+            Workspace.RecordAINodeChange(moved.GUID, AIChangeKind.Moved, TurnA, null, "0, 0", "100, 50");
+
+            var highlighted = HighlightedNodeGuids();
+
+            Assert.IsTrue(reported.SetEquals(highlighted));
+            CollectionAssert.DoesNotContain(highlighted, untouched.GUID);
+            CollectionAssert.AreEquivalent(reported, Workspace.GetAITurnSummary(TurnA).NodeIds);
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenTheTurnReportsNothingThenNoNodeIsHighlighted()
+        {
+            AddNumberNode();
+            AddNumberNode();
+
+            Assert.IsEmpty(HighlightedNodeGuids());
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenTheWorkspaceIsSavedAndReopenedThenNoNodeIsHighlighted()
+        {
+            var node = AddNumberNode();
+            Workspace.RecordAINodeChange(node.GUID, AIChangeKind.Placed, TurnA);
+            Assert.IsNotEmpty(HighlightedNodeGuids());
+
+            var path = System.IO.Path.Combine(TempFolder, System.Guid.NewGuid().ToString("N") + ".dyn");
+            ViewModel.SaveAs(path);
+            ViewModel.CloseHomeWorkspaceCommand.Execute(null);
+            ViewModel.OpenCommand.Execute(path);
+            DispatcherUtil.DoEvents();
+
+            Assert.AreEqual(1, Workspace.Nodes.Count());
+            Assert.IsNull(Workspace.Nodes.Single().AIChange);
+            Assert.IsEmpty(HighlightedNodeGuids());
+            Assert.IsEmpty(Workspace.GetAITurnSummaries());
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenTheHighlightsAreDismissedThenTheWorkspaceIsNotDirty()
+        {
+            var node = AddNumberNode();
+            Workspace.HasUnsavedChanges = false;
+
+            Workspace.RecordAINodeChange(node.GUID, AIChangeKind.Placed, TurnA);
+            Assert.IsFalse(Workspace.HasUnsavedChanges, "Recording a change does not dirty the workspace.");
+            Assert.IsNotEmpty(HighlightedNodeGuids());
+
+            Workspace.ClearAIChanges();
+            DispatcherUtil.DoEvents();
+
+            Assert.IsEmpty(HighlightedNodeGuids());
+            Assert.IsFalse(Workspace.HasUnsavedChanges, "Dismissing the highlights does not dirty the workspace.");
+        }
+
+        #endregion
     }
 }
