@@ -206,6 +206,46 @@ namespace Dynamo.Tests
 
         [Test]
         [Category("UnitTests")]
+        [TestCase("4.5.0.1")]
+        [TestCase(null)]
+        public void WhenStringContainsConcreteTypeidTextThenOpeningPreservesIt(string dynamoVersion)
+        {
+            // Only the property name of json stored in a string value is restored, not the text itself.
+            // (A string holding a quoted "ConcreteTypeid" followed by a colon cannot be told apart from the
+            // cached json of the Remember node saved by earlier versions, and is restored.)
+            var inputValue = "ConcreteTypeid and \"ConcreteTypeid\" and ConcreteTypeid: 1";
+            var json = GraphJson(dynamoVersion, "ConcreteType", inputValue);
+
+            var opened = SerializationExtensions.ReplaceTypeDeclarationsOnOpen(json);
+
+            var node = (JObject)JObject.Parse(opened)["Nodes"][0];
+            Assert.AreEqual(inputValue, node.Value<string>("InputValue"));
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenNodeHoldsADynamoVersionThenOnlyTheViewVersionDecidesHowToOpen()
+        {
+            // A "Dynamo" object with an old version outside of the View block must not make a current graph legacy.
+            var json = GraphJson("4.5.0.1", "ConcreteType", "ConcreteType");
+            var graph = JObject.Parse(json);
+            graph["Nodes"][0]["Dynamo"] = new JObject { { "Version", "3.0" } };
+
+            var opened = SerializationExtensions.ReplaceTypeDeclarationsOnOpen(graph.ToString());
+
+            var node = (JObject)JObject.Parse(opened)["Nodes"][0];
+            Assert.AreEqual("ConcreteType", node.Value<string>("InputValue"));
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenGraphIsNotJsonThenOpeningDoesNotThrow()
+        {
+            Assert.DoesNotThrow(() => SerializationExtensions.ReplaceTypeDeclarationsOnOpen("{ \"View\": "));
+        }
+
+        [Test]
+        [Category("UnitTests")]
         [TestCase(null)]
         [TestCase("not a version")]
         public void WhenGraphDoesNotStateAVersionThenOpeningPreservesStringValues(string dynamoVersion)
@@ -230,6 +270,8 @@ namespace Dynamo.Tests
         [Category("UnitTests")]
         [TestCase("ConcreteType")]
         [TestCase("$type")]
+        [TestCase("ConcreteTypeid")]
+        [TestCase("$typeid")]
         [TestCase("ConcreteType $type \"ConcreteType\": \"$type\":")]
         public void WhenStringNodeIsSavedAndReopenedThenItsValueIsPreserved(string value)
         {

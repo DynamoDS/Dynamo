@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Text.RegularExpressions;
 using Dynamo.Engine;
 using Newtonsoft.Json;
@@ -62,9 +63,10 @@ namespace Dynamo.Graph.Workspaces
             new Regex(@"(?<!\\)""ConcreteType""(?=\s*:)", typeDeclarationRegexOptions, typeDeclarationRegexTimeout);
         private static readonly Regex typePropertyRegex =
             new Regex(@"(?<!\\)""\$type""(?=\s*:)", typeDeclarationRegexOptions, typeDeclarationRegexTimeout);
-        // The "Dynamo" block of the "View" section, which holds the version of Dynamo that saved the graph.
-        private static readonly Regex savedVersionRegex =
-            new Regex(@"(?<!\\)""Dynamo""\s*:\s*\{[^{}]*?""Version""\s*:\s*""(?<version>[^""]*)""", typeDeclarationRegexOptions, typeDeclarationRegexTimeout);
+        // The "$typeid" of the geometry cached by the Remember node, which is json stored in a string value (so its
+        // quotes are escaped), was saved by earlier versions as "ConcreteTypeid". Only that property name is matched.
+        private static readonly Regex legacyTypeIdPropertyRegex =
+            new Regex(@"\\""ConcreteTypeid\\""(?=\s*:)", typeDeclarationRegexOptions, typeDeclarationRegexTimeout);
 
         /// <summary>
         /// The first Dynamo version that saves and opens string values containing "ConcreteType" or "$type" unchanged.
@@ -96,8 +98,9 @@ namespace Dynamo.Graph.Workspaces
         /// values corrupted by earlier versions open as before. They are saved correctly the next time the graph
         /// is saved. Graphs that do not state a version (for example graphs saved without a view) are treated as
         /// saved by the current version.
-        /// In every case "ConcreteTypeid" is restored to "$typeid": earlier versions saved the "$typeid" of the
-        /// geometry cached by the Remember node, which is json stored in a string value, that way.
+        /// In every case the property name "ConcreteTypeid" of json stored in a string value is restored to
+        /// "$typeid": earlier versions saved the "$typeid" of the geometry cached by the Remember node that way.
+        /// A string value that merely contains the text "ConcreteTypeid" is preserved.
         /// </summary>
         /// <param name="json">The json of the saved graph.</param>
         /// <returns>The json with type declarations restored.</returns>
@@ -107,15 +110,50 @@ namespace Dynamo.Graph.Workspaces
                 ? json.Replace("ConcreteType", "$type")
                 : ReplaceTypeDeclarations(json, true);
 
-            return result.Replace("ConcreteTypeid", "$typeid");
+            return legacyTypeIdPropertyRegex.Replace(result, "\\\"$$typeid\\\"");
         }
 
+        /// <summary>
+        /// Reads the version of Dynamo that saved the graph, at View.Dynamo.Version, and returns true
+        /// if it is older than <see cref="TypeDeclarationFixVersion"/>.
+        /// </summary>
         private static bool IsSavedBeforeTypeDeclarationFix(string json)
         {
-            var match = savedVersionRegex.Match(json);
-            return match.Success
-                && Version.TryParse(match.Groups["version"].Value, out var saved)
-                && saved < TypeDeclarationFixVersion;
+            try
+            {
+                using (var reader = new JsonTextReader(new StringReader(json)))
+                {
+                    reader.DateParseHandling = DateParseHandling.None;
+
+                    return reader.Read() && reader.TokenType == JsonToken.StartObject
+                        && MoveToPropertyValue(reader, "View") && reader.TokenType == JsonToken.StartObject
+                        && MoveToPropertyValue(reader, "Dynamo") && reader.TokenType == JsonToken.StartObject
+                        && MoveToPropertyValue(reader, "Version") && reader.TokenType == JsonToken.String
+                        && Version.TryParse((string)reader.Value, out var saved)
+                        && saved < TypeDeclarationFixVersion;
+                }
+            }
+            catch (JsonReaderException)
+            {
+                // Not readable json, so there is no saved version to find. Opening the graph reports the error.
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Moves a reader positioned on the start of an object to the value of the named property of that object.
+        /// </summary>
+        private static bool MoveToPropertyValue(JsonReader reader, string propertyName)
+        {
+            while (reader.Read() && reader.TokenType == JsonToken.PropertyName)
+            {
+                if ((string)reader.Value == propertyName)
+                {
+                    return reader.Read();
+                }
+                reader.Skip();
+            }
+            return false;
         }
 
         [Obsolete("Remove method after obsoleting IntegerSlider and replacing it with IntegerSlider64Bit")]
