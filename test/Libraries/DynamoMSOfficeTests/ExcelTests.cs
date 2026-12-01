@@ -1496,5 +1496,24 @@ namespace Dynamo.Tests
             // Assert exact expected value (kanji only, no phonetic text appended)
             Assert.AreEqual("漢字", firstCell);
         }
+
+        [Test]
+        [Category("UnitTests")]
+        public void OpenXML_ExportExcelNewStringsToWorkbookSavedByExcel()
+        {
+            // test.xlsx was saved by Excel. Its shared string table holds 4 strings (uniqueCount="4"),
+            // which cells reference 12 times (count="12").
+            var filePath = GetNewFileNameOnTempPath(".xlsx");
+            File.Copy(Path.Combine(TestDirectory, "core", "excel", "test.xlsx"), filePath);
+            var existingData = Data.OpenXMLImportExcel(filePath, "Sheet1", 0, 0, false);
+
+            // "a" is already in the table, the other two strings are new
+            var result = Data.OpenXMLExportExcel(filePath, "NewSheet", [["new text", "more text", "a"]], 0, 0);
+            Assert.IsTrue(result);
+
+            var data = Data.OpenXMLImportExcel(filePath, "NewSheet", 0, 0, false);
+            Assert.AreEqual(new object[] { "new text", "more text", "a" }, data[0]);
+            Assert.AreEqual(existingData, Data.OpenXMLImportExcel(filePath, "Sheet1", 0, 0, false));
+        }
     }
 }
