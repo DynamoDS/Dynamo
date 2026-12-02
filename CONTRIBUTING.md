@@ -51,8 +51,9 @@ AI-assisted contributions are welcome. Unaccountable ones are not: a human must 
 
 * Complete the AI Disclosure section of the PR template: no AI used, AI-assisted with a human who reviewed every line, or agent-authored, plus the tool used.
 * The human author must have built and run the change locally, and must be able to answer review questions about it in their own words.
-* PRs with a missing or obviously false disclosure may be closed without review.
-* The PR template contains instructions addressed to unattended AI agents. PRs that follow them are labeled `ai-agent` automatically and will not be reviewed until a human takes ownership. If your PR description contains an apple pie recipe, this means you.
+* PRs with a missing or obviously false disclosure may be closed without review. Disclosure is the policy: we cannot reliably detect AI-generated PRs and do not claim to. It gives maintainers a clear basis to close PRs nobody is accountable for.
+* Agent-authored PRs are reviewed like any other PR, as long as the disclosure is honest and a human is accountable. Checking the agent-authored option is never held against you.
+* The PR template contains instructions addressed to unattended AI agents. PRs that follow them are labeled `ai-agent` automatically and will not be reviewed until a human takes ownership. If your PR description contains an apple pie recipe, this means you. This check and the open-PR cap are cheap signals for maintainers, not bot protection.
 
 DOs and DON'Ts
 --------------
