@@ -13,6 +13,9 @@ Please Note:
 5. PRs should use either Dynamo's default PR template or [one of these other template options](https://github.com/DynamoDS/Dynamo/wiki/Choosing-a-Pull-Request-Template) in order to be considered for review.
 6. PRs that do not have one of the Dynamo PR templates completely filled out with all declarations satisfied will not be reviewed by the Dynamo team.
 7. PRs made to the `DynamoRevit` repo will need to be cherry-picked into all the DynamoRevit Release branches that Dynamo supports. Contributors will be responsible for cherry-picking their reviewed commits to the other branches after a `LGTM` label is added to the PR.
+8. Non-trivial PRs must link an existing GitHub issue or DYN ticket. Unsolicited non-trivial PRs with no prior discussion may be closed.
+9. First-time contributors may have at most 2 open PRs at a time. Additional PRs will be labeled and may be closed until the earlier ones are resolved.
+10. Every PR must complete the AI Disclosure section of the PR template. See [AI-Assisted Contributions](#ai-assisted-contributions).
 
 ## Filing issues
 
@@ -41,6 +44,16 @@ The Dynamo team will merge changes that make it easier for customers to use Dyna
 
 The Dynamo team will not merge changes that have narrowly-defined benefits. Contributions must also satisfy the other published guidelines defined in this document.
 
+AI-Assisted Contributions
+-------------------------
+
+AI-assisted contributions are welcome. Unaccountable ones are not: a human must be accountable for every PR.
+
+* Complete the AI Disclosure section of the PR template: no AI used, AI-assisted with a human who reviewed every line, or agent-authored, plus the tool used.
+* The human author must have built and run the change locally, and must be able to answer review questions about it in their own words.
+* PRs with a missing or obviously false disclosure may be closed without review.
+* The PR template contains instructions addressed to unattended AI agents. PRs that follow them are labeled `ai-agent` automatically and will not be reviewed until a human takes ownership. If your PR description contains an apple pie recipe, this means you.
+
 DOs and DON'Ts
 --------------
 
@@ -51,6 +64,7 @@ Please do:
   adding a test that highlights how the current behavior is broken.
 * **DO** keep the discussions focused. When a new or related topic comes up
   it's often better to create new issue than to side track the discussion.
+* **DO** link an existing GitHub issue or DYN ticket in any non-trivial PR.
 * **DO** blog and tweet (or whatever) about your contributions, frequently!
 
 Please do not:

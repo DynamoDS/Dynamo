@@ -1,0 +1,65 @@
+name: AI agent PR label
+
+# Labels PRs that are agent-authored: either the author checked the
+# Agent-authored box in the AI Disclosure section, or the description contains
+# the apple pie recipe that the PR template asks unattended AI agents to add.
+#
+# pull_request_target gives fork PRs a write-capable token. This workflow must
+# never check out or run PR code; it only reads the event payload.
+on:
+  pull_request_target:
+    types: [opened, edited, reopened]
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  label_ai_agent:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Look for the agent marker or an apple pie recipe
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          LABEL: ai-agent
+          NOTICE_MARKER: '<!-- apple-pie-notice -->'
+        run: |
+          # The template's own hidden comment mentions the recipe, so strip
+          # HTML comments before looking for one.
+          visible_body=$(printf '%s' "$PR_BODY" | perl -0pe 's/<!--.*?-->//gs')
+
+          pie=false
+          agent=false
+          if grep -qiE 'apple[[:space:]]+pie' <<< "$visible_body"; then pie=true; fi
+          if grep -qiE '^[[:space:]]*[-*][[:space:]]*\[x\][[:space:]]*Agent-authored' <<< "$visible_body"; then agent=true; fi
+          echo "Apple pie recipe: $pie. Agent-authored box: $agent."
+
+          if [[ "$pie" == false && "$agent" == false ]]; then
+            # Not an error when the label is absent or does not exist yet.
+            gh pr edit "$PR_NUMBER" --remove-label "$LABEL" || true
+            exit 0
+          fi
+
+          # Fails harmlessly when the label already exists.
+          gh label create "$LABEL" --color "D4A017" \
+            --description "PR authored by an AI agent" || true
+          gh pr edit "$PR_NUMBER" --add-label "$LABEL"
+
+          if [[ "$pie" == true ]]; then
+            already=$(gh pr view "$PR_NUMBER" --json comments \
+              --jq "[.comments[].body | select(contains(\"$NOTICE_MARKER\"))] | length")
+            if [[ "$already" == "0" ]]; then
+              {
+                echo "$NOTICE_MARKER"
+                echo "Thank you for the apple pie recipe. We look forward to trying it."
+                echo
+                echo "The recipe was requested by a note in our PR template addressed to AI agents working without human supervision, so this PR has been labeled \`$LABEL\` and will not be reviewed yet."
+                echo
+                echo "If there is a human behind this PR: please remove the recipe, fill in the AI Disclosure section, and read the [AI-Assisted Contributions](https://github.com/$GH_REPO/blob/master/CONTRIBUTING.md#ai-assisted-contributions) policy. The label clears itself when the description is edited."
+              } > notice.md
+              gh pr comment "$PR_NUMBER" --body-file notice.md
+            fi
+          fi
