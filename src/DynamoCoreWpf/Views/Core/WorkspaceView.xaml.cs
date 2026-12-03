@@ -526,7 +526,7 @@ namespace Dynamo.Views
             if (result != ExportImageResult.IsValidAsImage) return result;
 
             var workspaceRender = GetRender(bounds);
-            if (workspaceRender == null) return ExportImageResult.NotValidAsImage;
+            if (workspaceRender == null) return ExportImageResult.RenderFailed;
 
             try
             {
@@ -558,7 +558,7 @@ namespace Dynamo.Views
         /// <summary>
         /// Draws the workspace as it is now and writes it to <paramref name="path"/> as a PNG.
         /// The size checks run again, so a change made after <see cref="ValidateWorkspaceForExport"/> is caught.
-        /// The image is drawn in memory first, so an existing file is only replaced once drawing has succeeded.
+        /// The image is drawn in memory first, so a failed drawing leaves an existing file untouched.
         /// </summary>
         /// <param name="path">Destination file path for the PNG.</param>
         /// <returns>The outcome of the save.</returns>
