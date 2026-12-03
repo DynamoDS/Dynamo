@@ -17,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
+using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
 
@@ -41,6 +42,8 @@ namespace Dynamo.PythonMigration
 
         internal Dictionary<Guid, NotificationMessage> NotificationTracker = new Dictionary<Guid, NotificationMessage>();
         private readonly Dictionary<Guid, BaseDiffViewer> pythonReviewWindows = new Dictionary<Guid, BaseDiffViewer>();
+
+        private readonly Dictionary<Guid, string> acceptedNodes = new Dictionary<Guid, string>();
 
         /// <summary>
         /// Extension GUID
@@ -396,6 +399,7 @@ namespace Dynamo.PythonMigration
             {
                 pythonNode.ScriptConflictReviewRequested -= OnScriptConflictReviewRequested;
                 ClosePythonReviewWindow(pythonNode.GUID);
+                acceptedNodes.Remove(pythonNode.GUID);
             }
         }
 
@@ -404,31 +408,116 @@ namespace Dynamo.PythonMigration
             var node = sender as PythonNode;
             if (node == null)
             {
+                e.Approval?.TrySetResult(false);
+                return;
+            }
+
+            var askPreference = DynamoViewModel?.Model?.PreferenceSettings?.AskBeforeAIPythonChanges != false;
+            acceptedNodes.TryGetValue(node.GUID, out var acceptedFor);
+            if (PythonScriptConflictViewModel.IsAssistantChange(e.Kind) && !ShouldAsk(askPreference, acceptedFor, e.TurnId))
+            {
+                e.Approval?.TrySetResult(true);
                 return;
             }
 
             ClosePythonReviewWindow(node.GUID);
 
-            var viewModel = PythonScriptConflictViewModel.Create(node, e, DynamoViewModel);
-
-            var window = new BaseDiffViewer(viewModel)
+            Action acceptAll = null;
+            if (e.Kind == PythonScriptReviewKind.AssistantProposal && !string.IsNullOrEmpty(e.TurnId))
             {
-                Owner = LoadedParams.DynamoWindow
-            };
+                acceptAll = () => acceptedNodes[node.GUID] = e.TurnId;
+            }
+            BaseDiffViewer window = null;
+            try
+            {
+                var viewModel = PythonScriptConflictViewModel.Create(node, e, DynamoViewModel, acceptAll);
 
-            pythonReviewWindows[node.GUID] = window;
+                window = new BaseDiffViewer(viewModel);
+                window.Owner = LoadedParams.DynamoWindow;
+
+                pythonReviewWindows[node.GUID] = window;
+                window.Closed += (_, _) =>
+                {
+                    viewModel.OnWindowClosed();
+                    ForgetReviewWindow(node.GUID, window);
+                };
+
+                if (e.Approval != null)
+                {
+                    CloseWhenCancelled(window, e.CancellationToken);
+                }
+
+                // Non-blocking: the user may keep working.
+                window.Show();
+            }
+            catch (Exception ex)
+            {
+                // Complete the approval so nothing waits on it, and rethrow so the caller reports that
+                // the window could not be shown rather than a Reject.
+                DynamoViewModel?.Model?.Logger?.Log($"Could not show the Python review window: {ex.Message}");
+                DiscardReviewWindow(node.GUID, window);
+                e.Approval?.TrySetResult(false);
+                throw;
+            }
+        }
+
+        private void ForgetReviewWindow(Guid nodeId, BaseDiffViewer window)
+        {
+            if (pythonReviewWindows.TryGetValue(nodeId, out var current) && ReferenceEquals(current, window))
+            {
+                pythonReviewWindows.Remove(nodeId);
+            }
+        }
+
+        private static void CloseWhenCancelled(BaseDiffViewer window, CancellationToken token)
+        {
+            if (!token.CanBeCanceled)
+            {
+                return;
+            }
+
+            var closed = false;
+            var registration = token.Register(() => window.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (!closed)
+                {
+                    window.Close();
+                }
+            })));
             window.Closed += (_, _) =>
             {
-                if (pythonReviewWindows.TryGetValue(node.GUID, out var current) &&
-                    ReferenceEquals(current, window))
-                {
-                    pythonReviewWindows.Remove(node.GUID);
-                }
+                closed = true;
+                registration.Dispose();
             };
-
-            // Non-blocking: the assistant call has already returned, and the user may keep working.
-            window.Show();
         }
+
+        private void DiscardReviewWindow(Guid nodeId, BaseDiffViewer window)
+        {
+            if (window == null)
+            {
+                return;
+            }
+
+            ForgetReviewWindow(nodeId, window);
+            try
+            {
+                window.Close();
+            }
+            catch (Exception ex)
+            {
+                DynamoViewModel?.Model?.Logger?.Log($"Could not close the Python review window: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Whether an assistant change needs a window.
+        /// </summary>
+        /// <param name="askPreference">The "Ask before the Assistant changes Python scripts" preference.</param>
+        /// <param name="acceptedFor">The request Accept All covers on this node, or null.</param>
+        /// <param name="turnId">The request this change belongs to, or null when unknown.</param>
+        internal static bool ShouldAsk(bool askPreference, string acceptedFor, string turnId)
+            => askPreference &&
+               (acceptedFor == null || !string.Equals(acceptedFor, turnId, StringComparison.Ordinal));
 
         private void ClosePythonReviewWindow(Guid nodeId)
         {
