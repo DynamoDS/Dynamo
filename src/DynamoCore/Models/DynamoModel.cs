@@ -164,6 +164,9 @@ namespace Dynamo.Models
         // Get ProgramData folder path (usually C:\ProgramData)
         static readonly string programDataPath = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
 
+        private readonly object savedFilesLock = new object();
+        private readonly List<string> savedFilesInCurrentRun = new List<string>();
+
         #endregion
 
         #region static properties
@@ -1043,6 +1046,7 @@ namespace Dynamo.Models
 
             LogWarningMessageEvents.LogWarningMessage += LogWarningMessage;
             LogWarningMessageEvents.LogInfoMessage += LogInfoMessage;
+            FileSavedEvents.FileSaved += OnNodeFileSaved;
 
 #pragma warning disable AUTH_SERVICES
             AuthServices.RequestAuthProvider += AuthServicesEvents_AuthProviderRequested;
@@ -1573,6 +1577,7 @@ namespace Dynamo.Models
 
             LogWarningMessageEvents.LogWarningMessage -= LogWarningMessage;
             LogWarningMessageEvents.LogInfoMessage -= LogInfoMessage;
+            FileSavedEvents.FileSaved -= OnNodeFileSaved;
 
 #pragma warning disable AUTH_SERVICES
             AuthServices.RequestAuthProvider -= AuthServicesEvents_AuthProviderRequested;
@@ -2043,6 +2048,36 @@ namespace Dynamo.Models
             EngineController.LiveRunnerRuntimeCore.RuntimeStatus.LogInfo(InfoID.Default, args.message);
         }
 
+        private void OnNodeFileSaved(string filePath)
+        {
+            if (string.IsNullOrEmpty(filePath))
+                return;
+
+            lock (savedFilesLock)
+            {
+                savedFilesInCurrentRun.Add(filePath);
+            }
+        }
+
+        /// <summary>
+        /// Returns the files reported during the graph run that has just finished,
+        /// in the order they were reported, and empties the list for the next run.
+        /// </summary>
+        /// <returns>The reported files, or an empty list if there were none</returns>
+        internal IReadOnlyList<string> TakeSavedFilesFromCurrentRun()
+        {
+            lock (savedFilesLock)
+            {
+                if (savedFilesInCurrentRun.Count == 0)
+                    return Array.Empty<string>();
+
+                var files = savedFilesInCurrentRun.ToArray();
+                savedFilesInCurrentRun.Clear();
+                return files;
+            }
+        }
+
+        
         private bool ShouldLogVersionedInfoMessage(LogWarningMessageEventArgs args)
         {
             //If CurrentWorkspace is null(unexpected state), the info message is silently dropped. A safer default is return true

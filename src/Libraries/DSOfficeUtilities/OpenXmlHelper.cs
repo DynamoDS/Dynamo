@@ -31,7 +31,7 @@ namespace DSOffice
                 throw new ArgumentException(string.Format(Properties.Resources.WorkbookNotFound, filePath));
             }
 
-            using (var document = SpreadsheetDocument.Open(filePath, false))
+            using (var document = OpenExistingDocument(filePath, false))
             {
                 var sheet = GetWorksheetPart(document, sheetName);
                 if (sheet == null)
@@ -516,7 +516,7 @@ namespace DSOffice
         {
             if (File.Exists(filePath))
             {
-                return SpreadsheetDocument.Open(filePath, true);
+                return OpenExistingDocument(filePath, true);
             }
             else
             {
@@ -539,6 +539,54 @@ namespace DSOffice
                 AddDefaultStyles(workbookStylesPart.Stylesheet);
                 return document;
             }
+        }
+
+        private const int ErrorSharingViolation = 32;
+        private const int ErrorLockViolation = 33;
+
+        private static SpreadsheetDocument OpenExistingDocument(string filePath, bool isEditable)
+        {
+            try
+            {
+                return SpreadsheetDocument.Open(filePath, isEditable);
+            }
+            catch (Exception ex) when (IsFileLockedException(ex))
+            {
+                throw new IOException(string.Format(Properties.Resources.WorkbookLockedByAnotherProcess, filePath), ex);
+            }
+        }
+
+        /// <summary>
+        /// Checks whether an exception (or one of its inner exceptions) was caused
+        /// by the file being in use by another process.
+        /// </summary>
+        internal static bool IsFileLockedException(Exception ex)
+        {
+            for (var current = ex; current != null; current = current.InnerException)
+            {
+                if (current is IOException)
+                {
+                    var errorCode = current.HResult & 0xFFFF;
+                    if (errorCode == ErrorSharingViolation || errorCode == ErrorLockViolation)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Reports that a workbook was saved, so that the Dynamo desktop app can show
+        /// a notice with a link to open it once the graph run has finished.
+        /// When no Dynamo desktop app is listening (command-line, Player or agent runs),
+        /// nothing happens.
+        /// </summary>
+        /// <param name="filePath">File path of the saved workbook</param>
+        internal static void ReportFileSaved(string filePath)
+        {
+            DynamoServices.FileSavedEvents.OnFileSaved(Path.GetFullPath(filePath));
         }
 
         /// <summary>

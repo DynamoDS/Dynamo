@@ -352,5 +352,136 @@ namespace DynamoCoreWpfTests
             // Toast should have auto-closed
             Assert.IsFalse(ViewModel.ToastManager.PopupIsVisible, "Toast should auto-close.");
         }
+
+        #region DYN-9106: saved-files toast
+
+        private static List<System.Windows.Documents.Hyperlink> GetLinks(Dynamo.Wpf.Views.GuidedTour.RealTimeInfoWindow window)
+        {
+            return window.MessageTextBlock.Inlines.OfType<System.Windows.Documents.Hyperlink>().ToList();
+        }
+
+        private static string GetLinkText(System.Windows.Documents.Hyperlink link)
+        {
+            return ((System.Windows.Documents.Run)link.Inlines.FirstInline).Text;
+        }
+
+        private static string[] CreateSavedFilePaths(int count)
+        {
+            return Enumerable.Range(1, count).Select(i => string.Format(@"C:\Output\file{0}.xlsx", i)).ToArray();
+        }
+
+        [Test]
+        public void WhenOneFileIsSavedThenToastShowsOneLinkWithoutOpenAll()
+        {
+            // Arrange
+            var window = new Dynamo.Wpf.Views.GuidedTour.RealTimeInfoWindow();
+            var filePath = @"C:\Output\costs.xlsx";
+
+            // Act
+            window.SetSavedFilesMessage("message", new[] { filePath }, ToastManager.SavedFilesToastMaxLinks);
+
+            // Assert - the file name is shown, the full path is the tooltip, and there is no "Open all"
+            var links = GetLinks(window);
+            Assert.AreEqual(1, links.Count);
+            Assert.AreEqual("costs.xlsx", GetLinkText(links[0]));
+            Assert.AreEqual(filePath, links[0].ToolTip);
+        }
+
+        [Test]
+        public void WhenSeveralFilesAreSavedThenToastShowsALinkPerFileAndOpenAll()
+        {
+            // Arrange
+            var window = new Dynamo.Wpf.Views.GuidedTour.RealTimeInfoWindow();
+            var files = CreateSavedFilePaths(3);
+
+            // Act
+            window.SetSavedFilesMessage("message", files, ToastManager.SavedFilesToastMaxLinks);
+
+            // Assert - three file links in the given order, then "Open all"
+            var linkTexts = GetLinks(window).Select(GetLinkText).ToList();
+            CollectionAssert.AreEqual(
+                new[] { "file1.xlsx", "file2.xlsx", "file3.xlsx", Dynamo.Wpf.Properties.Resources.SavedFilesToastOpenAll },
+                linkTexts);
+        }
+
+        [Test]
+        public void WhenMoreFilesThanTheLimitAreSavedThenExtraFilesAreSummarized()
+        {
+            // Arrange
+            var window = new Dynamo.Wpf.Views.GuidedTour.RealTimeInfoWindow();
+            var files = CreateSavedFilePaths(ToastManager.SavedFilesToastMaxLinks + 2);
+            var expectedSummary = string.Format(Dynamo.Wpf.Properties.Resources.SavedFilesToastMoreFiles, 2);
+
+            // Act
+            window.SetSavedFilesMessage("message", files, ToastManager.SavedFilesToastMaxLinks);
+
+            // Assert - only the first five files get links, plus "Open all"; the rest are summarized
+            Assert.AreEqual(ToastManager.SavedFilesToastMaxLinks + 1, GetLinks(window).Count);
+            Assert.IsTrue(window.MessageTextBlock.Inlines.OfType<System.Windows.Documents.Run>().Any(r => r.Text == expectedSummary));
+        }
+
+        [Test]
+        public void WhenFilesAreReportedAfterARunThenSavedFilesToastIsShown()
+        {
+            // Act
+            Model.OnRequestSavedFilesNotification(new[] { @"C:\Output\costs.xlsx" });
+            DispatcherUtil.DoEvents();
+
+            // Assert
+            Assert.IsTrue(ViewModel.ToastManager.PopupIsVisible);
+        }
+
+        [Test]
+        public void WhenSavedFilesToastIsShownThenItDoesNotCloseAutomatically()
+        {
+            // Arrange
+            Model.OnRequestSavedFilesNotification(new[] { @"C:\Output\costs.xlsx" });
+
+            // Act - wait longer than the time after which other toasts close themselves
+            var stopwatch = Stopwatch.StartNew();
+            var waitTime = TimeSpan.FromSeconds(ToastManager.AutoCloseSeconds + 2);
+            while (stopwatch.Elapsed < waitTime)
+            {
+                ViewModel.UIDispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Background);
+                Thread.Sleep(10);
+            }
+
+            // Assert
+            Assert.IsTrue(ViewModel.ToastManager.PopupIsVisible, "The saved-files toast should stay open until the user closes it.");
+        }
+
+        [Test]
+        public void WhenAnotherToastIsShowingThenSavedFilesToastWaitsForIt()
+        {
+            // Arrange - another feature's toast is on screen
+            ViewModel.ToastManager.CreateRealTimeInfoWindow("Another feature's message", stayOpen: true);
+            ViewModel.ToastManager.ShowSavedFilesToast(new[] { @"C:\Output\costs.xlsx" }, null);
+
+            // Act - the other toast closes. If the saved-files toast had replaced it,
+            // this would close the saved-files toast and nothing would be left on screen.
+            ViewModel.ToastManager.CloseRealTimeInfoWindow();
+            DispatcherUtil.DoEventsLoop(() => ViewModel.ToastManager.PopupIsVisible, timeoutSeconds: 10);
+
+            // Assert - the saved-files toast appeared once the other toast had closed
+            Assert.IsTrue(ViewModel.ToastManager.PopupIsVisible);
+        }
+
+        [Test]
+        public void WhenANewGraphIsCreatedThenSavedFilesToastCloses()
+        {
+            // Arrange
+            Model.OnRequestSavedFilesNotification(new[] { @"C:\Output\costs.xlsx" });
+            DispatcherUtil.DoEvents();
+            Assert.IsTrue(ViewModel.ToastManager.PopupIsVisible, "Precondition: the saved-files toast is shown.");
+
+            // Act
+            Model.ClearCurrentWorkspace();
+            DispatcherUtil.DoEvents();
+
+            // Assert - files from the previous graph are no longer offered
+            Assert.IsFalse(ViewModel.ToastManager.PopupIsVisible);
+        }
+
+        #endregion
     }
 }

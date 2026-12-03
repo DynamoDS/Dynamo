@@ -111,3 +111,9 @@ static Dynamo.Wpf.Properties.Resources.PreferencesViewShowAIChangeSummaryChip.ge
 static Dynamo.Wpf.Properties.Resources.PreferencesViewShowAIChangeSummaryChipTooltip.get -> string
 Dynamo.ViewModels.PreferencesViewModel.ShowAIChangeSummaryChipIsChecked.get -> bool
 Dynamo.ViewModels.PreferencesViewModel.ShowAIChangeSummaryChipIsChecked.set -> void
+static Dynamo.Wpf.Properties.Resources.SavedFilesToastFileCouldNotOpen.get -> string
+static Dynamo.Wpf.Properties.Resources.SavedFilesToastFileNotFound.get -> string
+static Dynamo.Wpf.Properties.Resources.SavedFilesToastHeader.get -> string
+static Dynamo.Wpf.Properties.Resources.SavedFilesToastMessage.get -> string
+static Dynamo.Wpf.Properties.Resources.SavedFilesToastMoreFiles.get -> string
+static Dynamo.Wpf.Properties.Resources.SavedFilesToastOpenAll.get -> string
