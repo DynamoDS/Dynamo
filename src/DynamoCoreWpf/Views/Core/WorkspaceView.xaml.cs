@@ -65,7 +65,6 @@ namespace Dynamo.Views
         private double currentNodeCascadeOffset;
         private Point inCanvasSearchPosition;
         private Window ownerWindow;
-        private byte[] cachedWorkspaceRenderBytes;
 
         static internal event Action<Window, ViewModelBase> RequestShowNodeAutoCompleteBar;
         private double currentRenderScale = -1;
@@ -512,11 +511,19 @@ namespace Dynamo.Views
             return rtb;
         }
 
+        private ExportImageResult CheckRenderBounds(out Rect bounds)
+        {
+            if (!TryGetRenderBounds(out bounds)) return ExportImageResult.EmptyDrawing;
+            if (!IsRenderBoundsValidForExport(bounds)) return ExportImageResult.NotValidAsImage;
+
+            return ExportImageResult.IsValidAsImage;
+        }
+
         private ExportImageResult TryRenderWorkspaceToPng(out byte[] pngBytes)
         {
             pngBytes = null;
-            if (!TryGetRenderBounds(out var bounds)) return ExportImageResult.EmptyDrawing;
-            if (!IsRenderBoundsValidForExport(bounds)) return ExportImageResult.NotValidAsImage;
+            var result = CheckRenderBounds(out var bounds);
+            if (result != ExportImageResult.IsValidAsImage) return result;
 
             var workspaceRender = GetRender(bounds);
             if (workspaceRender == null) return ExportImageResult.NotValidAsImage;
@@ -534,72 +541,51 @@ namespace Dynamo.Views
             catch (Exception ex)
             {
                 ViewModel?.DynamoViewModel?.Model?.Logger?.Log("Failed to export the workspace as an image: " + ex);
-                return ExportImageResult.NotValidAsImage;
+                return ExportImageResult.RenderFailed;
             }
             return ExportImageResult.IsValidAsImage;
         }
 
         /// <summary>
-        /// Renders the workspace once and caches the PNG bytes for the following save.
+        /// Checks whether the workspace can be exported as an image. Only measures - nothing is drawn.
         /// </summary>
-        /// <returns>The outcome of the validation and render.</returns>
-        internal ExportImageResult ValidateAndCacheWorkspaceRender()
+        /// <returns>The outcome of the check. See <see cref="CheckRenderBounds"/>.</returns>
+        internal ExportImageResult ValidateWorkspaceForExport()
         {
-            ClearRenderCache();
-            var result = TryRenderWorkspaceToPng(out var pngBytes);
-            if (result == ExportImageResult.IsValidAsImage)
-            {
-                cachedWorkspaceRenderBytes = pngBytes;
-            }
-            return result;
+            return CheckRenderBounds(out _);
         }
 
         /// <summary>
-        /// Writes the cached PNG to <paramref name="path"/>, rendering only when the cache is empty.
+        /// Draws the workspace as it is now and writes it to <paramref name="path"/> as a PNG.
+        /// The size checks run again, so a change made after <see cref="ValidateWorkspaceForExport"/> is caught.
+        /// The image is drawn in memory first, so an existing file is only replaced once drawing has succeeded.
         /// </summary>
         /// <param name="path">Destination file path for the PNG.</param>
         /// <returns>The outcome of the save.</returns>
-        internal ExportImageResult SaveCachedWorkspaceRender(string path)
+        internal ExportImageResult SaveWorkspaceImage(string path)
         {
-            var result = ExportImageResult.IsValidAsImage;
+            var result = TryRenderWorkspaceToPng(out var pngBytes);
+            if (result != ExportImageResult.IsValidAsImage) return result;
+
             try
             {
-                if (cachedWorkspaceRenderBytes == null)
-                {
-                    result = TryRenderWorkspaceToPng(out var pngBytes);
-                    if (result != ExportImageResult.IsValidAsImage) return result;
-
-                    cachedWorkspaceRenderBytes = pngBytes;
-                }
-
-                System.IO.File.WriteAllBytes(path, cachedWorkspaceRenderBytes);
+                System.IO.File.WriteAllBytes(path, pngBytes);
             }
             catch (Exception ex)
             {
-                ViewModel?.DynamoViewModel?.Model?.Logger?.Log("Failed to export the workspace as an image: " + ex);
-                result = ExportImageResult.NotValidAsImage;
+                ViewModel?.DynamoViewModel?.Model?.Logger?.Log("Failed to write the workspace image: " + ex);
+                return ExportImageResult.WriteFailed;
             }
-            finally
-            {
-                ClearRenderCache();
-            }
-
-            return result;
-        }
-
-        /// <summary>
-        /// Discards PNG bytes cached by <see cref="ValidateAndCacheWorkspaceRender"/>.
-        /// </summary>
-        internal void ClearRenderCache()
-        {
-            cachedWorkspaceRenderBytes = null;
+            return ExportImageResult.IsValidAsImage;
         }
 
         internal enum ExportImageResult
         {
             EmptyDrawing,
             IsValidAsImage,
-            NotValidAsImage
+            NotValidAsImage,
+            RenderFailed,
+            WriteFailed
         }
 
         void OnSelectionCollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
