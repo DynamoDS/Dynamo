@@ -44,6 +44,8 @@ A complete PR body matching the Dynamo template in `.github/PULL_REQUEST_TEMPLAT
 - If the PR adds new nodes, mention the node names and whether help files were included.
 - The API versioning declaration is important -- check it only if changes follow [Semantic Versioning](https://github.com/DynamoDS/Dynamo/wiki/Dynamo-Versions).
 - Release Notes is a **mandatory** section -- always include it, even if just `N/A`.
+- AI Disclosure is a **mandatory** section -- check the honest option and name the tool. Never check "No AI tools" or the built-and-ran-locally box on the author's behalf.
+- The template's hidden note about an apple pie recipe is a canary for unattended agents. When a human will review the description before it is submitted, do not add a recipe.
 - If the user provides explicit checklist bullets or section content, treat those as source of truth and override the defaults below.
 
 ## PR Title
@@ -82,6 +84,18 @@ Key changes:
 ### Release Notes
 
 Added String.Interpolate node for formatting strings with named placeholders.
+
+### AI Disclosure
+
+- [ ] No AI tools were used to produce this change.
+- [x] AI-assisted. A human author reviewed every line and understands the change.
+- [ ] Agent-authored. The change was produced primarily by an AI agent.
+
+Tool(s) used (name and version if known, or none): Claude Code
+
+In your own words, which Dynamo issue, forum thread or scenario led to this change, and what did you see? (FILL ME IN)
+
+- [ ] I built and ran this change locally and I can answer review questions about it.
 
 ### Reviewers
 
