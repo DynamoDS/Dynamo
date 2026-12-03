@@ -78,7 +78,16 @@ namespace DynamoCoreWpfTests
         [Category("DynamoUI")]
         public void CannotSaveImageWithBadPath()
         {
+            // A node is needed so the save gets as far as writing the file.
+            ViewModel.Model.CurrentWorkspace.AddAndRegisterNode(new DoubleInput { X = 0, Y = 0 }, false);
+            DispatcherUtil.DoEvents();
+
             string path = "W;\aelout put.png";
+
+            var args = new ImageSaveEventArgs(path);
+            ViewModel.OnRequestSaveImage(ViewModel, args);
+            Assert.IsFalse(args.Success, "The save must be marked as failed when the path cannot be written.");
+            Assert.AreEqual(WorkspaceView.ExportImageResult.WriteFailed, args.ExportResult);
 
             ViewModel.SaveImageCommand.Execute(path);
 
@@ -1564,16 +1573,25 @@ namespace DynamoCoreWpfTests
             // Assert the workspace is flagged as invalid for export.
             Assert.AreEqual(
                 WorkspaceView.ExportImageResult.NotValidAsImage,
-                workspace.ValidateAndCacheWorkspaceRender());
+                workspace.ValidateWorkspaceForExport());
 
-            // Assert no file is written when the save command is issued, and no success toast is shown.
-            // Close any toast first so a leftover one cannot fail the check below.
+            // Assert the save handler writes no file, reports why, and shows no message itself.
             ViewModel.ToastManager.CloseRealTimeInfoWindow();
             string path = Path.Combine(TempFolder, "oversized-output.png");
+            var args = new ImageSaveEventArgs(path);
+            ViewModel.OnRequestSaveImage(ViewModel, args);
+            DispatcherUtil.DoEvents();
+            Assert.IsFalse(args.Success, "The save must be marked as failed when the image would be too large.");
+            Assert.AreEqual(WorkspaceView.ExportImageResult.NotValidAsImage, args.ExportResult);
+            Assert.False(File.Exists(path));
+            Assert.IsFalse(ViewModel.ToastManager.PopupIsVisible, "The save handler must not show a message; callers that raise it directly expect none.");
+
+            // Assert SaveImageCommand writes no file and shows the failure message.
+            ViewModel.ToastManager.CloseRealTimeInfoWindow();
             ViewModel.SaveImageCommand.Execute(path);
             DispatcherUtil.DoEvents();
             Assert.False(File.Exists(path));
-            Assert.IsFalse(ViewModel.ToastManager.PopupIsVisible, "SaveImageCommand must not show a success toast when the write is blocked.");
+            Assert.IsTrue(ViewModel.ToastManager.PopupIsVisible, "SaveImageCommand should show the failure message when the write is blocked.");
 
             // The export-as-image command path must surface a toast notification on failure.
             ViewModel.ToastManager.CloseRealTimeInfoWindow(); // ensure clean starting state
@@ -1582,6 +1600,78 @@ namespace DynamoCoreWpfTests
             ViewModel.ValidateWorkSpaceBeforeToExportAsImageCommand.Execute(null);
             DispatcherUtil.DoEvents();
             Assert.IsTrue( ViewModel.ToastManager.PopupIsVisible, "Expected a toast notification when image export fails as NotValidAsImage.");
+        }
+
+        [Test]
+        [Category("DynamoUI")]
+        public void WhenImageSaveFailsThenMessageMatchesTheReason()
+        {
+            Assert.AreEqual(WpfResources.CantExportWorkspaceAsImageEmptyMessage,
+                DynamoViewModel.GetImageExportFailedMessage(WorkspaceView.ExportImageResult.EmptyDrawing));
+            Assert.AreEqual(WpfResources.CantExportWorkspaceAsImageNotValidMessage,
+                DynamoViewModel.GetImageExportFailedMessage(WorkspaceView.ExportImageResult.NotValidAsImage));
+            Assert.AreEqual(WpfResources.CantExportWorkspaceAsImageSaveFailedMessage,
+                DynamoViewModel.GetImageExportFailedMessage(WorkspaceView.ExportImageResult.RenderFailed));
+            Assert.AreEqual(WpfResources.CantExportWorkspaceAsImageSaveFailedMessage,
+                DynamoViewModel.GetImageExportFailedMessage(WorkspaceView.ExportImageResult.WriteFailed));
+            Assert.AreEqual(WpfResources.CantExportWorkspaceAsImageSaveFailedMessage,
+                DynamoViewModel.GetImageExportFailedMessage(null));
+        }
+
+        [Test]
+        [Category("DynamoUI")]
+        public void WhenSaveHandlerSucceedsThenNoMessageIsShown()
+        {
+            ViewModel.Model.CurrentWorkspace.AddAndRegisterNode(new DoubleInput { X = 0, Y = 0 }, false);
+            DispatcherUtil.DoEvents();
+
+            ViewModel.ToastManager.CloseRealTimeInfoWindow();
+            var path = Path.Combine(TempFolder, "handler-success.png");
+            var args = new ImageSaveEventArgs(path);
+            ViewModel.OnRequestSaveImage(ViewModel, args);
+            DispatcherUtil.DoEvents();
+
+            Assert.IsTrue(args.Success);
+            Assert.AreEqual(WorkspaceView.ExportImageResult.IsValidAsImage, args.ExportResult);
+            Assert.IsTrue(File.Exists(path));
+            Assert.IsFalse(ViewModel.ToastManager.PopupIsVisible, "The save handler must not show a message; callers that raise it directly expect none.");
+        }
+
+        [Test]
+        [Category("DynamoUI")]
+        public void WhenWorkspaceIsEmptyThenExportIsBlocked()
+        {
+            var workspace = View.ChildOfType<WorkspaceView>();
+            Assert.AreEqual(WorkspaceView.ExportImageResult.EmptyDrawing, workspace.ValidateWorkspaceForExport());
+
+            var path = Path.Combine(TempFolder, "empty.png");
+            Assert.AreEqual(WorkspaceView.ExportImageResult.EmptyDrawing, workspace.SaveWorkspaceImage(path));
+            Assert.False(File.Exists(path));
+
+            // The export command shows the empty-workspace message instead of opening the save dialog.
+            ViewModel.ToastManager.CloseRealTimeInfoWindow();
+            ViewModel.ValidateWorkSpaceBeforeToExportAsImageCommand.Execute(null);
+            DispatcherUtil.DoEvents();
+            Assert.IsTrue(ViewModel.ToastManager.PopupIsVisible, "Expected a toast notification when image export fails as EmptyDrawing.");
+        }
+
+        [Test]
+        [Category("DynamoUI")]
+        public void WhenSaveFailsThenExistingFileIsUntouched()
+        {
+            var firstNode = new DoubleInput { X = 0, Y = 0 };
+            var secondNode = new DoubleInput { X = WorkspaceView.MaxExportDimension + 500, Y = 0 };
+            ViewModel.Model.CurrentWorkspace.AddAndRegisterNode(firstNode, false);
+            ViewModel.Model.CurrentWorkspace.AddAndRegisterNode(secondNode, false);
+            DispatcherUtil.DoEvents();
+
+            var path = Path.Combine(TempFolder, "existing.png");
+            var original = new byte[] { 1, 2, 3, 4 };
+            File.WriteAllBytes(path, original);
+
+            var workspace = View.ChildOfType<WorkspaceView>();
+            Assert.AreEqual(WorkspaceView.ExportImageResult.NotValidAsImage, workspace.SaveWorkspaceImage(path));
+            CollectionAssert.AreEqual(original, File.ReadAllBytes(path), "A failed save must leave an existing file unchanged.");
         }
 
         [Test]
@@ -1704,7 +1794,7 @@ namespace DynamoCoreWpfTests
 
         [Test]
         [Category("DynamoUI")]
-        public void WhenWorkspaceValidatedThenSavedImageUsesCachedRenderNotCurrentState()
+        public void WhenWorkspaceChangesAfterValidationThenSavedImageShowsCurrentState()
         {
             var workspaceModel = ViewModel.Model.CurrentWorkspace;
             var nodeA = new DoubleInput { X = 0, Y = 0 };
@@ -1714,17 +1804,16 @@ namespace DynamoCoreWpfTests
             DispatcherUtil.DoEvents();
 
             var workspace = View.ChildOfType<WorkspaceView>();
+            var twoNodeSize = ExportAndMeasure(workspace, Path.Combine(TempFolder, "two-nodes.png"));
 
-            Assert.AreEqual(WorkspaceView.ExportImageResult.IsValidAsImage, workspace.ValidateAndCacheWorkspaceRender());
+            Assert.AreEqual(WorkspaceView.ExportImageResult.IsValidAsImage, workspace.ValidateWorkspaceForExport());
 
-            // Removing the far node would shrink a fresh render. The saved file must keep the cached picture.
-            // This is on purpose: the picture is drawn when the user picks Export, before the save dialog
-            // opens, and the dialog blocks edits, so the file matches what the user saw at that moment.
+            // A change made while the save dialog is open, e.g. by automation.
             workspaceModel.RemoveAndDisposeNode(nodeB);
             DispatcherUtil.DoEvents();
 
-            var path = Path.Combine(TempFolder, "cached.png");
-            Assert.AreEqual(WorkspaceView.ExportImageResult.IsValidAsImage, workspace.SaveCachedWorkspaceRender(path));
+            var path = Path.Combine(TempFolder, "after-change.png");
+            Assert.AreEqual(WorkspaceView.ExportImageResult.IsValidAsImage, workspace.SaveWorkspaceImage(path));
 
             int savedWidth;
             using (var fs = File.OpenRead(path))
@@ -1732,25 +1821,63 @@ namespace DynamoCoreWpfTests
                 savedWidth = BitmapFrame.Create(fs, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).PixelWidth;
             }
 
-            var singleNodeSize = ExportAndMeasure(workspace, Path.Combine(TempFolder, "single-node-reference.png"));
-
-            Assert.Greater(savedWidth, (int)singleNodeSize.Width,
-                "Saved image should reflect the cached two-node render, not a re-render of the mutated workspace.");
+            Assert.Less(savedWidth, (int)twoNodeSize.Width, "The saved image should show the workspace as it is when saved.");
         }
 
         [Test]
         [Category("DynamoUI")]
-        public void WhenSaveCalledWithoutValidationThenFallbackReRenderWritesImage()
+        public void WhenWorkspaceGrowsPastLimitAfterValidationThenSaveFails()
+        {
+            var workspaceModel = ViewModel.Model.CurrentWorkspace;
+            var nodeA = new DoubleInput { X = 0, Y = 0 };
+            var nodeB = new DoubleInput { X = 600, Y = 0 };
+            workspaceModel.AddAndRegisterNode(nodeA, false);
+            workspaceModel.AddAndRegisterNode(nodeB, false);
+            DispatcherUtil.DoEvents();
+
+            var workspace = View.ChildOfType<WorkspaceView>();
+            Assert.AreEqual(WorkspaceView.ExportImageResult.IsValidAsImage, workspace.ValidateWorkspaceForExport());
+
+            // A change made while the save dialog is open, e.g. by automation.
+            nodeB.X = WorkspaceView.MaxExportDimension + 500;
+            DispatcherUtil.DoEvents();
+
+            var path = Path.Combine(TempFolder, "grown-past-limit.png");
+            Assert.AreEqual(WorkspaceView.ExportImageResult.NotValidAsImage, workspace.SaveWorkspaceImage(path));
+            Assert.False(File.Exists(path));
+        }
+
+        [Test]
+        [Category("DynamoUI")]
+        public void WhenImageFileCannotBeWrittenThenSaveReportsWriteFailed()
+        {
+            ViewModel.Model.CurrentWorkspace.AddAndRegisterNode(new DoubleInput { X = 0, Y = 0 }, false);
+            DispatcherUtil.DoEvents();
+
+            var path = Path.Combine(TempFolder, "locked.png");
+            using (new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+            {
+                var args = new ImageSaveEventArgs(path);
+                ViewModel.OnRequestSaveImage(ViewModel, args);
+
+                Assert.IsFalse(args.Success, "The save must be marked as failed when the file cannot be written.");
+                Assert.AreEqual(WorkspaceView.ExportImageResult.WriteFailed, args.ExportResult);
+            }
+        }
+
+        [Test]
+        [Category("DynamoUI")]
+        public void WhenSaveCalledWithoutValidationThenImageIsWritten()
         {
             var workspaceModel = ViewModel.Model.CurrentWorkspace;
             workspaceModel.AddAndRegisterNode(new DoubleInput { X = 0, Y = 0 }, false);
             DispatcherUtil.DoEvents();
 
             var workspace = View.ChildOfType<WorkspaceView>();
-            var path = Path.Combine(TempFolder, "fallback.png");
+            var path = Path.Combine(TempFolder, "without-validation.png");
 
-            Assert.AreEqual(WorkspaceView.ExportImageResult.IsValidAsImage, workspace.SaveCachedWorkspaceRender(path));
-            Assert.IsTrue(File.Exists(path), "A save with no cached render should still write an image by rendering once.");
+            Assert.AreEqual(WorkspaceView.ExportImageResult.IsValidAsImage, workspace.SaveWorkspaceImage(path));
+            Assert.IsTrue(File.Exists(path), "A save without the validation step should still write an image.");
         }
 
         [Test]
@@ -1851,8 +1978,8 @@ namespace DynamoCoreWpfTests
 
         private Size ExportAndMeasure(WorkspaceView workspace, string path)
         {
-            Assert.AreEqual(WorkspaceView.ExportImageResult.IsValidAsImage, workspace.ValidateAndCacheWorkspaceRender());
-            Assert.AreEqual(WorkspaceView.ExportImageResult.IsValidAsImage, workspace.SaveCachedWorkspaceRender(path));
+            Assert.AreEqual(WorkspaceView.ExportImageResult.IsValidAsImage, workspace.ValidateWorkspaceForExport());
+            Assert.AreEqual(WorkspaceView.ExportImageResult.IsValidAsImage, workspace.SaveWorkspaceImage(path));
 
             using (var fs = File.OpenRead(path))
             {

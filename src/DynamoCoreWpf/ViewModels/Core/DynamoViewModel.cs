@@ -3981,7 +3981,12 @@ namespace Dynamo.ViewModels
                 "NodeCount", CurrentSpace.Nodes.Count());
         }
 
-        private static string GetImageExportFailedMessage(ExportImageResult? result)
+        /// <summary>
+        /// Returns the message shown when saving the workspace image failed
+        /// </summary>
+        /// <param name="result">Why the save failed, as set by the canvas image handler.</param>
+        /// <returns>The message to show.</returns>
+        internal static string GetImageExportFailedMessage(ExportImageResult? result)
         {
             switch (result)
             {
