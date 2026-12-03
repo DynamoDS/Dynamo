@@ -2819,7 +2819,7 @@ namespace Dynamo.Graph.Workspaces
                 ReferenceResolverProvider = () => { return new IdReferenceResolver(); }
             };
 
-            var result = SerializationExtensions.ReplaceTypeDeclarations(json, true);
+            var result = SerializationExtensions.ReplaceTypeDeclarationsOnOpen(json);
 
             // TODO: Remove after deprecating "IntegerSlider : SliderBase<int>" 
             result = SerializationExtensions.DeserializeIntegerSliderTo64BitType(result);
@@ -2856,7 +2856,7 @@ namespace Dynamo.Graph.Workspaces
                 ReferenceResolverProvider = () => { return new IdReferenceResolver(); }
             };
 
-            var result = SerializationExtensions.ReplaceTypeDeclarations(json, true);
+            var result = SerializationExtensions.ReplaceTypeDeclarationsOnOpen(json);
 
             // TODO: Remove after deprecating "IntegerSlider : SliderBase<int>" 
             result = SerializationExtensions.DeserializeIntegerSliderTo64BitType(result);
