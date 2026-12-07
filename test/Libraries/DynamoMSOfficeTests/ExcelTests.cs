@@ -1444,7 +1444,8 @@ namespace Dynamo.Tests
         public void WhenShowOpenLinkIsNotSetThenItDefaultsToFalse()
         {
             // Arrange
-            var method = typeof(Data).GetMethod(nameof(Data.OpenXMLExportExcel));
+            var method = typeof(Data).GetMethods()
+                .Single(m => m.Name == nameof(Data.OpenXMLExportExcel) && m.GetParameters().Any(p => p.Name == "showOpenLink"));
 
             // Act
             var showOpenLinkParameter = method.GetParameters().Single(p => p.Name == "showOpenLink");
@@ -1585,6 +1586,53 @@ namespace Dynamo.Tests
             Assert.AreEqual("showOpenLink", node.InPorts.Last().Name);
             // Count real wires only: IsConnected is also true for unwired inputs that use a default value
             Assert.AreEqual(3, node.InPorts.Count(p => p.Connectors.Any()));
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenCompiledCodeUsesTheSevenParameterSignatureThenItStillExists()
+        {
+            // Arrange - the signature that packages compiled against earlier Dynamo versions call
+            var parameterTypes = new[] { typeof(string), typeof(string), typeof(object[][]), typeof(int), typeof(int), typeof(bool), typeof(bool) };
+
+            // Act
+            var method = typeof(Data).GetMethod(nameof(Data.OpenXMLExportExcel), parameterTypes);
+
+            // Assert - it exists for binary compatibility, but is kept out of Dynamo
+            Assert.IsNotNull(method);
+            Assert.IsTrue(method.IsDefined(typeof(Autodesk.DesignScript.Runtime.SupressImportIntoVMAttribute), false));
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenSevenParameterSignatureIsCalledThenDataIsWrittenWithoutReportingTheFile()
+        {
+            // Arrange
+            var filePath = GetNewFileNameOnTempPath(".xlsx");
+            object[][] data = [[1, 2]];
+            ViewModel.Model.TakeSavedFilesFromCurrentRun();
+
+            // Act - all seven arguments, so this binds to the compatibility overload
+            var result = Data.OpenXMLExportExcel(filePath, "Sheet1", data, 0, 0, false, false);
+
+            // Assert - it forwards with showOpenLink off
+            Assert.IsTrue(result);
+            Assert.AreEqual(0, ViewModel.Model.TakeSavedFilesFromCurrentRun().Count);
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenLibraryIsLoadedThenOpenXMLExportExcelIsNotTreatedAsOverloaded()
+        {
+            // Arrange - an imported second overload would change the node's icon name and library entry
+            var signature = "DSOffice.Data.OpenXMLExportExcel@string,string,var[][],int,int,bool,bool,bool";
+
+            // Act
+            var descriptor = ViewModel.Model.LibraryServices.GetFunctionDescriptor(signature);
+
+            // Assert
+            Assert.IsNotNull(descriptor);
+            Assert.IsFalse(descriptor.IsOverloaded);
         }
 
         #endregion

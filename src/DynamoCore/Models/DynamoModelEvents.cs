@@ -358,6 +358,8 @@ namespace Dynamo.Models
         /// <param name="e">The event data</param>
         public virtual void OnEvaluationCompleted(object sender, EvaluationCompletedEventArgs e)
         {
+            var savedFilesGeneration = SavedFilesResetGeneration;
+
             if (!e.EvaluationSucceeded)
             {
                 // Record the failure before handing the dialog off to the dispatcher. When a UI
@@ -378,7 +380,13 @@ namespace Dynamo.Models
             var savedFiles = TakeSavedFilesFromCurrentRun();
             if (savedFiles.Count > 0)
             {
-                OnRequestDispatcherBeginInvoke(() => OnRequestSavedFilesNotification(savedFiles));
+                OnRequestDispatcherBeginInvoke(() =>
+                {
+                    if (savedFilesGeneration == SavedFilesResetGeneration)
+                    {
+                        OnRequestSavedFilesNotification(savedFiles);
+                    }
+                });
             }
         }
 

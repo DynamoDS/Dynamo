@@ -166,6 +166,7 @@ namespace Dynamo.Models
 
         private readonly object savedFilesLock = new object();
         private readonly List<string> savedFilesInCurrentRun = new List<string>();
+        private int savedFilesResetGeneration;
 
         #endregion
 
@@ -2077,6 +2078,21 @@ namespace Dynamo.Models
             }
         }
 
+        /// <summary>
+        /// Number of graph resets so far. Used to discard a saved-files notification
+        /// that was queued for a graph that has since been cleared, closed or replaced.
+        /// </summary>
+        internal int SavedFilesResetGeneration => Volatile.Read(ref savedFilesResetGeneration);
+
+        private void ResetSavedFiles()
+        {
+            lock (savedFilesLock)
+            {
+                savedFilesInCurrentRun.Clear();
+            }
+            Interlocked.Increment(ref savedFilesResetGeneration);
+        }
+
         
         private bool ShouldLogVersionedInfoMessage(LogWarningMessageEventArgs args)
         {
@@ -3351,6 +3367,7 @@ namespace Dynamo.Models
             {
                 if (workspace is HomeWorkspaceModel)
                 {
+                    ResetSavedFiles();
                     workspace.Dispose();
                 }
                 OnWorkspaceRemoved(workspace);
@@ -3810,6 +3827,11 @@ namespace Dynamo.Models
 
             this.LinterManager?.SetDefaultLinter();
 
+            if (CurrentWorkspace is HomeWorkspaceModel)
+            {
+                ResetSavedFiles();
+            }
+
             OnWorkspaceCleared(CurrentWorkspace);
         }
 
@@ -3968,6 +3990,10 @@ namespace Dynamo.Models
             _workspaces.Add(workspace);
             CheckForXMLDummyNodes(workspace);
             CheckForInvalidInputSymbols(workspace);
+            if (workspace is HomeWorkspaceModel)
+            {
+                ResetSavedFiles();
+            }
             OnWorkspaceAdded(workspace);
         }
 

@@ -306,5 +306,24 @@ namespace DSOffice
 
             return result;
         }
+
+        /// <summary>
+        /// Write data to a Microsoft Excel spreadsheet by using the Open XML standard.
+        /// Kept so that C# code compiled against earlier versions of Dynamo keeps working.
+        /// It is not imported into Dynamo; graphs use the overload with the showOpenLink input.
+        /// </summary>
+        /// <param name="filePath">File representing the Excel workbook</param>
+        /// <param name="sheetName">Name of the worksheet containing data</param>
+        /// <param name="data">Data to write to the spreadsheet</param>
+        /// <param name="startRow">Start row for writing data. Enter 0 for Row 1, 1 for Row 2, etc.</param>
+        /// <param name="startColumn">Start column for writing data. Enter 0 for Column A, 1 for Column B, etc.</param>
+        /// <param name="overWrite"> Toggle to clear spreadsheet before writing</param>
+        /// <param name="writeAsString">Toggle to switch between writing cell values as strings</param>
+        /// <returns>Boolean indicating if writing to spreadsheet is successful.</returns>
+        [SupressImportIntoVM]
+        public static bool OpenXMLExportExcel(string filePath, string sheetName, object[][] data, int startRow, int startColumn, bool overWrite, bool writeAsString)
+        {
+            return OpenXMLExportExcel(filePath, sheetName, data, startRow, startColumn, overWrite, writeAsString, false);
+        }
     }
 }
