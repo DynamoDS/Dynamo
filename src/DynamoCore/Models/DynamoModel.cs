@@ -164,7 +164,7 @@ namespace Dynamo.Models
         // Get ProgramData folder path (usually C:\ProgramData)
         static readonly string programDataPath = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
 
-        private readonly object savedFilesLock = new object();
+        private readonly System.Threading.Lock savedFilesLock = new System.Threading.Lock();
         private readonly List<string> savedFilesInCurrentRun = new List<string>();
         private int savedFilesResetGeneration;
 

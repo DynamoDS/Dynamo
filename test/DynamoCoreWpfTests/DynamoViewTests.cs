@@ -437,14 +437,10 @@ namespace DynamoCoreWpfTests
             // Arrange
             Model.OnRequestSavedFilesNotification(new[] { @"C:\Output\costs.xlsx" });
 
-            // Act - wait longer than the time after which other toasts close themselves
-            var stopwatch = Stopwatch.StartNew();
-            var waitTime = TimeSpan.FromSeconds(ToastManager.AutoCloseSeconds + 2);
-            while (stopwatch.Elapsed < waitTime)
-            {
-                ViewModel.UIDispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Background);
-                Thread.Sleep(10);
-            }
+            // Act - wait longer than the time after which other toasts close themselves;
+            // stop early only if the saved-files toast closes
+            DispatcherUtil.DoEventsLoop(() => !ViewModel.ToastManager.PopupIsVisible,
+                timeoutSeconds: ToastManager.AutoCloseSeconds + 2);
 
             // Assert
             Assert.IsTrue(ViewModel.ToastManager.PopupIsVisible, "The saved-files toast should stay open until the user closes it.");
