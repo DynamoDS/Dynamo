@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -598,8 +599,35 @@ namespace Dynamo.Wpf.ViewModels.Watch3D
             CurrentSpaceViewModel.CancelActiveState();
         }
 
+        // Maps each cache handed to the background preview to the node that produced it, and flags
+        // nodes that have left every workspace. Both are weak so they never keep a node or cache alive.
+        private readonly ConditionalWeakTable<RenderPackageCache, NodeModel> packageOwners = new();
+        private readonly ConditionalWeakTable<NodeModel, object> removedNodes = new();
+
+        /// <summary>
+        /// Determines whether the given packages were produced by a node that has since been removed.
+        /// </summary>
+        /// <remarks>
+        /// Geometry creation is queued with Dispatcher.BeginInvoke when a render task completes, so it can
+        /// run after the node was removed (for example when one undo step reloads a node and then deletes
+        /// it). Adding those packages would create geometry that nothing ever removes. Ownership comes from
+        /// the node that raised RenderPackagesUpdated, so it does not depend on how the packages are named,
+        /// and the check is a constant-time lookup. Packages with no recorded owner are not affected.
+        /// </remarks>
+        /// <param name="packages">The packages about to be added to the scene.</param>
+        /// <returns>True if the producing node is no longer in any workspace.</returns>
+        internal bool IsOwnedByRemovedNode(RenderPackageCache packages)
+        {
+            return packages != null
+                && packageOwners.TryGetValue(packages, out var owner)
+                && removedNodes.TryGetValue(owner, out _);
+        }
+
         private void RegisterNodeEventHandlers(NodeModel node)
         {
+            // A node restored by redo is live again.
+            removedNodes.Remove(node);
+
             node.PropertyChanged += OnNodePropertyChanged;
             node.RenderPackagesUpdated += OnRenderPackagesUpdated;
 
@@ -608,6 +636,8 @@ namespace Dynamo.Wpf.ViewModels.Watch3D
 
         protected internal void UnregisterNodeEventHandlers(NodeModel node)
         {
+            removedNodes.AddOrUpdate(node, null);
+
             node.PropertyChanged -= OnNodePropertyChanged;
             node.RenderPackagesUpdated -= OnRenderPackagesUpdated;
 
@@ -649,6 +679,8 @@ namespace Dynamo.Wpf.ViewModels.Watch3D
             RemoveGeometryForNode(node);
             if (packages.IsEmpty())
                 return;
+
+            packageOwners.AddOrUpdate(packages, node);
 
             // If there is no attached model update for all render packages
             if (watchModel == null)
@@ -697,6 +729,8 @@ namespace Dynamo.Wpf.ViewModels.Watch3D
                     {
                         continue;
                     }
+
+                    packageOwners.AddOrUpdate(portPackages, node);
 
                     AddGeometryForRenderPackages(portPackages);
                 }
