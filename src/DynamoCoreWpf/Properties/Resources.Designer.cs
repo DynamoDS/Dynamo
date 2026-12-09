@@ -241,7 +241,7 @@ namespace Dynamo.Wpf.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Undoes everything Autodesk Assistant changed in this turn.
+        ///   Looks up a localized string similar to Undoes what Autodesk Assistant changed on this node.
         /// </summary>
         public static string AIChangePopoverUndoToolTip {
             get {
@@ -250,11 +250,20 @@ namespace Dynamo.Wpf.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Only the latest change can be undone from here.
+        ///   Looks up a localized string similar to This change can no longer be undone from here.
         /// </summary>
         public static string AIChangePopoverUndoUnavailable {
             get {
                 return ResourceManager.GetString("AIChangePopoverUndoUnavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This change depends on other changes in the turn. Use Undo all..
+        /// </summary>
+        public static string AIChangePopoverUndoUseUndoAll {
+            get {
+                return ResourceManager.GetString("AIChangePopoverUndoUseUndoAll", resourceCulture);
             }
         }
         

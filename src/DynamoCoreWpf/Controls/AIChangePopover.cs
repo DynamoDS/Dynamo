@@ -227,9 +227,10 @@ namespace Dynamo.UI.Controls
         /// <param name="title">Who changed the node, as on its AI badge's tooltip.</param>
         /// <param name="inputName">The changed input's name, as shown on its port.</param>
         /// <param name="change">The change to show.</param>
-        /// <param name="canUndo">Whether undo would revert just the turn that made the change.</param>
+        /// <param name="canUndo">Whether undo would revert this node's change and leave the turn's other nodes.</param>
+        /// <param name="undoToolTip">What the undo button does, or why it is disabled.</param>
         /// <param name="hasNext">Whether the turn changed another input to move on to.</param>
-        internal void Show(string title, string inputName, AIInputChange change, bool canUndo, bool hasNext)
+        internal void Show(string title, string inputName, AIInputChange change, bool canUndo, string undoToolTip, bool hasNext)
         {
             closeTimer.Stop();
 
@@ -241,21 +242,21 @@ namespace Dynamo.UI.Controls
             // Only a real old value is struck through; "None" is not a value that was replaced
             BeforeText.TextDecorations = change.Before == null ? null : TextDecorations.Strikethrough;
 
-            UpdateActions(canUndo, hasNext);
+            UpdateActions(canUndo, undoToolTip, hasNext);
 
             popup.IsOpen = true;
         }
 
         /// <summary>
-        /// Updates "Undo this change" and "Next change ›" while the popover stays open, for example
-        /// after an edit puts a later step on top of the undo stack.
+        /// Updates "Undo this change" and "Next change ›" while the popover stays open.
         /// </summary>
-        /// <param name="canUndo">Whether undo would revert just the turn that made the change.</param>
+        /// <param name="canUndo">Whether undo would revert this node's change and leave the turn's other nodes.</param>
+        /// <param name="undoToolTip">What the undo button does, or why it is disabled.</param>
         /// <param name="hasNext">Whether the turn changed another input to move on to.</param>
-        internal void UpdateActions(bool canUndo, bool hasNext)
+        internal void UpdateActions(bool canUndo, string undoToolTip, bool hasNext)
         {
             UndoButton.IsEnabled = canUndo;
-            UndoButton.ToolTip = canUndo ? Resources.AIChangePopoverUndoToolTip : Resources.AIChangePopoverUndoUnavailable;
+            UndoButton.ToolTip = undoToolTip;
             NextButton.IsEnabled = hasNext;
         }
 

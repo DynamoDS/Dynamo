@@ -1437,11 +1437,6 @@ namespace Dynamo.Graph.Workspaces
         {
             ValidateAITurnId(turnId);
 
-            // Every record passes through here. Inside the turn's BeginUndoActionGroup scope, this
-            // ties the scope's undo step to the turn, so the turn can be undone from its review
-            // popover (CanUndoAITurn).
-            undoRecorder?.TagCoalescingScopeWithAITurn(turnId);
-
             if (!aiTurns.TryGetValue(turnId, out var turn) || turn.IsUndone)
             {
                 turn = new AITurnState(turnId, ++lastAITurnNumber);
@@ -1455,19 +1450,6 @@ namespace Dynamo.Graph.Workspaces
             }
 
             return turn;
-        }
-
-        /// <summary>
-        /// True if the next undo would revert exactly this AI Assistant turn. That needs the turn to
-        /// have recorded its changes inside the <see cref="BeginUndoActionGroup"/> scope holding its
-        /// edits, and nothing to have been recorded for undo since.
-        /// </summary>
-        /// <param name="turnId">Identifies the turn.</param>
-        internal bool CanUndoAITurn(string turnId)
-        {
-            return !string.IsNullOrEmpty(turnId)
-                && CanUndo
-                && string.Equals(undoRecorder.TopActionGroupAITurnId, turnId, StringComparison.Ordinal);
         }
 
         // Call under aiTurnsLock
