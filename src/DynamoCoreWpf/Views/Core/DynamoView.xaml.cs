@@ -400,7 +400,7 @@ namespace Dynamo.Controls
         private void OnRequestExportWorkSpaceAsImage(object parameter)
         {
             var workspace = this.ChildOfType<WorkspaceView>();
-            WorkspaceView.ExportImageResult isCurrentWorkSpaceValidForImage = workspace.IsWorkSpaceRenderValidAsImage(true);
+            WorkspaceView.ExportImageResult isCurrentWorkSpaceValidForImage = workspace.ValidateWorkspaceForExport();
 
             if (isCurrentWorkSpaceValidForImage == WorkspaceView.ExportImageResult.IsValidAsImage)
             {
@@ -2007,7 +2007,10 @@ namespace Dynamo.Controls
         private void DynamoViewModelRequestSaveImage(object sender, ImageSaveEventArgs e)
         {
             var workspace = this.ChildOfType<WorkspaceView>();
-            workspace.IsWorkSpaceRenderValidAsImage(false, e.Path);
+
+            // No messages here: DynamoViewModel.SaveImage shows them, and callers that raise this event directly expect none
+            e.ExportResult = workspace.SaveWorkspaceImage(e.Path);
+            e.Success = e.ExportResult == WorkspaceView.ExportImageResult.IsValidAsImage;
         }
 
         private void DynamoViewModelRequestSave3DImage(object sender, ImageSaveEventArgs e)

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
-using System.Runtime.ExceptionServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -70,6 +69,9 @@ namespace Dynamo.Views
         static internal event Action<Window, ViewModelBase> RequestShowNodeAutoCompleteBar;
         private double currentRenderScale = -1;
         internal const double MaxExportDimension = 16384;
+
+        // The end dots are 11px with a -5px margin, so they reach up to 6px past the curve ends.
+        private const double ConnectorCurveBoundsPadding = 6;
 
         public WorkspaceViewModel ViewModel
         {
@@ -352,78 +354,118 @@ namespace Dynamo.Views
             return new Rect(topLeft, bottomRight);
         }
 
-        private bool TryGetRenderBounds(out Rect bounds, out double minX, out double minY)
+        private bool TryGetRenderBounds(out Rect bounds)
         {
-            bounds = new Rect();
-            minX = 0.0;
-            minY = 0.0;
+            // Rect.Union ignores empty rects, and an empty rect takes the other rect's value.
+            bounds = Rect.Empty;
 
-            var initialized = false;
             var dragCanvas = WpfUtilities.ChildOfType<DragCanvas>(this);
             var childrenCount = VisualTreeHelper.GetChildrenCount(dragCanvas);
             for (int index = 0; index < childrenCount; ++index)
             {
-                ContentPresenter contentPresenter = VisualTreeHelper.GetChild(dragCanvas, index) as ContentPresenter;
-                if (contentPresenter.Children().Count() < 1) continue;
-
-                var firstChild = VisualTreeHelper.GetChild(contentPresenter, 0);
-
-                switch (firstChild.GetType().Name)
-                {
-                    case "NodeView":
-                    case "NoteView":
-                    case "AnnotationView":
-                        break;
-
-                    // Until we completely removed InfoBubbleView (or fixed its broken 
-                    // size calculation), we will not be including it in our size 
-                    // calculation here. This means that the info bubble, if any, will 
-                    // still go beyond the boundaries of the final PNG file. I would 
-                    // prefer not to add this hack here as it introduces multiple issues 
-                    // (including NaN for Grid inside the view and the fix would be too 
-                    // ugly to type in). Suffice to say that InfoBubbleView is not 
-                    // included in the size calculation for screen capture (work-around 
-                    // should be obvious).
-                    // 
-                    // case "InfoBubbleView":
-                    //     child = WpfUtilities.ChildOfType<Grid>(child);
-                    //     break;
-
-                    // We do not take anything other than those above 
-                    // into consideration when the canvas size is measured.
-                    default:
-                        continue;
-                }
-
-                // Determine the smallest corner of all given visual elements on the 
-                // graph. This smallest top-left corner value will be useful in making 
-                // the offset later on.
-                // 
-                var childBounds = VisualTreeHelper.GetDescendantBounds(contentPresenter as Visual);
-                minX = childBounds.X < minX ? childBounds.X : minX;
-                minY = childBounds.Y < minY ? childBounds.Y : minY;
-                childBounds.X = (double)(contentPresenter as Visual).GetValue(Canvas.LeftProperty);
-                childBounds.Y = (double)(contentPresenter as Visual).GetValue(Canvas.TopProperty);
-
-                if (initialized)
-                {
-                    bounds.Union(childBounds);
-                }
-                else
-                {
-                    initialized = true;
-                    bounds = childBounds;
-                }
+                var contentPresenter = VisualTreeHelper.GetChild(dragCanvas, index) as ContentPresenter;
+                bounds.Union(GetExportBounds(contentPresenter));
             }
 
             // Nothing found in the canvas, bail out.
-            if (!initialized) return false;
+            if (bounds.IsEmpty) return false;
 
             // Add padding to the edge and make them multiples of two (pad 10px on each side).
             bounds.Width = 20 + ((((int)Math.Ceiling(bounds.Width)) + 1) & ~0x01);
             bounds.Height = 20 + ((((int)Math.Ceiling(bounds.Height)) + 1) & ~0x01);
 
             return true;
+        }
+
+        /// <summary>
+        /// Returns the canvas bounds of one workspace item for the image export,
+        /// or <see cref="Rect.Empty"/> when the item does not count towards the export size.
+        /// </summary>
+        private static Rect GetExportBounds(ContentPresenter contentPresenter)
+        {
+            if (contentPresenter == null || !contentPresenter.Children().Any()) return Rect.Empty;
+            if (!IsMeasuredForExport(contentPresenter) || !IsDrawn(contentPresenter.Content)) return Rect.Empty;
+
+            var itemBounds = contentPresenter.Content is ConnectorViewModel connectorViewModel
+                ? GetConnectorCurveBounds(connectorViewModel)
+                : VisualTreeHelper.GetDescendantBounds(contentPresenter);
+            if (itemBounds.IsEmpty) return Rect.Empty;
+
+            // Presenter-local bounds, moved onto the canvas. Wires sit at Left/Top 0.
+            // Canvas draws an item with no Left/Top at 0, so treat a missing value the same way.
+            var left = (double)contentPresenter.GetValue(Canvas.LeftProperty);
+            var top = (double)contentPresenter.GetValue(Canvas.TopProperty);
+            itemBounds.Offset(double.IsNaN(left) ? 0 : left, double.IsNaN(top) ? 0 : top);
+
+            return itemBounds;
+        }
+
+        /// <summary>
+        /// Whether this kind of workspace item counts towards the export size.
+        /// </summary>
+        private static bool IsMeasuredForExport(ContentPresenter contentPresenter)
+        {
+            switch (VisualTreeHelper.GetChild(contentPresenter, 0).GetType().Name)
+            {
+                case "NodeView":
+                case "NoteView":
+                case "ConnectorPinView":
+                case "AnnotationView":
+                    return true;
+
+                // Until we completely removed InfoBubbleView (or fixed its broken 
+                // size calculation), we will not be including it in our size 
+                // calculation here. This means that the info bubble, if any, will 
+                // still go beyond the boundaries of the final PNG file. I would 
+                // prefer not to add this hack here as it introduces multiple issues 
+                // (including NaN for Grid inside the view and the fix would be too 
+                // ugly to type in). Suffice to say that InfoBubbleView is not 
+                // included in the size calculation for screen capture (work-around 
+                // should be obvious).
+                // 
+                // case "InfoBubbleView":
+                //     child = WpfUtilities.ChildOfType<Grid>(child);
+                //     break;
+
+                // We do not take anything other than those above 
+                // into consideration when the canvas size is measured.
+                // Wires are the exception: their template root has no view type of its own.
+                default:
+                    return contentPresenter.Content is ConnectorViewModel;
+            }
+        }
+
+        /// <summary>
+        /// Wires and pins that are not drawn must not grow the image: those inside a collapsed
+        /// group, and hidden ones that are not temporarily shown.
+        /// </summary>
+        private static bool IsDrawn(object content)
+        {
+            switch (content)
+            {
+                case ConnectorViewModel wire:
+                    return !wire.IsCollapsed && (!wire.IsHidden || wire.IsTemporarilyDisplayed);
+                case ConnectorPinViewModel pin:
+                    return !pin.IsCollapsed && (!pin.IsHidden || pin.IsTemporarilyVisible);
+                default:
+                    return true;
+            }
+        }
+
+        /// <summary>
+        /// Measures a wire by its curve, not by what is drawn. The drawn wire includes a
+        /// transparent, wider copy used for clicking, which gets thicker as the user zooms
+        /// out and would add empty margin to the export. The padding covers the 3px line
+        /// and the end dots. Pins on the wire are measured as their own canvas items.
+        /// </summary>
+        private static Rect GetConnectorCurveBounds(ConnectorViewModel connectorViewModel)
+        {
+            var curveBounds = connectorViewModel.ComputedBezierPathGeometry?.Bounds ?? Rect.Empty;
+            if (!curveBounds.IsEmpty)
+            {
+                curveBounds.Inflate(ConnectorCurveBoundsPadding, ConnectorCurveBoundsPadding);
+            }
+            return curveBounds;
         }
 
         private static bool IsRenderBoundsValidForExport(Rect bounds)
@@ -434,7 +476,7 @@ namespace Dynamo.Views
             return true;
         }
 
-        private RenderTargetBitmap GetRender(Rect bounds, double minX, double minY)
+        private RenderTargetBitmap GetRender(Rect bounds)
         {
             RenderTargetBitmap rtb;
             var transformReplaced = false;
@@ -443,7 +485,7 @@ namespace Dynamo.Views
             try
             {
                 currentTransformGroup = WorkspaceElements.RenderTransform as TransformGroup;
-                WorkspaceElements.RenderTransform = new TranslateTransform(10.0 - bounds.X - minX, 10.0 - bounds.Y - minY);
+                WorkspaceElements.RenderTransform = new TranslateTransform(10.0 - bounds.X, 10.0 - bounds.Y);
                 transformReplaced = true;
                 WorkspaceElements.UpdateLayout();
 
@@ -469,56 +511,81 @@ namespace Dynamo.Views
             return rtb;
         }
 
-        /// <summary>
-        /// Function to validate if the Workspace is valid for export as image / save it as image
-        /// </summary>
-        /// <param name="validating"></param>
-        /// <param name="path"></param>
-        /// <returns></returns>
-        [HandleProcessCorruptedStateExceptions]
-        internal ExportImageResult IsWorkSpaceRenderValidAsImage(bool validating, string path = null)
+        private ExportImageResult CheckRenderBounds(out Rect bounds)
         {
-            if (!TryGetRenderBounds(out var bounds, out var minX, out var minY)) return ExportImageResult.EmptyDrawing;
+            if (!TryGetRenderBounds(out bounds)) return ExportImageResult.EmptyDrawing;
             if (!IsRenderBoundsValidForExport(bounds)) return ExportImageResult.NotValidAsImage;
 
-            var workSpaceRender = GetRender(bounds, minX, minY);
-            if (workSpaceRender == null) return ExportImageResult.NotValidAsImage;
+            return ExportImageResult.IsValidAsImage;
+        }
 
-            ExportImageResult result = ExportImageResult.IsValidAsImage;
-            if (validating)
-            {
-                path = $"{ViewModel.DynamoViewModel.PreferencesViewModel.BackupLocation}\\{System.DateTime.Now.Ticks.ToString()}.png";
-            }            
+        private ExportImageResult TryRenderWorkspaceToPng(out byte[] pngBytes)
+        {
+            pngBytes = null;
+            var result = CheckRenderBounds(out var bounds);
+            if (result != ExportImageResult.IsValidAsImage) return result;
+
+            var workspaceRender = GetRender(bounds);
+            if (workspaceRender == null) return ExportImageResult.RenderFailed;
 
             try
             {
-                using (var stm = System.IO.File.Create(path))
+                using (var stm = new System.IO.MemoryStream())
                 {
-                    // Encode as PNG format
                     var pngEncoder = new PngBitmapEncoder();
-                    pngEncoder.Frames.Add(BitmapFrame.Create(workSpaceRender));
+                    pngEncoder.Frames.Add(BitmapFrame.Create(workspaceRender));
                     pngEncoder.Save(stm);
+                    pngBytes = stm.ToArray();
                 }
             }
             catch (Exception ex)
             {
                 ViewModel?.DynamoViewModel?.Model?.Logger?.Log("Failed to export the workspace as an image: " + ex);
-                result = ExportImageResult.NotValidAsImage;
+                return ExportImageResult.RenderFailed;
             }
-            // The current way of validate if a Workspace is ok for exporting as image is trying to create it in a temporal place, whatever the result we need to remove it.
-            if (validating && System.IO.File.Exists(path))
-            {
-                System.IO.File.Delete(path);
-            }
+            return ExportImageResult.IsValidAsImage;
+        }
 
-            return result;
+        /// <summary>
+        /// Checks whether the workspace can be exported as an image. Only measures - nothing is drawn.
+        /// </summary>
+        /// <returns>The outcome of the check. See <see cref="CheckRenderBounds"/>.</returns>
+        internal ExportImageResult ValidateWorkspaceForExport()
+        {
+            return CheckRenderBounds(out _);
+        }
+
+        /// <summary>
+        /// Draws the workspace as it is now and writes it to <paramref name="path"/> as a PNG.
+        /// The size checks run again, so a change made after <see cref="ValidateWorkspaceForExport"/> is caught.
+        /// The image is drawn in memory first, so a failed drawing leaves an existing file untouched.
+        /// </summary>
+        /// <param name="path">Destination file path for the PNG.</param>
+        /// <returns>The outcome of the save.</returns>
+        internal ExportImageResult SaveWorkspaceImage(string path)
+        {
+            var result = TryRenderWorkspaceToPng(out var pngBytes);
+            if (result != ExportImageResult.IsValidAsImage) return result;
+
+            try
+            {
+                System.IO.File.WriteAllBytes(path, pngBytes);
+            }
+            catch (Exception ex)
+            {
+                ViewModel?.DynamoViewModel?.Model?.Logger?.Log("Failed to write the workspace image: " + ex);
+                return ExportImageResult.WriteFailed;
+            }
+            return ExportImageResult.IsValidAsImage;
         }
 
         internal enum ExportImageResult
         {
             EmptyDrawing,
             IsValidAsImage,
-            NotValidAsImage
+            NotValidAsImage,
+            RenderFailed,
+            WriteFailed
         }
 
         void OnSelectionCollectionChanged(object sender, NotifyCollectionChangedEventArgs e)

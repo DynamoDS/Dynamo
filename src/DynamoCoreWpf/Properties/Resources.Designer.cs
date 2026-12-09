@@ -556,6 +556,15 @@ namespace Dynamo.Wpf.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The workspace could not be exported as an image. See the Dynamo console for details..
+        /// </summary>
+        public static string CantExportWorkspaceAsImageSaveFailedMessage {
+            get {
+                return ResourceManager.GetString("CantExportWorkspaceAsImageSaveFailedMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to To ensure accurate geometry rendering and calculation, select the range of geometry sizes that you will be working on:.
         /// </summary>
         public static string ChangeScaleFactorPromptCaptionText {
