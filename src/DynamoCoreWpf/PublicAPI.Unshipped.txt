@@ -115,3 +115,4 @@ static Dynamo.Wpf.Properties.Resources.PreferencesViewAskBeforeAIPythonChanges.g
 static Dynamo.Wpf.Properties.Resources.PreferencesViewAskBeforeAIPythonChangesTooltip.get -> string
 Dynamo.ViewModels.PreferencesViewModel.AskBeforeAIPythonChangesIsChecked.get -> bool
 Dynamo.ViewModels.PreferencesViewModel.AskBeforeAIPythonChangesIsChecked.set -> void
+static Dynamo.Wpf.Properties.Resources.CantExportWorkspaceAsImageSaveFailedMessage.get -> string
