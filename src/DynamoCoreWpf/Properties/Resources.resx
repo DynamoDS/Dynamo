@@ -4306,7 +4306,7 @@ To open this graph in Dynamo 3.3–3.6.x: Install the PythonNet package from the
     <value>Files saved</value>
   </data>
   <data name="SavedFilesToastMessage" xml:space="preserve">
-    <value>Click a file to open it. Close it in Excel before the next run, so Dynamo can save it.</value>
+    <value>Click a file to open it. Close it before the next run, so Dynamo can save it.</value>
   </data>
   <data name="SavedFilesToastMoreFiles" xml:space="preserve">
     <value>...and {0} more</value>

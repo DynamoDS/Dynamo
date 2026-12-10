@@ -292,7 +292,7 @@ namespace DSOffice
         /// <param name="data">Data to write to the spreadsheet</param>
         /// <param name="overWrite"> Toggle to clear spreadsheet before writing</param>
         /// <param name="writeAsString">Toggle to switch between writing cell values as strings</param>
-        /// <param name="showOpenLink">Toggle to show a notice with a link to open the file after the graph runs. Dynamo desktop app only. Off by default.</param>
+        /// <param name="showOpenLink">Toggle to show a notice with a link to open the file after the graph runs (.xlsx, .xlsm, .xltx and .xltm files only). Dynamo desktop app only. Off by default.</param>
         /// <search>office,excel,spreadsheet</search>
         /// <returns>Boolean indicating if writing to spreadsheet is successful.</returns>
         public static bool OpenXMLExportExcel(string filePath, string sheetName, object[][] data, int startRow = 0, int startColumn = 0, bool overWrite = false, bool writeAsString = false, bool showOpenLink = false)

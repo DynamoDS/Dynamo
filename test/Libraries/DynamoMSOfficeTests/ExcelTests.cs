@@ -1635,6 +1635,58 @@ namespace Dynamo.Tests
             Assert.IsFalse(descriptor.IsOverloaded);
         }
 
+        [TestCase(".bat")]
+        [TestCase(".hta")]
+        [TestCase(".lnk")]
+        [TestCase(".xls")]
+        [Category("UnitTests")]
+        public void WhenSavedFileIsNotAWorkbookThenItIsNotReported(string extension)
+        {
+            // Arrange
+            var filePath = GetNewFileNameOnTempPath(extension);
+            object[][] data = [[1, 2]];
+            ViewModel.Model.TakeSavedFilesFromCurrentRun();
+
+            // Act
+            var result = Data.OpenXMLExportExcel(filePath, "Sheet1", data, showOpenLink: true);
+            var reported = ViewModel.Model.TakeSavedFilesFromCurrentRun();
+
+            // Assert - the data is written, but the file is never offered as a link
+            Assert.IsTrue(result);
+            Assert.AreEqual(0, reported.Count);
+        }
+
+        [TestCase(@"C:\Output\report.xlsx")]
+        [TestCase(@"C:\Output\report.xlsm")]
+        [TestCase(@"C:\Output\report.xltx")]
+        [TestCase(@"C:\Output\report.xltm")]
+        [TestCase(@"C:\Output\REPORT.XLSX")]
+        [Category("UnitTests")]
+        public void WhenPathIsAnExcelWorkbookThenItCanBeOffered(string fullPath)
+        {
+            // Act
+            var canBeOffered = OpenXmlHelper.IsOpenableWorkbook(fullPath);
+
+            // Assert
+            Assert.IsTrue(canBeOffered);
+        }
+
+        [TestCase(@"C:\Output\evil.bat:hidden.xlsx")]
+        [TestCase(@"C:\Output\report.xlsx.bat")]
+        [TestCase(@"C:\Output\report.xls")]
+        [TestCase(@"C:\Output\report")]
+        [Category("UnitTests")]
+        public void WhenPathOnlyLooksLikeAWorkbookThenItIsNotOffered(string fullPath)
+        {
+            // Act
+            var canBeOffered = OpenXmlHelper.IsOpenableWorkbook(fullPath);
+
+            // Assert
+            Assert.IsFalse(canBeOffered);
+        }
+
+
+
         #endregion
     }
 

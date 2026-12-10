@@ -577,16 +577,50 @@ namespace DSOffice
             return false;
         }
 
+        private static readonly HashSet<string> OpenableWorkbookExtensions =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase) {".xlsx", ".xlsm", ".xltx", ".xltm"};
+
+        /// <summary>
+        /// Checks whether a saved file may be offered as a link in the saved-files notice.
+        /// </summary>
+        /// <param name="fullPath">Full path of the saved file</param>
+        /// <returns>True for .xlsx, .xlsm, .xltx and .xltm files; otherwise false</returns>
+        internal static bool IsOpenableWorkbook(string fullPath)
+        {
+            if (string.IsNullOrEmpty(fullPath))
+            {
+                return false;
+            }
+
+            //  Normal file paths never contain a colon after the drive (C:\out\evil.bat:x.xlsx)
+            var driveColon = Path.GetPathRoot(fullPath)?.IndexOf(':') ?? -1;
+            if (fullPath.IndexOf(':', driveColon + 1) >= 0)
+            {
+                return false;
+            }
+
+            return OpenableWorkbookExtensions.Contains(Path.GetExtension(fullPath));
+        }
+
         /// <summary>
         /// Reports that a workbook was saved, so that the Dynamo desktop app can show
         /// a notice with a link to open it once the graph run has finished.
+        /// Only Excel workbook types (.xlsx, .xlsm, .xltx, .xltm) are reported; files saved
+        /// with any other extension are written but never offered as a link.
         /// When no Dynamo desktop app is listening (command-line, Player or agent runs),
         /// nothing happens.
         /// </summary>
         /// <param name="filePath">File path of the saved workbook</param>
         internal static void ReportFileSaved(string filePath)
         {
-            DynamoServices.FileSavedEvents.OnFileSaved(Path.GetFullPath(filePath));
+            var fullPath = Path.GetFullPath(filePath);
+
+            if (!IsOpenableWorkbook(fullPath))
+            {
+                return;
+            }
+
+            DynamoServices.FileSavedEvents.OnFileSaved(fullPath);
         }
 
         /// <summary>

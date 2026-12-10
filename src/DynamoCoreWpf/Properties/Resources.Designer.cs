@@ -10223,7 +10223,7 @@ namespace Dynamo.Wpf.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Click a file to open it. Close it in Excel before the next run, so Dynamo can save it..
+        ///   Looks up a localized string similar to Click a file to open it. Close it before the next run, so Dynamo can save it..
         /// </summary>
         public static string SavedFilesToastMessage {
             get {

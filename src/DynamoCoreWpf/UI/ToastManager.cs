@@ -25,6 +25,7 @@ namespace Dynamo.Wpf.UI
         private RealTimeInfoWindow waitingOnPopup;
         private IReadOnlyList<string> pendingSavedFiles;
         private Action pendingOnDismissedByUser;
+        private Action savedFilesOnDismissedByUser;
 
         /// <summary>
         /// Maximum number of file links shown in the saved-files toast.
@@ -88,6 +89,8 @@ namespace Dynamo.Wpf.UI
 
         /// <summary>
         /// Shows the toast that lists files saved by nodes, with a link to open each one.
+        /// If that toast is already on screen, its list is updated in place, so repeated runs
+        /// (for example in Automatic mode) do not make it flicker.
         /// Unlike other toasts, it is not closed automatically, and it never replaces another
         /// feature's toast: if one is on screen, it waits until that toast has closed.
         /// Other toasts may still replace it.
@@ -111,6 +114,14 @@ namespace Dynamo.Wpf.UI
 
             pendingSavedFiles = null;
             pendingOnDismissedByUser = null;
+            savedFilesOnDismissedByUser = onDismissedByUser;
+
+            if (savedFilesPopup != null && savedFilesPopup.IsOpen)
+            {
+                savedFilesPopup.SetSavedFilesMessage(Dynamo.Wpf.Properties.Resources.SavedFilesToastMessage, files, SavedFilesToastMaxLinks);
+                savedFilesPopup.UpdateLocation();
+                return;
+            }
 
             CloseSavedFilesPopup();
             StopAutoCloseTimer();
@@ -133,7 +144,7 @@ namespace Dynamo.Wpf.UI
                 {
                     savedFilesPopup = null;
                 }
-                onDismissedByUser?.Invoke();
+                savedFilesOnDismissedByUser?.Invoke();
             };
 
             if (hostUIElement != null)
@@ -151,6 +162,7 @@ namespace Dynamo.Wpf.UI
         {
             pendingSavedFiles = null;
             pendingOnDismissedByUser = null;
+            savedFilesOnDismissedByUser = null;
             CloseSavedFilesPopup();
         }
 
@@ -227,6 +239,11 @@ namespace Dynamo.Wpf.UI
                 return toastPopup != null && toastPopup.IsOpen;
             }
         }
+
+        /// <summary>
+        /// The saved-files toast, or null when it is not shown. Exposed for tests.
+        /// </summary>
+        internal RealTimeInfoWindow SavedFilesPopup => savedFilesPopup;
 
         private void AutoCloseTimer_Tick(object sender, EventArgs e)
         {

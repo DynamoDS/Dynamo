@@ -19,7 +19,7 @@ namespace Dynamo.Wpf.Views.GuidedTour
     {
         private Hyperlink fileLink;
         private IReadOnlyList<string> savedFiles;
-        private Run statusRun;
+        private readonly List<Inline> statusInlines = new List<Inline>();
 
         /// <summary>
         /// Raised when the user closes the toast with the close button, or by clicking
@@ -133,6 +133,7 @@ namespace Dynamo.Wpf.Views.GuidedTour
         /// <summary>
         /// Fills the toast with a message and one link per saved file. Shows up to maxLinks
         /// file links, then "...and N more", and an "Open all" link when there is more than one file.
+        /// Can be called again on an open toast to replace its list.
         /// </summary>
         /// <param name="message">Text shown above the links</param>
         /// <param name="files">Full paths of the saved files, newest first</param>
@@ -140,7 +141,7 @@ namespace Dynamo.Wpf.Views.GuidedTour
         internal void SetSavedFilesMessage(string message, IReadOnlyList<string> files, int maxLinks)
         {
             savedFiles = files;
-            statusRun = null;
+            statusInlines.Clear();
 
             MessageTextBlock.Inlines.Clear();
             MessageTextBlock.Inlines.Add(new Run(message ?? string.Empty));
@@ -184,7 +185,10 @@ namespace Dynamo.Wpf.Views.GuidedTour
 
         private void OpenSavedFile(string filePath, bool closeAfterOpening)
         {
-            if (TryOpenFile(filePath) && closeAfterOpening)
+            var opened = TryOpenFile(filePath, out var failure);
+            ShowStatus(opened ? Array.Empty<string>() : new[] { failure });
+
+            if (opened && closeAfterOpening)
             {
                 CleanRealTimeInfoWindow();
                 DismissedByUser?.Invoke();
@@ -193,24 +197,31 @@ namespace Dynamo.Wpf.Views.GuidedTour
 
         private void OpenAllSavedFiles()
         {
-            var allOpened = true;
+            var failures = new List<string>();
             foreach (var file in savedFiles)
             {
-                allOpened &= TryOpenFile(file);
+                if (!TryOpenFile(file, out var failure))
+                {
+                    failures.Add(failure);
+                }
             }
 
-            if (allOpened)
+            ShowStatus(failures);
+
+            if (failures.Count == 0)
             {
                 CleanRealTimeInfoWindow();
                 DismissedByUser?.Invoke();
             }
         }
 
-        private bool TryOpenFile(string filePath)
+        private static bool TryOpenFile(string filePath, out string failure)
         {
+            failure = null;
+
             if (!File.Exists(filePath))
             {
-                ShowStatus(string.Format(Dynamo.Wpf.Properties.Resources.SavedFilesToastFileNotFound, Path.GetFileName(filePath)));
+                failure = string.Format(Dynamo.Wpf.Properties.Resources.SavedFilesToastFileNotFound, Path.GetFileName(filePath));
                 return false;
             }
 
@@ -222,20 +233,28 @@ namespace Dynamo.Wpf.Views.GuidedTour
             catch (Exception ex) when (ex is Win32Exception || ex is InvalidOperationException || ex is IOException)
             {
                 // For example: no program is associated with this file type.
-                ShowStatus(string.Format(Dynamo.Wpf.Properties.Resources.SavedFilesToastFileCouldNotOpen, Path.GetFileName(filePath)));
+                failure = string.Format(Dynamo.Wpf.Properties.Resources.SavedFilesToastFileCouldNotOpen, Path.GetFileName(filePath));
                 return false;
             }
         }
 
-        private void ShowStatus(string text)
+        private void ShowStatus(IReadOnlyCollection<string> messages)
         {
-            if (statusRun == null)
+            foreach (var inline in statusInlines)
             {
-                statusRun = new Run { FontStyle = FontStyles.Italic };
-                MessageTextBlock.Inlines.Add(new LineBreak());
-                MessageTextBlock.Inlines.Add(statusRun);
+                MessageTextBlock.Inlines.Remove(inline);
             }
-            statusRun.Text = text;
+            statusInlines.Clear();
+
+            foreach (var message in messages)
+            {
+                var lineBreak = new LineBreak();
+                var run = new Run(message) { FontStyle = FontStyles.Italic };
+                MessageTextBlock.Inlines.Add(lineBreak);
+                MessageTextBlock.Inlines.Add(run);
+                statusInlines.Add(lineBreak);
+                statusInlines.Add(run);
+            }
         }
 
         internal void UpdateVisualState()
