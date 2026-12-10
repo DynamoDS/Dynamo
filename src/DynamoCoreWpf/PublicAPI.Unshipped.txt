@@ -117,3 +117,4 @@ static Dynamo.Wpf.Properties.Resources.SavedFilesToastHeader.get -> string
 static Dynamo.Wpf.Properties.Resources.SavedFilesToastMessage.get -> string
 static Dynamo.Wpf.Properties.Resources.SavedFilesToastMoreFiles.get -> string
 static Dynamo.Wpf.Properties.Resources.SavedFilesToastOpenAll.get -> string
+static Dynamo.Wpf.Properties.Resources.CantExportWorkspaceAsImageSaveFailedMessage.get -> string

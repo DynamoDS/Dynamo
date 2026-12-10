@@ -57,6 +57,7 @@ using Newtonsoft.Json;
 using PythonNodeModels;
 using ISelectable = Dynamo.Selection.ISelectable;
 using WpfResources = Dynamo.Wpf.Properties.Resources;
+using ExportImageResult = Dynamo.Views.WorkspaceView.ExportImageResult;
 
 namespace Dynamo.ViewModels
 {
@@ -3992,14 +3993,43 @@ namespace Dynamo.ViewModels
 
         public void SaveImage(object parameters)
         {
-            OnRequestSaveImage(this, new ImageSaveEventArgs(parameters.ToString()));
+            var args = new ImageSaveEventArgs(parameters.ToString());
 
-            string message = String.Concat(WpfResources.ExportWorkspaceAsImage, parameters.ToString());
+            System.Windows.Input.Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
+            try
+            {
+                OnRequestSaveImage(this, args);
+            }
+            finally
+            {
+                System.Windows.Input.Mouse.OverrideCursor = null;
+            }
 
+            var message = args.Success
+                ? String.Concat(WpfResources.ExportWorkspaceAsImage, parameters.ToString())
+                : GetImageExportFailedMessage(args.ExportResult);
             ToastManager?.CreateRealTimeInfoWindow(message, true);
 
             Dynamo.Logging.Analytics.TrackTaskCommandEvent("ImageCapture",
                 "NodeCount", CurrentSpace.Nodes.Count());
+        }
+
+        /// <summary>
+        /// Returns the message shown when saving the workspace image failed
+        /// </summary>
+        /// <param name="result">Why the save failed, as set by the canvas image handler.</param>
+        /// <returns>The message to show.</returns>
+        internal static string GetImageExportFailedMessage(ExportImageResult? result)
+        {
+            switch (result)
+            {
+                case ExportImageResult.EmptyDrawing:
+                    return WpfResources.CantExportWorkspaceAsImageEmptyMessage;
+                case ExportImageResult.NotValidAsImage:
+                    return WpfResources.CantExportWorkspaceAsImageNotValidMessage;
+                default:
+                    return WpfResources.CantExportWorkspaceAsImageSaveFailedMessage;
+            }
         }
 
         private void Save3DImage(object parameters)
