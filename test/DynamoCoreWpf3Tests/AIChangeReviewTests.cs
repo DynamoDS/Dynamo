@@ -625,73 +625,80 @@ namespace DynamoCoreWpfTests
 
         [Test]
         [Category("UnitTests")]
-        public void UndoThisChangeUndoesTheTurn()
+        public void UndoThisChangeUndoesOnlyThisNode()
         {
             var number = AddNumberNode();
             var node = AddTwoInputNode();
             SetValue(number, "1");
 
-            AsAITurn(() =>
+            using (Workspace.BeginUndoActionGroup())
+            using (Workspace.BeginAIEdit(TurnA))
             {
                 SetValue(number, "2");
                 Workspace.RecordAINodeChange(number.GUID, AIChangeKind.Modified, TurnA, "Value", "1", "2");
+                ViewModel.Model.ExecuteCommand(new DynamoModel.UpdateModelValueCommand(node.GUID, "Code", "a * b;"));
                 Workspace.RecordAINodeChange(node.GUID, AIChangeKind.Modified, TurnA, "a", null, "Number.out");
-            });
+            }
+            DispatcherUtil.DoEvents();
 
             var popover = OpenPopover(PortViewOf(node, "a"));
             Assert.IsTrue(popover.UndoButton.IsEnabled);
+            Assert.AreEqual(Dynamo.Wpf.Properties.Resources.AIChangePopoverUndoToolTip, popover.UndoButton.ToolTip);
 
             Click(popover.UndoButton);
+            DispatcherUtil.DoEvents();
 
-            Assert.AreEqual("1", number.Value, "The whole turn is undone.");
+            Assert.AreEqual("a + b;", node.Code, "This node's change is undone.");
+            Assert.AreEqual("2", number.Value, "The other node the turn changed stays.");
+            Assert.IsNull(node.AIChange);
+            Assert.IsNotNull(number.AIChange);
             Assert.IsFalse(popover.IsOpen);
         }
 
         [Test]
         [Category("UnitTests")]
-        public void UndoThisChangeIsDisabledOnceALaterEditIsOnTheUndoStack()
+        public void UndoThisChangeStaysEnabledAfterALaterEditToAnotherNode()
         {
             var number = AddNumberNode();
-            var other = AddNumberNode();
             var node = AddTwoInputNode();
 
-            AsAITurn(() =>
+            using (Workspace.BeginUndoActionGroup())
+            using (Workspace.BeginAIEdit(TurnA))
             {
-                SetValue(number, "2");
+                ViewModel.Model.ExecuteCommand(new DynamoModel.UpdateModelValueCommand(node.GUID, "Code", "a * b;"));
                 Workspace.RecordAINodeChange(node.GUID, AIChangeKind.Modified, TurnA, "a", null, "Number.out");
-            });
-            SetValue(other, "5");
-
-            var popover = OpenPopover(PortViewOf(node, "a"));
-
-            Assert.IsFalse(popover.UndoButton.IsEnabled);
-            Assert.IsTrue(ToolTipService.GetShowOnDisabled(popover.UndoButton), "The reason shows while disabled.");
-        }
-
-        [Test]
-        [Category("UnitTests")]
-        public void OpenPopoverDisablesUndoThisChangeWhenALaterEditIsRecorded()
-        {
-            var number = AddNumberNode();
-            var other = AddNumberNode();
-            var node = AddTwoInputNode();
-
-            AsAITurn(() =>
-            {
-                SetValue(number, "2");
-                Workspace.RecordAINodeChange(node.GUID, AIChangeKind.Modified, TurnA, "a", null, "Number.out");
-            });
+            }
+            DispatcherUtil.DoEvents();
 
             var popover = OpenPopover(PortViewOf(node, "a"));
             Assert.IsTrue(popover.UndoButton.IsEnabled);
 
-            // An edit lands on the undo stack while the popover stays open
-            SetValue(other, "5");
+            SetValue(number, "5");
             DispatcherUtil.DoEvents();
 
             Assert.IsTrue(popover.IsOpen);
-            Assert.IsFalse(popover.UndoButton.IsEnabled, "The button follows the undo stack without reopening.");
-            Assert.AreEqual("Only the latest change can be undone from here", popover.UndoButton.ToolTip);
+            Assert.IsTrue(popover.UndoButton.IsEnabled, "A later edit to another node does not block this node's undo.");
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void UndoThisChangeIsDisabledWhenTheTurnIsNotLabeled()
+        {
+            var node = AddTwoInputNode();
+
+            using (Workspace.BeginUndoActionGroup())
+            using (Workspace.BeginAIEdit())
+            {
+                ViewModel.Model.ExecuteCommand(new DynamoModel.UpdateModelValueCommand(node.GUID, "Code", "a * b;"));
+                Workspace.RecordAINodeChange(node.GUID, AIChangeKind.Modified, TurnA, "a", null, "Number.out");
+            }
+            DispatcherUtil.DoEvents();
+
+            var popover = OpenPopover(PortViewOf(node, "a"));
+
+            Assert.IsFalse(popover.UndoButton.IsEnabled);
+            Assert.AreEqual(Dynamo.Wpf.Properties.Resources.AIChangePopoverUndoUnavailable, popover.UndoButton.ToolTip);
+            Assert.IsTrue(ToolTipService.GetShowOnDisabled(popover.UndoButton), "The reason shows while disabled.");
         }
 
         [Test]
