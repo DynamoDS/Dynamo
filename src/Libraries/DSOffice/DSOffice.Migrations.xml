@@ -12,4 +12,8 @@
     <oldName>DSOffice.Excel.ReadFromFile</oldName>
     <newName>DSOffice.Data.ImportExcel</newName>
   </priorNameHint>
+  <priorNameHint>
+    <oldName>DSOffice.Data.OpenXMLExportExcel@string,string,var[][],int,int,bool,bool</oldName>
+    <newName>DSOffice.Data.OpenXMLExportExcel@string,string,var[][],int,int,bool,bool,bool</newName>
+  </priorNameHint>
 </migrations>

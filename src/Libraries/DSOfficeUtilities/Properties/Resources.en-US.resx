@@ -129,6 +129,9 @@
   <data name="ReadObsolete" xml:space="preserve">
     <value>Use File.FromPath -&gt; Excel.ReadFromFile node instead.</value>
   </data>
+  <data name="WorkbookLockedByAnotherProcess" xml:space="preserve">
+    <value>The file '{0}' is open in another program (probably Excel). Close it and run the graph again.</value>
+  </data>
   <data name="WorkbookNotFound" xml:space="preserve">
     <value>A workbook was not found in the provided path.</value>
   </data>

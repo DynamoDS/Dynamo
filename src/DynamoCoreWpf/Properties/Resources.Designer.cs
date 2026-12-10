@@ -10295,6 +10295,60 @@ namespace Dynamo.Wpf.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Couldn&apos;t open {0}. Check that a program for this file type is installed..
+        /// </summary>
+        public static string SavedFilesToastFileCouldNotOpen {
+            get {
+                return ResourceManager.GetString("SavedFilesToastFileCouldNotOpen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can&apos;t find {0}. It may have been moved or deleted..
+        /// </summary>
+        public static string SavedFilesToastFileNotFound {
+            get {
+                return ResourceManager.GetString("SavedFilesToastFileNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Files saved.
+        /// </summary>
+        public static string SavedFilesToastHeader {
+            get {
+                return ResourceManager.GetString("SavedFilesToastHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Click a file to open it. Close it before the next run, so Dynamo can save it..
+        /// </summary>
+        public static string SavedFilesToastMessage {
+            get {
+                return ResourceManager.GetString("SavedFilesToastMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ...and {0} more.
+        /// </summary>
+        public static string SavedFilesToastMoreFiles {
+            get {
+                return ResourceManager.GetString("SavedFilesToastMoreFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open all.
+        /// </summary>
+        public static string SavedFilesToastOpenAll {
+            get {
+                return ResourceManager.GetString("SavedFilesToastOpenAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Save your model to STL..
         /// </summary>
         public static string SaveModelToSTLDialogTitle {

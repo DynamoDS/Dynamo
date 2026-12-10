@@ -130,7 +130,7 @@ namespace DynamoCoreWpfTests
 
             DynamoModel.IsTestMode = false;
             ViewModel.CloseHomeWorkspaceCommand.Execute(null);
-            DynamoModel.IsTestMode = true;  
+            DynamoModel.IsTestMode = true;
 
             //the workspace count is still 2, since the homeworkspace was replaced by default workspace,
             //and second is custom workspace that is still open.
@@ -352,5 +352,223 @@ namespace DynamoCoreWpfTests
             // Toast should have auto-closed
             Assert.IsFalse(ViewModel.ToastManager.PopupIsVisible, "Toast should auto-close.");
         }
+
+        #region DYN-9106: saved-files toast
+
+        private static List<System.Windows.Documents.Hyperlink> GetLinks(Dynamo.Wpf.Views.GuidedTour.RealTimeInfoWindow window)
+        {
+            return window.MessageTextBlock.Inlines.OfType<System.Windows.Documents.Hyperlink>().ToList();
+        }
+
+        private static string GetLinkText(System.Windows.Documents.Hyperlink link)
+        {
+            return ((System.Windows.Documents.Run)link.Inlines.FirstInline).Text;
+        }
+
+        private static string[] CreateSavedFilePaths(int count)
+        {
+            return Enumerable.Range(1, count).Select(i => string.Format(@"C:\Output\file{0}.xlsx", i)).ToArray();
+        }
+
+        [Test]
+        public void WhenOneFileIsSavedThenToastShowsOneLinkWithoutOpenAll()
+        {
+            // Arrange
+            var window = new Dynamo.Wpf.Views.GuidedTour.RealTimeInfoWindow();
+            var filePath = @"C:\Output\costs.xlsx";
+
+            // Act
+            window.SetSavedFilesMessage("message", new[] { filePath }, ToastManager.SavedFilesToastMaxLinks);
+
+            // Assert - the file name is shown, the full path is the tooltip, and there is no "Open all"
+            var links = GetLinks(window);
+            Assert.AreEqual(1, links.Count);
+            Assert.AreEqual("costs.xlsx", GetLinkText(links[0]));
+            Assert.AreEqual(filePath, links[0].ToolTip);
+        }
+
+        [Test]
+        public void WhenSeveralFilesAreSavedThenToastShowsALinkPerFileAndOpenAll()
+        {
+            // Arrange
+            var window = new Dynamo.Wpf.Views.GuidedTour.RealTimeInfoWindow();
+            var files = CreateSavedFilePaths(3);
+
+            // Act
+            window.SetSavedFilesMessage("message", files, ToastManager.SavedFilesToastMaxLinks);
+
+            // Assert - three file links in the given order, then "Open all"
+            var linkTexts = GetLinks(window).Select(GetLinkText).ToList();
+            CollectionAssert.AreEqual(
+                new[] { "file1.xlsx", "file2.xlsx", "file3.xlsx", Dynamo.Wpf.Properties.Resources.SavedFilesToastOpenAll },
+                linkTexts);
+        }
+
+        [Test]
+        public void WhenMoreFilesThanTheLimitAreSavedThenExtraFilesAreSummarized()
+        {
+            // Arrange
+            var window = new Dynamo.Wpf.Views.GuidedTour.RealTimeInfoWindow();
+            var files = CreateSavedFilePaths(ToastManager.SavedFilesToastMaxLinks + 2);
+            var expectedSummary = string.Format(Dynamo.Wpf.Properties.Resources.SavedFilesToastMoreFiles, 2);
+
+            // Act
+            window.SetSavedFilesMessage("message", files, ToastManager.SavedFilesToastMaxLinks);
+
+            // Assert - only the first five files get links, plus "Open all"; the rest are summarized
+            Assert.AreEqual(ToastManager.SavedFilesToastMaxLinks + 1, GetLinks(window).Count);
+            Assert.IsTrue(window.MessageTextBlock.Inlines.OfType<System.Windows.Documents.Run>().Any(r => r.Text == expectedSummary));
+        }
+
+        [Test]
+        public void WhenFilesAreReportedAfterARunThenSavedFilesToastIsShown()
+        {
+            // Act
+            Model.OnRequestSavedFilesNotification(new[] { @"C:\Output\costs.xlsx" });
+            DispatcherUtil.DoEvents();
+
+            // Assert
+            Assert.IsTrue(ViewModel.ToastManager.PopupIsVisible);
+        }
+
+        [Test]
+        public void WhenSavedFilesToastIsShownThenItDoesNotCloseAutomatically()
+        {
+            // Arrange
+            Model.OnRequestSavedFilesNotification(new[] { @"C:\Output\costs.xlsx" });
+
+            // Act - wait longer than the time after which other toasts close themselves;
+            // stop early only if the saved-files toast closes
+            DispatcherUtil.DoEventsLoop(() => !ViewModel.ToastManager.PopupIsVisible,
+                timeoutSeconds: ToastManager.AutoCloseSeconds + 2);
+
+            // Assert
+            Assert.IsTrue(ViewModel.ToastManager.PopupIsVisible, "The saved-files toast should stay open until the user closes it.");
+        }
+
+        [Test]
+        public void WhenAnotherToastIsShowingThenSavedFilesToastWaitsForIt()
+        {
+            // Arrange - another feature's toast is on screen
+            ViewModel.ToastManager.CreateRealTimeInfoWindow("Another feature's message", stayOpen: true);
+            ViewModel.ToastManager.ShowSavedFilesToast(new[] { @"C:\Output\costs.xlsx" }, null);
+
+            // Act - the other toast closes. If the saved-files toast had replaced it,
+            // this would close the saved-files toast and nothing would be left on screen.
+            ViewModel.ToastManager.CloseRealTimeInfoWindow();
+            DispatcherUtil.DoEventsLoop(() => ViewModel.ToastManager.PopupIsVisible, timeoutSeconds: 10);
+
+            // Assert - the saved-files toast appeared once the other toast had closed
+            Assert.IsTrue(ViewModel.ToastManager.PopupIsVisible);
+        }
+
+        [Test]
+        public void WhenANewGraphIsCreatedThenSavedFilesToastCloses()
+        {
+            // Arrange
+            Model.OnRequestSavedFilesNotification(new[] { @"C:\Output\costs.xlsx" });
+            DispatcherUtil.DoEvents();
+            Assert.IsTrue(ViewModel.ToastManager.PopupIsVisible, "Precondition: the saved-files toast is shown.");
+
+            // Act
+            Model.ClearCurrentWorkspace();
+            DispatcherUtil.DoEvents();
+
+            // Assert - files from the previous graph are no longer offered
+            Assert.IsFalse(ViewModel.ToastManager.PopupIsVisible);
+        }
+
+        [Test]
+        public void WhenSavedFilesToastIsOpenAndAnotherRunSavesFilesThenTheSameToastIsUpdated()
+        {
+            // Arrange
+            Model.OnRequestSavedFilesNotification(new[] { @"C:\Output\first.xlsx" });
+            var firstPopup = ViewModel.ToastManager.SavedFilesPopup;
+
+            // Act - a second run while the toast is still open (as in Automatic mode)
+            Model.OnRequestSavedFilesNotification(new[] { @"C:\Output\second.xlsx" });
+            var secondPopup = ViewModel.ToastManager.SavedFilesPopup;
+
+            // Assert - the same toast is reused (no close-and-reopen flicker) and lists both files, newest first
+            Assert.AreSame(firstPopup, secondPopup);
+            Assert.IsTrue(secondPopup.IsOpen);
+            CollectionAssert.AreEqual(
+                new[] { "second.xlsx", "first.xlsx", Dynamo.Wpf.Properties.Resources.SavedFilesToastOpenAll },
+                GetLinks(secondPopup).Select(GetLinkText).ToList());
+        }
+
+        [Test]
+        public void WhenUserClosesSavedFilesToastThenNextRunStartsANewToastWithANewList()
+        {
+            // Arrange
+            Model.OnRequestSavedFilesNotification(new[] { @"C:\Output\first.xlsx" });
+            var firstPopup = ViewModel.ToastManager.SavedFilesPopup;
+            firstPopup.CloseButton.RaiseEvent(
+                new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+
+            // Act
+            Model.OnRequestSavedFilesNotification(new[] { @"C:\Output\second.xlsx" });
+            var secondPopup = ViewModel.ToastManager.SavedFilesPopup;
+
+            // Assert - a new toast that lists only the file from the latest run
+            Assert.AreNotSame(firstPopup, secondPopup);
+            CollectionAssert.AreEqual(new[] { "second.xlsx" }, GetLinks(secondPopup).Select(GetLinkText).ToList());
+        }
+
+        [Test]
+        public void WhenOpenAllFailsForSeveralFilesThenEveryFailureIsListed()
+        {
+            // Arrange - two files that do not exist
+            var window = new Dynamo.Wpf.Views.GuidedTour.RealTimeInfoWindow();
+            var files = CreateMissingFilePaths("first.xlsx", "second.xlsx");
+            window.SetSavedFilesMessage("message", files, ToastManager.SavedFilesToastMaxLinks);
+
+            // Act - click "Open all" (the last link)
+            ClickLink(GetLinks(window).Last());
+
+            // Assert - one line per file that could not be opened
+            var notFound = Dynamo.Wpf.Properties.Resources.SavedFilesToastFileNotFound;
+            CollectionAssert.AreEqual(
+                new[] { string.Format(notFound, "first.xlsx"), string.Format(notFound, "second.xlsx") },
+                GetStatusLines(window));
+        }
+
+        [Test]
+        public void WhenOpenAllIsClickedAgainThenFailuresAreNotRepeated()
+        {
+            // Arrange
+            var window = new Dynamo.Wpf.Views.GuidedTour.RealTimeInfoWindow();
+            var files = CreateMissingFilePaths("first.xlsx", "second.xlsx");
+            window.SetSavedFilesMessage("message", files, ToastManager.SavedFilesToastMaxLinks);
+            var openAll = GetLinks(window).Last();
+
+            // Act - click "Open all" twice
+            ClickLink(openAll);
+            ClickLink(openAll);
+
+            // Assert - still one line per failing file
+            Assert.AreEqual(2, GetStatusLines(window).Count);
+        }
+
+        private static List<string> GetStatusLines(Dynamo.Wpf.Views.GuidedTour.RealTimeInfoWindow window)
+        {
+            return window.MessageTextBlock.Inlines.OfType<System.Windows.Documents.Run>()
+                .Where(r => r.FontStyle == System.Windows.FontStyles.Italic)
+                .Select(r => r.Text)
+                .ToList();
+        }
+
+        private static void ClickLink(System.Windows.Documents.Hyperlink link)
+        {
+            link.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Documents.Hyperlink.ClickEvent));
+        }
+
+        private static string[] CreateMissingFilePaths(params string[] fileNames)
+        {
+            var missingFolder = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+            return fileNames.Select(name => Path.Combine(missingFolder, name)).ToArray();
+        }
+
+        #endregion
     }
 }
