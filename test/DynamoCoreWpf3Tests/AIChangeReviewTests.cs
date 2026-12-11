@@ -228,11 +228,19 @@ namespace DynamoCoreWpfTests
             return handled;
         }
 
-        /// <summary>Selects a node and gives the canvas keyboard focus, as clicking the node does.</summary>
+        /// <summary>
+        /// Selects a node and gives the canvas keyboard focus, as clicking the node does. The
+        /// selection is made inside an AI edit scope: a person selecting a node clears its AI
+        /// change (ClearAIChangeOnSelect), which would leave no badge to review.
+        /// </summary>
         private void SelectWithCanvasFocus(NodeModel node)
         {
             Dynamo.Selection.DynamoSelection.Instance.ClearSelection();
-            Dynamo.Selection.DynamoSelection.Instance.Selection.Add(node);
+            using (Workspace.BeginAIEdit())
+            {
+                Dynamo.Selection.DynamoSelection.Instance.Selection.Add(node);
+            }
+
             Keyboard.Focus(View);
             DispatcherUtil.DoEvents();
         }
