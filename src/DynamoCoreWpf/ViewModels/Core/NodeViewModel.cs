@@ -1041,7 +1041,12 @@ namespace Dynamo.ViewModels
 
             if (next.NodeViewModel != this)
             {
-                WorkspaceViewModel.FocusNodeCommand.Execute(next.NodeViewModel.NodeModel.GUID.ToString());
+                // Moving the review along is not a person picking the node, so selecting it must not
+                // clear the AI change being reviewed (see ClearAIChangeOnSelect)
+                using (WorkspaceViewModel.Model.BeginAIEdit())
+                {
+                    WorkspaceViewModel.FocusNodeCommand.Execute(next.NodeViewModel.NodeModel.GUID.ToString());
+                }
             }
 
             next.ShowAIChange();
