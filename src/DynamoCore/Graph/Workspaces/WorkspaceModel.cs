@@ -1177,7 +1177,8 @@ namespace Dynamo.Graph.Workspaces
         /// Records that an AI Assistant turn placed, modified or moved a node. A turn's changes combine
         /// into its net effect (see <see cref="AINodeChange"/>). The turn keeps its own copy;
         /// <see cref="NodeModel.AIChange"/> shows it too, replacing an earlier turn's record. Never marks
-        /// the workspace as unsaved.
+        /// the workspace as unsaved. Record inside the <see cref="BeginUndoActionGroup"/> scope holding
+        /// the turn's edits, so a person can undo the turn from its review popover.
         /// </summary>
         /// <param name="nodeId">The node. Unknown and transient nodes are ignored.</param>
         /// <param name="kind">What the change was.</param>
@@ -2853,7 +2854,7 @@ namespace Dynamo.Graph.Workspaces
                 ReferenceResolverProvider = () => { return new IdReferenceResolver(); }
             };
 
-            var result = SerializationExtensions.ReplaceTypeDeclarations(json, true);
+            var result = SerializationExtensions.ReplaceTypeDeclarationsOnOpen(json);
 
             // TODO: Remove after deprecating "IntegerSlider : SliderBase<int>" 
             result = SerializationExtensions.DeserializeIntegerSliderTo64BitType(result);
@@ -2890,7 +2891,7 @@ namespace Dynamo.Graph.Workspaces
                 ReferenceResolverProvider = () => { return new IdReferenceResolver(); }
             };
 
-            var result = SerializationExtensions.ReplaceTypeDeclarations(json, true);
+            var result = SerializationExtensions.ReplaceTypeDeclarationsOnOpen(json);
 
             // TODO: Remove after deprecating "IntegerSlider : SliderBase<int>" 
             result = SerializationExtensions.DeserializeIntegerSliderTo64BitType(result);

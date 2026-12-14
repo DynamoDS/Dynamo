@@ -7,6 +7,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Input;
 using System.Windows.Threading;
 using CoreNodeModels.Input;
@@ -37,6 +39,7 @@ using Moq.Protected;
 using NUnit.Framework;
 using SystemTestServices;
 using WpfResources = Dynamo.Wpf.Properties.Resources;
+using Thickness = System.Windows.Thickness;
 
 namespace DynamoCoreWpfTests
 {
@@ -75,7 +78,16 @@ namespace DynamoCoreWpfTests
         [Category("DynamoUI")]
         public void CannotSaveImageWithBadPath()
         {
+            // A node is needed so the save gets as far as writing the file.
+            ViewModel.Model.CurrentWorkspace.AddAndRegisterNode(new DoubleInput { X = 0, Y = 0 }, false);
+            DispatcherUtil.DoEvents();
+
             string path = "W;\aelout put.png";
+
+            var args = new ImageSaveEventArgs(path);
+            ViewModel.OnRequestSaveImage(ViewModel, args);
+            Assert.IsFalse(args.Success, "The save must be marked as failed when the path cannot be written.");
+            Assert.AreEqual(WorkspaceView.ExportImageResult.WriteFailed, args.ExportResult);
 
             ViewModel.SaveImageCommand.Execute(path);
 
@@ -1561,12 +1573,25 @@ namespace DynamoCoreWpfTests
             // Assert the workspace is flagged as invalid for export.
             Assert.AreEqual(
                 WorkspaceView.ExportImageResult.NotValidAsImage,
-                workspace.IsWorkSpaceRenderValidAsImage(true));
+                workspace.ValidateWorkspaceForExport());
 
-            // Assert no file is written when the save command is issued.
+            // Assert the save handler writes no file, reports why, and shows no message itself.
+            ViewModel.ToastManager.CloseRealTimeInfoWindow();
             string path = Path.Combine(TempFolder, "oversized-output.png");
-            ViewModel.SaveImageCommand.Execute(path);
+            var args = new ImageSaveEventArgs(path);
+            ViewModel.OnRequestSaveImage(ViewModel, args);
+            DispatcherUtil.DoEvents();
+            Assert.IsFalse(args.Success, "The save must be marked as failed when the image would be too large.");
+            Assert.AreEqual(WorkspaceView.ExportImageResult.NotValidAsImage, args.ExportResult);
             Assert.False(File.Exists(path));
+            Assert.IsFalse(ViewModel.ToastManager.PopupIsVisible, "The save handler must not show a message; callers that raise it directly expect none.");
+
+            // Assert SaveImageCommand writes no file and shows the failure message.
+            ViewModel.ToastManager.CloseRealTimeInfoWindow();
+            ViewModel.SaveImageCommand.Execute(path);
+            DispatcherUtil.DoEvents();
+            Assert.False(File.Exists(path));
+            Assert.IsTrue(ViewModel.ToastManager.PopupIsVisible, "SaveImageCommand should show the failure message when the write is blocked.");
 
             // The export-as-image command path must surface a toast notification on failure.
             ViewModel.ToastManager.CloseRealTimeInfoWindow(); // ensure clean starting state
@@ -1575,6 +1600,392 @@ namespace DynamoCoreWpfTests
             ViewModel.ValidateWorkSpaceBeforeToExportAsImageCommand.Execute(null);
             DispatcherUtil.DoEvents();
             Assert.IsTrue( ViewModel.ToastManager.PopupIsVisible, "Expected a toast notification when image export fails as NotValidAsImage.");
+        }
+
+        [Test]
+        [Category("DynamoUI")]
+        public void WhenImageSaveFailsThenMessageMatchesTheReason()
+        {
+            Assert.AreEqual(WpfResources.CantExportWorkspaceAsImageEmptyMessage,
+                DynamoViewModel.GetImageExportFailedMessage(WorkspaceView.ExportImageResult.EmptyDrawing));
+            Assert.AreEqual(WpfResources.CantExportWorkspaceAsImageNotValidMessage,
+                DynamoViewModel.GetImageExportFailedMessage(WorkspaceView.ExportImageResult.NotValidAsImage));
+            Assert.AreEqual(WpfResources.CantExportWorkspaceAsImageSaveFailedMessage,
+                DynamoViewModel.GetImageExportFailedMessage(WorkspaceView.ExportImageResult.RenderFailed));
+            Assert.AreEqual(WpfResources.CantExportWorkspaceAsImageSaveFailedMessage,
+                DynamoViewModel.GetImageExportFailedMessage(WorkspaceView.ExportImageResult.WriteFailed));
+            Assert.AreEqual(WpfResources.CantExportWorkspaceAsImageSaveFailedMessage,
+                DynamoViewModel.GetImageExportFailedMessage(null));
+        }
+
+        [Test]
+        [Category("DynamoUI")]
+        public void WhenSaveHandlerSucceedsThenNoMessageIsShown()
+        {
+            ViewModel.Model.CurrentWorkspace.AddAndRegisterNode(new DoubleInput { X = 0, Y = 0 }, false);
+            DispatcherUtil.DoEvents();
+
+            ViewModel.ToastManager.CloseRealTimeInfoWindow();
+            var path = Path.Combine(TempFolder, "handler-success.png");
+            var args = new ImageSaveEventArgs(path);
+            ViewModel.OnRequestSaveImage(ViewModel, args);
+            DispatcherUtil.DoEvents();
+
+            Assert.IsTrue(args.Success);
+            Assert.AreEqual(WorkspaceView.ExportImageResult.IsValidAsImage, args.ExportResult);
+            Assert.IsTrue(File.Exists(path));
+            Assert.IsFalse(ViewModel.ToastManager.PopupIsVisible, "The save handler must not show a message; callers that raise it directly expect none.");
+        }
+
+        [Test]
+        [Category("DynamoUI")]
+        public void WhenWorkspaceIsEmptyThenExportIsBlocked()
+        {
+            var workspace = View.ChildOfType<WorkspaceView>();
+            Assert.AreEqual(WorkspaceView.ExportImageResult.EmptyDrawing, workspace.ValidateWorkspaceForExport());
+
+            var path = Path.Combine(TempFolder, "empty.png");
+            Assert.AreEqual(WorkspaceView.ExportImageResult.EmptyDrawing, workspace.SaveWorkspaceImage(path));
+            Assert.False(File.Exists(path));
+
+            // The export command shows the empty-workspace message instead of opening the save dialog.
+            ViewModel.ToastManager.CloseRealTimeInfoWindow();
+            ViewModel.ValidateWorkSpaceBeforeToExportAsImageCommand.Execute(null);
+            DispatcherUtil.DoEvents();
+            Assert.IsTrue(ViewModel.ToastManager.PopupIsVisible, "Expected a toast notification when image export fails as EmptyDrawing.");
+        }
+
+        [Test]
+        [Category("DynamoUI")]
+        public void WhenSaveFailsThenExistingFileIsUntouched()
+        {
+            var firstNode = new DoubleInput { X = 0, Y = 0 };
+            var secondNode = new DoubleInput { X = WorkspaceView.MaxExportDimension + 500, Y = 0 };
+            ViewModel.Model.CurrentWorkspace.AddAndRegisterNode(firstNode, false);
+            ViewModel.Model.CurrentWorkspace.AddAndRegisterNode(secondNode, false);
+            DispatcherUtil.DoEvents();
+
+            var path = Path.Combine(TempFolder, "existing.png");
+            var original = new byte[] { 1, 2, 3, 4 };
+            File.WriteAllBytes(path, original);
+
+            var workspace = View.ChildOfType<WorkspaceView>();
+            Assert.AreEqual(WorkspaceView.ExportImageResult.NotValidAsImage, workspace.SaveWorkspaceImage(path));
+            CollectionAssert.AreEqual(original, File.ReadAllBytes(path), "A failed save must leave an existing file unchanged.");
+        }
+
+        [Test]
+        [Category("DynamoUI")]
+        public void WhenWorkspaceHasConnectorBeyondNodesThenExportedImageBoundsIncludeConnector()
+        {
+            // Place the downstream node to the left of the upstream node so the connecting
+            // wire bulges horizontally beyond the union of the two node rectangles.
+            var upstream = new DoubleInput { X = 1000, Y = 0 };
+            var downstream = new CoreNodeModels.Watch() { X = 0, Y = 0 };
+            ViewModel.Model.CurrentWorkspace.AddAndRegisterNode(upstream, false);
+            ViewModel.Model.CurrentWorkspace.AddAndRegisterNode(downstream, false);
+            DispatcherUtil.DoEvents();
+
+            var workspace = View.ChildOfType<WorkspaceView>();
+
+            var sizeWithout = ExportAndMeasure(workspace, Path.Combine(TempFolder, "no-connector.png"));
+
+            new ConnectorModel(upstream.OutPorts[0], downstream.InPorts[0], Guid.NewGuid());
+            DispatcherUtil.DoEvents();
+            var sizeWith = ExportAndMeasure(workspace, Path.Combine(TempFolder, "with-connector.png"));
+
+            // That the whole bend fits, with even margins, is checked by WhenLongWireSetsTheExportEdgeThenImageMarginsAreEven.
+            Assert.Greater(sizeWith.Width, sizeWithout.Width, "Exported image should be wider when a connector extends beyond the node bounds.");
+        }
+
+        [Test]
+        [Category("DynamoUI")]
+        public void WhenWireIsHiddenThenItDoesNotGrowExportedImage()
+        {
+            // Same layout as above: when drawn, the wire bends past both nodes.
+            var upstream = new DoubleInput { X = 1000, Y = 0 };
+            var downstream = new CoreNodeModels.Watch() { X = 0, Y = 0 };
+            ViewModel.Model.CurrentWorkspace.AddAndRegisterNode(upstream, false);
+            ViewModel.Model.CurrentWorkspace.AddAndRegisterNode(downstream, false);
+            var connector = new ConnectorModel(upstream.OutPorts[0], downstream.InPorts[0], Guid.NewGuid());
+            DispatcherUtil.DoEvents();
+
+            var workspace = View.ChildOfType<WorkspaceView>();
+            var sizeVisible = ExportAndMeasure(workspace, Path.Combine(TempFolder, "wire-visible.png"));
+
+            // A hidden wire is not drawn (opacity 0), so it must not add empty space to the image.
+            var connectorViewModel = workspace.ViewModel.Connectors.First(c => c.ConnectorModel.GUID == connector.GUID);
+            connectorViewModel.IsHidden = true;
+            connectorViewModel.IsTemporarilyDisplayed = false;
+            DispatcherUtil.DoEvents();
+
+            var sizeHidden = ExportAndMeasure(workspace, Path.Combine(TempFolder, "wire-hidden.png"));
+
+            Assert.Less(sizeHidden.Width, sizeVisible.Width, "A hidden wire should not widen the exported image.");
+        }
+
+        [Test]
+        [Category("DynamoUI")]
+        public void WhenWorkspaceHasPinBeyondNodesThenExportedImageBoundsIncludePin()
+        {
+            var workspaceModel = ViewModel.Model.CurrentWorkspace;
+            var nodeA = new DoubleInput { X = 50, Y = 50 };
+            var nodeB = new CoreNodeModels.Watch { X = 400, Y = 100 };
+            workspaceModel.AddAndRegisterNode(nodeA, false);
+            workspaceModel.AddAndRegisterNode(nodeB, false);
+
+            var connector = new ConnectorModel(nodeA.OutPorts[0], nodeB.InPorts[0], Guid.NewGuid());
+            DispatcherUtil.DoEvents();
+
+            var workspace = View.ChildOfType<WorkspaceView>();
+            var sizeWithout = ExportAndMeasure(workspace, Path.Combine(TempFolder, "no-pin.png"));
+
+            var pinX = nodeB.X + nodeB.Width + 100.0;
+            var pinY = nodeB.Y - 100.0;
+            connector.ConnectorPinModels.Add(new ConnectorPinModel(pinX, pinY, Guid.NewGuid(), connector.GUID));
+            DispatcherUtil.DoEvents();
+
+            var pinnedPath = Path.Combine(TempFolder, "with-pin.png");
+            var sizeWith = ExportAndMeasure(workspace, pinnedPath);
+
+            // The pin sits right of and above both nodes, so it sets the right and top edges.
+            Assert.Greater(sizeWith.Width, sizeWithout.Width, "Exported image should grow to include a connector pin that extends beyond the node bounds.");
+            Assert.Greater(sizeWith.Height, sizeWithout.Height, "Exported image should grow upwards to include a connector pin above the nodes.");
+
+            // The wire through the pin already widens the image, so also check that the pin icon itself is not cut off.
+            AssertNoEdgeIsClipped(MeasureContentMargins(pinnedPath));
+        }
+
+        [Test]
+        [Category("DynamoUI")]
+        public void WhenPinIsHiddenThenItDoesNotGrowExportedImage()
+        {
+            var workspaceModel = ViewModel.Model.CurrentWorkspace;
+            var nodeA = new DoubleInput { X = 50, Y = 50 };
+            var nodeB = new CoreNodeModels.Watch { X = 400, Y = 100 };
+            workspaceModel.AddAndRegisterNode(nodeA, false);
+            workspaceModel.AddAndRegisterNode(nodeB, false);
+
+            var connector = new ConnectorModel(nodeA.OutPorts[0], nodeB.InPorts[0], Guid.NewGuid());
+            DispatcherUtil.DoEvents();
+
+            // Same placement as above: right of and above both nodes.
+            var pin = new ConnectorPinModel(nodeB.X + nodeB.Width + 100.0, nodeB.Y - 100.0, Guid.NewGuid(), connector.GUID);
+            connector.ConnectorPinModels.Add(pin);
+            DispatcherUtil.DoEvents();
+
+            var workspace = View.ChildOfType<WorkspaceView>();
+            var sizeVisible = ExportAndMeasure(workspace, Path.Combine(TempFolder, "pin-visible.png"));
+
+            // Hiding the wire hides its pins. Once the wire is not temporarily shown, the pin is drawn at opacity 0.
+            var connectorViewModel = workspace.ViewModel.Connectors.First(c => c.ConnectorModel.GUID == connector.GUID);
+            connectorViewModel.IsHidden = true;
+            connectorViewModel.IsTemporarilyDisplayed = false;
+            DispatcherUtil.DoEvents();
+
+            var pinViewModel = workspace.ViewModel.Pins.First(p => p.Model.GUID == pin.GUID);
+            Assert.IsTrue(pinViewModel.IsHidden && !pinViewModel.IsTemporarilyVisible, "Test setup: the pin should be hidden and not temporarily shown.");
+
+            var sizeHidden = ExportAndMeasure(workspace, Path.Combine(TempFolder, "pin-hidden.png"));
+
+            Assert.Less(sizeHidden.Width, sizeVisible.Width, "A hidden pin should not widen the exported image.");
+            Assert.Less(sizeHidden.Height, sizeVisible.Height, "A hidden pin should not make the exported image taller.");
+        }
+
+        [Test]
+        [Category("DynamoUI")]
+        public void WhenWorkspaceChangesAfterValidationThenSavedImageShowsCurrentState()
+        {
+            var workspaceModel = ViewModel.Model.CurrentWorkspace;
+            var nodeA = new DoubleInput { X = 0, Y = 0 };
+            var nodeB = new DoubleInput { X = 600, Y = 0 };
+            workspaceModel.AddAndRegisterNode(nodeA, false);
+            workspaceModel.AddAndRegisterNode(nodeB, false);
+            DispatcherUtil.DoEvents();
+
+            var workspace = View.ChildOfType<WorkspaceView>();
+            var twoNodeSize = ExportAndMeasure(workspace, Path.Combine(TempFolder, "two-nodes.png"));
+
+            Assert.AreEqual(WorkspaceView.ExportImageResult.IsValidAsImage, workspace.ValidateWorkspaceForExport());
+
+            // A change made while the save dialog is open, e.g. by automation.
+            workspaceModel.RemoveAndDisposeNode(nodeB);
+            DispatcherUtil.DoEvents();
+
+            var path = Path.Combine(TempFolder, "after-change.png");
+            Assert.AreEqual(WorkspaceView.ExportImageResult.IsValidAsImage, workspace.SaveWorkspaceImage(path));
+
+            int savedWidth;
+            using (var fs = File.OpenRead(path))
+            {
+                savedWidth = BitmapFrame.Create(fs, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).PixelWidth;
+            }
+
+            Assert.Less(savedWidth, (int)twoNodeSize.Width, "The saved image should show the workspace as it is when saved.");
+        }
+
+        [Test]
+        [Category("DynamoUI")]
+        public void WhenWorkspaceGrowsPastLimitAfterValidationThenSaveFails()
+        {
+            var workspaceModel = ViewModel.Model.CurrentWorkspace;
+            var nodeA = new DoubleInput { X = 0, Y = 0 };
+            var nodeB = new DoubleInput { X = 600, Y = 0 };
+            workspaceModel.AddAndRegisterNode(nodeA, false);
+            workspaceModel.AddAndRegisterNode(nodeB, false);
+            DispatcherUtil.DoEvents();
+
+            var workspace = View.ChildOfType<WorkspaceView>();
+            Assert.AreEqual(WorkspaceView.ExportImageResult.IsValidAsImage, workspace.ValidateWorkspaceForExport());
+
+            // A change made while the save dialog is open, e.g. by automation.
+            nodeB.X = WorkspaceView.MaxExportDimension + 500;
+            DispatcherUtil.DoEvents();
+
+            var path = Path.Combine(TempFolder, "grown-past-limit.png");
+            Assert.AreEqual(WorkspaceView.ExportImageResult.NotValidAsImage, workspace.SaveWorkspaceImage(path));
+            Assert.False(File.Exists(path));
+        }
+
+        [Test]
+        [Category("DynamoUI")]
+        public void WhenImageFileCannotBeWrittenThenSaveReportsWriteFailed()
+        {
+            ViewModel.Model.CurrentWorkspace.AddAndRegisterNode(new DoubleInput { X = 0, Y = 0 }, false);
+            DispatcherUtil.DoEvents();
+
+            var path = Path.Combine(TempFolder, "locked.png");
+            using (new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+            {
+                var args = new ImageSaveEventArgs(path);
+                ViewModel.OnRequestSaveImage(ViewModel, args);
+
+                Assert.IsFalse(args.Success, "The save must be marked as failed when the file cannot be written.");
+                Assert.AreEqual(WorkspaceView.ExportImageResult.WriteFailed, args.ExportResult);
+            }
+        }
+
+        [Test]
+        [Category("DynamoUI")]
+        public void WhenSaveCalledWithoutValidationThenImageIsWritten()
+        {
+            var workspaceModel = ViewModel.Model.CurrentWorkspace;
+            workspaceModel.AddAndRegisterNode(new DoubleInput { X = 0, Y = 0 }, false);
+            DispatcherUtil.DoEvents();
+
+            var workspace = View.ChildOfType<WorkspaceView>();
+            var path = Path.Combine(TempFolder, "without-validation.png");
+
+            Assert.AreEqual(WorkspaceView.ExportImageResult.IsValidAsImage, workspace.SaveWorkspaceImage(path));
+            Assert.IsTrue(File.Exists(path), "A save without the validation step should still write an image.");
+        }
+
+        [Test]
+        [Category("DynamoUI")]
+        public void WhenExportedNodeDrawsOutsideItsStoredPositionThenNoEdgeIsClipped()
+        {
+            // Parts of a node (its ports) are drawn outside the node's stored position.
+            // Margins are not checked for evenness: each port has an invisible snapping area
+            // that sticks out past it, so one side of a node always has extra empty space.
+            ViewModel.Model.CurrentWorkspace.AddAndRegisterNode(new DoubleInput { X = 200, Y = 150 }, false);
+            DispatcherUtil.DoEvents();
+
+            var workspace = View.ChildOfType<WorkspaceView>();
+            var path = Path.Combine(TempFolder, "node-margins.png");
+            ExportAndMeasure(workspace, path);
+
+            AssertNoEdgeIsClipped(MeasureContentMargins(path));
+        }
+
+        [Test]
+        [Category("DynamoUI")]
+        public void WhenLongWireSetsTheExportEdgeThenLeftAndRightMarginsAreEven()
+        {
+            // The wire bends past the nodes, so it sets the left and right edges of the image.
+            var upstream = new DoubleInput { X = 1000, Y = 0 };
+            var downstream = new CoreNodeModels.Watch() { X = 0, Y = 0 };
+            ViewModel.Model.CurrentWorkspace.AddAndRegisterNode(upstream, false);
+            ViewModel.Model.CurrentWorkspace.AddAndRegisterNode(downstream, false);
+            new ConnectorModel(upstream.OutPorts[0], downstream.InPorts[0], Guid.NewGuid());
+            DispatcherUtil.DoEvents();
+
+            var workspace = View.ChildOfType<WorkspaceView>();
+            var path = Path.Combine(TempFolder, "wire-margins.png");
+            ExportAndMeasure(workspace, path);
+
+            // Only the left and right edges are checked, because the wire sets those. The top and
+            // bottom are set by the nodes, and a node's warning or info bubble is drawn above it but
+            // is deliberately not measured (see the InfoBubbleView note in WorkspaceView.TryGetRenderBounds).
+            var margins = MeasureContentMargins(path);
+            const double minimumMargin = 8;
+            const double maximumMarginDifference = 12;
+
+            Assert.GreaterOrEqual(margins.Left, minimumMargin, "Left side of the export is clipped.");
+            Assert.GreaterOrEqual(margins.Right, minimumMargin, "Right side of the export is clipped.");
+            Assert.Less(Math.Abs(margins.Left - margins.Right), maximumMarginDifference, "Left and right margins should match.");
+        }
+
+        private static void AssertNoEdgeIsClipped(System.Windows.Thickness margins)
+        {
+            // The export pads 10px. A clipped edge falls below that.
+            const double minimumMargin = 8;
+
+            Assert.GreaterOrEqual(margins.Left, minimumMargin, "Left side of the export is clipped.");
+            Assert.GreaterOrEqual(margins.Right, minimumMargin, "Right side of the export is clipped.");
+            Assert.GreaterOrEqual(margins.Top, minimumMargin, "Top of the export is clipped.");
+            Assert.GreaterOrEqual(margins.Bottom, minimumMargin, "Bottom of the export is clipped.");
+        }
+
+        private static Thickness MeasureContentMargins(string path)
+        {
+            using (var fs = File.OpenRead(path))
+            {
+                BitmapSource source = BitmapFrame.Create(fs, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+                if (source.Format != PixelFormats.Bgra32 && source.Format != PixelFormats.Pbgra32)
+                {
+                    source = new FormatConvertedBitmap(source, PixelFormats.Bgra32, null, 0);
+                }
+
+                int width = source.PixelWidth;
+                int height = source.PixelHeight;
+                const int bytesPerPixel = 4;
+                int stride = width * bytesPerPixel;
+                var pixels = new byte[stride * height];
+                source.CopyPixels(pixels, stride, 0);
+
+                int minX = width;
+                int minY = height;
+                int maxX = -1;
+                int maxY = -1;
+                for (int y = 0; y < height; y++)
+                {
+                    int row = y * stride;
+                    for (int x = 0; x < width; x++)
+                    {
+                        if (pixels[row + x * bytesPerPixel + 3] < 16) continue;
+
+                        if (x < minX) minX = x;
+                        if (y < minY) minY = y;
+                        if (x > maxX) maxX = x;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+
+                Assert.GreaterOrEqual(maxX, 0, "Exported image should contain visible content.");
+                return new System.Windows.Thickness(minX, minY, width - 1 - maxX, height - 1 - maxY);
+            }
+        }
+
+        private Size ExportAndMeasure(WorkspaceView workspace, string path)
+        {
+            Assert.AreEqual(WorkspaceView.ExportImageResult.IsValidAsImage, workspace.ValidateWorkspaceForExport());
+            Assert.AreEqual(WorkspaceView.ExportImageResult.IsValidAsImage, workspace.SaveWorkspaceImage(path));
+
+            using (var fs = File.OpenRead(path))
+            {
+                var frame = BitmapFrame.Create(fs, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+                return new Size(frame.PixelWidth, frame.PixelHeight);
+            }
         }
     }
 }

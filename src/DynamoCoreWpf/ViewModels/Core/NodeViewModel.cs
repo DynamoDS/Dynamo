@@ -972,6 +972,124 @@ namespace Dynamo.ViewModels
         }
 
         /// <summary>
+        /// The AI Assistant badge's tooltip: "Placed by" or "Edited by Autodesk Assistant", or null
+        /// when the node shows no badge (<see cref="ShowAIBadge"/>).
+        /// </summary>
+        internal string AIBadgeToolTip
+        {
+            get
+            {
+                switch (NodeModel?.AIChange?.Kind)
+                {
+                    case AIChangeKind.Placed:
+                        return Wpf.Properties.Resources.AIBadgeToolTipPlaced;
+                    case AIChangeKind.Modified:
+                        return Wpf.Properties.Resources.AIBadgeToolTipEdited;
+                    default:
+                        return null;
+                }
+            }
+        }
+
+        /// <summary>
+        /// True when "Undo this change" can put this node back as it was before the Assistant
+        /// changed it, and leave the turn's other nodes as they are.
+        /// </summary>
+        internal bool CanUndoAIChange
+        {
+            get
+            {
+                var node = NodeModel;
+                return node != null
+                    && WorkspaceViewModel.Model.GetAINodeUndoAvailability(node.GUID) == AIUndoAvailability.Available;
+            }
+        }
+
+        /// <summary>
+        /// Tooltip for "Undo this change": what the button does, or why it is disabled.
+        /// </summary>
+        internal string UndoAIChangeToolTip
+        {
+            get
+            {
+                var node = NodeModel;
+                if (node == null) return Wpf.Properties.Resources.AIChangePopoverUndoUnavailable;
+
+                switch (WorkspaceViewModel.Model.GetAINodeUndoAvailability(node.GUID))
+                {
+                    case AIUndoAvailability.Available:
+                        return Wpf.Properties.Resources.AIChangePopoverUndoToolTip;
+                    case AIUndoAvailability.DependsOnOtherChanges:
+                        return Wpf.Properties.Resources.AIChangePopoverUndoUseUndoAll;
+                    case AIUndoAvailability.AssistantWorking:
+                        return Wpf.Properties.Resources.AIChangeSummaryChipUndoAllWorking;
+                    default:
+                        return Wpf.Properties.Resources.AIChangePopoverUndoUnavailable;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Puts this node back as it was before the Assistant changed it. The turn's other nodes
+        /// stay.
+        /// </summary>
+        internal void UndoAIChange()
+        {
+            var node = NodeModel;
+            if (node == null || !CanUndoAIChange) return;
+
+            WorkspaceViewModel.Model.UndoAINodeChange(node.GUID);
+        }
+
+        /// <summary>
+        /// The changed input to review after the given one: the next input the same AI Assistant turn
+        /// changed on this node, then on the turn's other nodes in the order it first touched them,
+        /// wrapping around. Null if the given input is the turn's only changed input.
+        /// </summary>
+        /// <param name="current">The changed input being reviewed, on this node.</param>
+        internal InPortViewModel GetNextAIChangedInput(InPortViewModel current)
+        {
+            var turnId = NodeModel?.AIChange?.TurnId;
+            var turn = turnId == null ? null : WorkspaceViewModel.Model.GetAITurnSummary(turnId);
+            if (turn == null) return null;
+
+            var changedInputs = new List<InPortViewModel>();
+            foreach (var nodeId in turn.NodeIds)
+            {
+                var nodeViewModel = WorkspaceViewModel.Nodes.FirstOrDefault(n => n.NodeModel.GUID == nodeId);
+
+                // Skip nodes a person or a later turn has since taken over
+                var change = nodeViewModel?.NodeModel.AIChange;
+                if (change == null || !string.Equals(change.TurnId, turnId, StringComparison.Ordinal)) continue;
+
+                changedInputs.AddRange(nodeViewModel.InPorts.OfType<InPortViewModel>().Where(p => p.AIInputChange != null));
+            }
+
+            var index = changedInputs.IndexOf(current);
+            if (index < 0 || changedInputs.Count < 2) return null;
+
+            return changedInputs[(index + 1) % changedInputs.Count];
+        }
+
+        /// <summary>
+        /// Moves the review on to the next changed input (<see cref="GetNextAIChangedInput"/>):
+        /// selects and centres its node and opens that input's change popover.
+        /// </summary>
+        /// <param name="current">The changed input being reviewed, on this node.</param>
+        internal void ShowNextAIChange(InPortViewModel current)
+        {
+            var next = GetNextAIChangedInput(current);
+            if (next == null) return;
+
+            if (next.NodeViewModel != this)
+            {
+                WorkspaceViewModel.FocusNodeCommand.Execute(next.NodeViewModel.NodeModel.GUID.ToString());
+            }
+
+            next.ShowAIChange();
+        }
+
+        /// <summary>
         /// True when the node shows an error, warning, or info message.
         /// Preview off does not count, and it does not dim the halo.
         /// </summary>
@@ -1653,6 +1771,7 @@ namespace Dynamo.ViewModels
                 case nameof(NodeModel.AIChange):
                     UpdateAIHaloGlow();
                     RaisePropertyChanged(nameof(ShowAIBadge));
+                    RaisePropertyChanged(nameof(AIBadgeToolTip));
                     HandleColorOverlayChange();
                     break;
             }

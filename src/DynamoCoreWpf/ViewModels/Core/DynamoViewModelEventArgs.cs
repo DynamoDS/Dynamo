@@ -10,6 +10,7 @@ using Dynamo.Graph.Notes;
 using Dynamo.Graph.Workspaces;
 using Dynamo.PackageManager;
 using Dynamo.UI.Prompts;
+using ExportImageResult = Dynamo.Views.WorkspaceView.ExportImageResult;
 
 namespace Dynamo.ViewModels
 {
@@ -109,6 +110,12 @@ namespace Dynamo.ViewModels
         /// Defaults to true for backwards compatibility.
         /// </summary>
         public bool Success { get; set; } = true;
+
+        /// <summary>
+        /// Set by the canvas image handler: why the save succeeded or failed. Used to pick the
+        /// message shown to the user. Null when no handler set it.
+        /// </summary>
+        internal ExportImageResult? ExportResult { get; set; }
 
         public ImageSaveEventArgs(string path)
         {
