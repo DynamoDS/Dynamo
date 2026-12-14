@@ -279,6 +279,12 @@ namespace Dynamo.ViewModels
         /// </summary>
         internal bool IsBoxSelecting { get; private set; }
 
+        /// <summary>
+        /// True while the AI change review moves on to another node ("Next change"). Selecting that
+        /// node is part of the review, not a person picking it, so it keeps its AI change.
+        /// </summary>
+        internal bool IsNavigatingAIReview { get; set; }
+
         internal void OnBoxSelectionStarted()
         {
             IsBoxSelecting = true;
