@@ -1053,11 +1053,6 @@ namespace Dynamo.Controls
             Keyboard.Focus(this);
         }
 
-        /// <summary>
-        /// Tab on the window selects neighbouring nodes, so it never reaches the summary chip.
-        /// Tab lands on Previous change, then the step count, then Next change, then Undo all, and the next Tab leaves.
-        /// Shift+Tab walks back and leaves from Previous change.
-        /// </summary>
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
             base.OnPreviewKeyDown(e);
@@ -1085,9 +1080,7 @@ namespace Dynamo.Controls
         }
 
         /// <summary>
-        /// Moves Tab through Previous change, the step count, Next change, and Undo all.
-        /// Returns false when the key should fall through, including Tab on the last button
-        /// and Shift+Tab on Previous change.
+        /// Moves Tab through the chip buttons. The next Tab after the last button moves focus on, and Shift+Tab on the first button moves focus back.
         /// </summary>
         /// <param name="forward">True for Tab, false for Shift+Tab.</param>
         internal bool TryHandleSummaryChipTab(bool forward)
@@ -1104,35 +1097,87 @@ namespace Dynamo.Controls
                 return false;
             }
 
+            var focused = Keyboard.FocusedElement as DependencyObject;
             var current = -1;
             for (var i = 0; i < stops.Count; i++)
             {
-                if (ReferenceEquals(Keyboard.FocusedElement, stops[i]))
+                if (ReferenceEquals(focused, stops[i]))
                 {
                     current = i;
                     break;
                 }
             }
 
-            if (current < 0)
+            if (current >= 0)
             {
-                if (!forward)
+                var next = forward ? current + 1 : current - 1;
+                if (next >= 0 && next < stops.Count)
                 {
-                    return false;
+                    Keyboard.Focus(stops[next]);
+                    return true;
                 }
 
-                Keyboard.Focus(stops[0]);
+                MoveFocusOffChip(stops[current], forward);
                 return true;
             }
 
-            var next = forward ? current + 1 : current - 1;
-            if (next < 0 || next >= stops.Count)
+            if (IsInsideChip(focused, chip))
+            {
+                MoveFocusOffChip(focused as UIElement, forward);
+                return true;
+            }
+
+            if (!forward || KeepsItsOwnTab(focused))
             {
                 return false;
             }
 
-            Keyboard.Focus(stops[next]);
+            Keyboard.Focus(stops[0]);
             return true;
+        }
+
+        private static void MoveFocusOffChip(UIElement element, bool forward)
+        {
+            element?.MoveFocus(new TraversalRequest(forward
+                ? FocusNavigationDirection.Next
+                : FocusNavigationDirection.Previous));
+        }
+
+        private static bool IsInsideChip(DependencyObject element, AIChangeSummaryChip chip)
+        {
+            for (var current = element; current != null; current = VisualTreeHelper.GetParent(current) ?? LogicalTreeHelper.GetParent(current))
+            {
+                if (ReferenceEquals(current, chip))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool KeepsItsOwnTab(DependencyObject element)
+        {
+            for (var current = element; current != null; current = VisualTreeHelper.GetParent(current) ?? LogicalTreeHelper.GetParent(current))
+            {
+                if (current is WorkspaceView)
+                {
+                    return false;
+                }
+
+                if (current is MenuBase or ToolBar or ComboBox or System.Windows.Controls.TabControl or ListBox or TreeView)
+                {
+                    return true;
+                }
+
+                var name = current.GetType().Name;
+                if (name == "LibraryView" || name == "WebView2")
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static List<Button> ChipTabStops(AIChangeSummaryChip chip)

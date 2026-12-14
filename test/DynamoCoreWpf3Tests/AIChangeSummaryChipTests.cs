@@ -820,7 +820,8 @@ namespace DynamoCoreWpfTests
             Assert.IsTrue(chip.UndoAllButton.IsKeyboardFocused);
             Assert.AreEqual("Undo all", PeerName(chip.UndoAllButton));
 
-            Assert.IsFalse(PressTab().Handled, "The next Tab leaves Undo all.");
+            Assert.IsTrue(PressTab().Handled, "The next Tab is handled so it does not select a neighbour.");
+            Assert.IsFalse(chip.UndoAllButton.IsKeyboardFocused, "Focus has left Undo all.");
         }
 
         [Test]
@@ -831,8 +832,8 @@ namespace DynamoCoreWpfTests
             var chip = ChipView();
 
             PressTab();
-            Assert.IsFalse(View.TryHandleSummaryChipTab(forward: false), "Shift+Tab on Previous change leaves the chip.");
-            Assert.IsTrue(chip.PreviousButton.IsKeyboardFocused);
+            Assert.IsTrue(View.TryHandleSummaryChipTab(forward: false), "Shift+Tab on Previous change moves focus back.");
+            Assert.IsFalse(chip.PreviousButton.IsKeyboardFocused, "Focus has left Previous change.");
 
             Keyboard.Focus(chip.UndoAllButton);
             Assert.IsTrue(View.TryHandleSummaryChipTab(forward: false));
@@ -858,7 +859,8 @@ namespace DynamoCoreWpfTests
             Assert.IsTrue(chip.StepButton.IsKeyboardFocused);
             Assert.IsTrue(PressTab().Handled);
             Assert.IsTrue(chip.NextButton.IsKeyboardFocused);
-            Assert.IsFalse(PressTab().Handled, "The next Tab leaves Next change when Undo all cannot run.");
+            Assert.IsTrue(PressTab().Handled, "The next Tab is handled when Undo all cannot run.");
+            Assert.IsFalse(chip.NextButton.IsKeyboardFocused, "Focus has left Next change.");
         }
 
         [Test]
@@ -878,6 +880,21 @@ namespace DynamoCoreWpfTests
             DispatcherUtil.DoEvents();
 
             Assert.IsFalse(PressTab().Handled, "Tab is left alone once the chip is hidden.");
+        }
+
+        [Test]
+        public void TabInAListIsLeftAlone()
+        {
+            PlaceByAssistantUndoably();
+            var list = new ListBox();
+            list.Items.Add("Number");
+            View.ChildOfType<Grid>().Children.Add(list);
+            Keyboard.Focus(list);
+            DispatcherUtil.DoEvents();
+
+            var tab = PressTab();
+            Assert.IsFalse(tab.Handled, "Tab inside a list is not taken by the chip.");
+            Assert.IsTrue(list.IsKeyboardFocusWithin);
         }
 
         [Test]
