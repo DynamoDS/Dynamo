@@ -3597,6 +3597,9 @@
   <data name="CantExportWorkspaceAsImageNotValidMessage" xml:space="preserve">
     <value>Рабочее пространство нельзя экспортировать как изображение, так как в нем содержатся узлы, расположенные слишком далеко друг от друга.</value>
   </data>
+  <data name="CantExportWorkspaceAsImageSaveFailedMessage" xml:space="preserve">
+    <value>The workspace could not be exported as an image. See the Dynamo console for details.</value>
+  </data>
   <data name="PreferencesViewSettingIncludeTimestampExportPath" xml:space="preserve">
     <value>Включить метку времени в путь к экспорт. Изображению</value>
   </data>
@@ -3956,6 +3959,36 @@
   </data>
   <data name="DocumentationBrowserAutoSyncLabel" xml:space="preserve">
     <value>Автоматическая синхронизация с выбором узла.</value>
+  </data>
+  <data name="AIBadgeToolTipEdited" xml:space="preserve">
+    <value>Edited by Autodesk Assistant</value>
+  </data>
+  <data name="AIBadgeToolTipPlaced" xml:space="preserve">
+    <value>Placed by Autodesk Assistant</value>
+  </data>
+  <data name="AIChangePopoverAfter" xml:space="preserve">
+    <value>После</value>
+  </data>
+  <data name="AIChangePopoverBefore" xml:space="preserve">
+    <value>До</value>
+  </data>
+  <data name="AIChangePopoverInputName" xml:space="preserve">
+    <value>Input {0}</value>
+  </data>
+  <data name="AIChangePopoverNextChange" xml:space="preserve">
+    <value>Next change ›</value>
+  </data>
+  <data name="AIChangePopoverNoValue" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="AIChangePopoverUndo" xml:space="preserve">
+    <value>Undo this change</value>
+  </data>
+  <data name="AIChangePopoverUndoToolTip" xml:space="preserve">
+    <value>Undoes everything Autodesk Assistant changed in this turn</value>
+  </data>
+  <data name="AIChangePopoverUndoUnavailable" xml:space="preserve">
+    <value>Only the latest change can be undone from here</value>
   </data>
   <data name="AIChangeSummaryChipAddedNodes" xml:space="preserve">
     <value>Помощник Autodesk Assistant добавил узлы ({0})</value>

@@ -3597,6 +3597,9 @@ Em alguns gráficos complexos ou cenários de programas hospedeiros, o modo Auto
   <data name="CantExportWorkspaceAsImageNotValidMessage" xml:space="preserve">
     <value>Não é possível exportar o espaço de trabalho como uma imagem porque contém nós que estão muito distantes uns dos outros.</value>
   </data>
+  <data name="CantExportWorkspaceAsImageSaveFailedMessage" xml:space="preserve">
+    <value>The workspace could not be exported as an image. See the Dynamo console for details.</value>
+  </data>
   <data name="PreferencesViewSettingIncludeTimestampExportPath" xml:space="preserve">
     <value>Incluir data/hora no caminho de exportação de imagens</value>
   </data>
@@ -3956,6 +3959,36 @@ Para abrir esse gráfico no Dynamo 3.3–3.6.x: instale o pacote PythonNet do Pa
   </data>
   <data name="DocumentationBrowserAutoSyncLabel" xml:space="preserve">
     <value>Sincronização automática com seleção de nós.</value>
+  </data>
+  <data name="AIBadgeToolTipEdited" xml:space="preserve">
+    <value>Edited by Autodesk Assistant</value>
+  </data>
+  <data name="AIBadgeToolTipPlaced" xml:space="preserve">
+    <value>Placed by Autodesk Assistant</value>
+  </data>
+  <data name="AIChangePopoverAfter" xml:space="preserve">
+    <value>Depois</value>
+  </data>
+  <data name="AIChangePopoverBefore" xml:space="preserve">
+    <value>Antes</value>
+  </data>
+  <data name="AIChangePopoverInputName" xml:space="preserve">
+    <value>Input {0}</value>
+  </data>
+  <data name="AIChangePopoverNextChange" xml:space="preserve">
+    <value>Next change ›</value>
+  </data>
+  <data name="AIChangePopoverNoValue" xml:space="preserve">
+    <value>Nenhum</value>
+  </data>
+  <data name="AIChangePopoverUndo" xml:space="preserve">
+    <value>Undo this change</value>
+  </data>
+  <data name="AIChangePopoverUndoToolTip" xml:space="preserve">
+    <value>Undoes everything Autodesk Assistant changed in this turn</value>
+  </data>
+  <data name="AIChangePopoverUndoUnavailable" xml:space="preserve">
+    <value>Only the latest change can be undone from here</value>
   </data>
   <data name="AIChangeSummaryChipAddedNodes" xml:space="preserve">
     <value>O Autodesk Assistant adicionou {0} nós</value>
