@@ -3591,6 +3591,9 @@ Vous pouvez gérer ce paramètre dans Préférences -&gt; Sécurité.</value>
   <data name="CantExportWorkspaceAsImageNotValidMessage" xml:space="preserve">
     <value>L'espace de travail ne peut pas être exporté en tant qu'image, car il contient des noeuds trop éloignés les uns des autres.</value>
   </data>
+  <data name="CantExportWorkspaceAsImageSaveFailedMessage" xml:space="preserve">
+    <value>The workspace could not be exported as an image. See the Dynamo console for details.</value>
+  </data>
   <data name="PreferencesViewSettingIncludeTimestampExportPath" xml:space="preserve">
     <value>Inclure l'horodatage dans le chemin d'accès de l'image exp.</value>
   </data>
@@ -3950,6 +3953,36 @@ Pour ouvrir ce graphique dans Dynamo 3.3–3.6.x: installez le package PythonNet
   </data>
   <data name="DocumentationBrowserAutoSyncLabel" xml:space="preserve">
     <value>Synchronisation automatique avec la sélection de nœuds.</value>
+  </data>
+  <data name="AIBadgeToolTipEdited" xml:space="preserve">
+    <value>Edited by Autodesk Assistant</value>
+  </data>
+  <data name="AIBadgeToolTipPlaced" xml:space="preserve">
+    <value>Placed by Autodesk Assistant</value>
+  </data>
+  <data name="AIChangePopoverAfter" xml:space="preserve">
+    <value>Après</value>
+  </data>
+  <data name="AIChangePopoverBefore" xml:space="preserve">
+    <value>Avant</value>
+  </data>
+  <data name="AIChangePopoverInputName" xml:space="preserve">
+    <value>Input {0}</value>
+  </data>
+  <data name="AIChangePopoverNextChange" xml:space="preserve">
+    <value>Next change ›</value>
+  </data>
+  <data name="AIChangePopoverNoValue" xml:space="preserve">
+    <value>Aucun</value>
+  </data>
+  <data name="AIChangePopoverUndo" xml:space="preserve">
+    <value>Undo this change</value>
+  </data>
+  <data name="AIChangePopoverUndoToolTip" xml:space="preserve">
+    <value>Undoes everything Autodesk Assistant changed in this turn</value>
+  </data>
+  <data name="AIChangePopoverUndoUnavailable" xml:space="preserve">
+    <value>Only the latest change can be undone from here</value>
   </data>
   <data name="AIChangeSummaryChipAddedNodes" xml:space="preserve">
     <value>Autodesk Assistant a ajouté {0} noeuds</value>

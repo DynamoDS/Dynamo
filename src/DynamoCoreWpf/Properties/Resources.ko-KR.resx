@@ -3595,6 +3595,9 @@
   <data name="CantExportWorkspaceAsImageNotValidMessage" xml:space="preserve">
     <value>작업공간에 서로 너무 멀리 떨어진 노드가 포함되어 있기 때문에 작업공간을 이미지로 내보낼 수 없습니다.</value>
   </data>
+  <data name="CantExportWorkspaceAsImageSaveFailedMessage" xml:space="preserve">
+    <value>The workspace could not be exported as an image. See the Dynamo console for details.</value>
+  </data>
   <data name="PreferencesViewSettingIncludeTimestampExportPath" xml:space="preserve">
     <value>이미지 내보내기 경로에 시간 스탬프 포함</value>
   </data>
@@ -3953,6 +3956,36 @@ Dynamo 3.3–3.6.x에서 이 그래프를 열려면 패키지 관리자에서 Py
   </data>
   <data name="DocumentationBrowserAutoSyncLabel" xml:space="preserve">
     <value>노드 선택과 자동 동기화됩니다.</value>
+  </data>
+  <data name="AIBadgeToolTipEdited" xml:space="preserve">
+    <value>Edited by Autodesk Assistant</value>
+  </data>
+  <data name="AIBadgeToolTipPlaced" xml:space="preserve">
+    <value>Placed by Autodesk Assistant</value>
+  </data>
+  <data name="AIChangePopoverAfter" xml:space="preserve">
+    <value>이후</value>
+  </data>
+  <data name="AIChangePopoverBefore" xml:space="preserve">
+    <value>이전</value>
+  </data>
+  <data name="AIChangePopoverInputName" xml:space="preserve">
+    <value>Input {0}</value>
+  </data>
+  <data name="AIChangePopoverNextChange" xml:space="preserve">
+    <value>Next change ›</value>
+  </data>
+  <data name="AIChangePopoverNoValue" xml:space="preserve">
+    <value>없음</value>
+  </data>
+  <data name="AIChangePopoverUndo" xml:space="preserve">
+    <value>Undo this change</value>
+  </data>
+  <data name="AIChangePopoverUndoToolTip" xml:space="preserve">
+    <value>Undoes everything Autodesk Assistant changed in this turn</value>
+  </data>
+  <data name="AIChangePopoverUndoUnavailable" xml:space="preserve">
+    <value>Only the latest change can be undone from here</value>
   </data>
   <data name="AIChangeSummaryChipAddedNodes" xml:space="preserve">
     <value>Autodesk Assistant에서 {0}개의 노드를 추가했습니다.</value>
