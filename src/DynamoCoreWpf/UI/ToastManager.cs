@@ -103,7 +103,10 @@ namespace Dynamo.Wpf.UI
         {
             if (files == null || files.Count == 0) return;
 
-            // Another feature's toast is on screen: wait for it to close before showing the saved files toast
+            // Another feature's toast is on screen: wait for it to close before showing the saved files toast.
+            // This relies on every other toast closing by itself: CreateRealTimeInfoWindow always starts the
+            // auto-close timer, even for stayOpen toasts. A toast that never closed would hold this notice back
+            // forever; the test WhenAnotherToastClosesByItselfThenSavedFilesToastAppears guards this.
             if (toastPopup != null && toastPopup.IsOpen && toastPopup != savedFilesPopup)
             {
                 pendingSavedFiles = files;

@@ -463,6 +463,24 @@ namespace DynamoCoreWpfTests
         }
 
         [Test]
+        public void WhenAnotherToastClosesByItselfThenSavedFilesToastAppears()
+        {
+            // Arrange - another feature's "stay open" toast is on screen, and nobody closes it by hand
+            ViewModel.ToastManager.CreateRealTimeInfoWindow("Another feature's message", stayOpen: true);
+            ViewModel.ToastManager.ShowSavedFilesToast(new[] { @"C:\Output\costs.xlsx" }, null);
+            Assert.IsNull(ViewModel.ToastManager.SavedFilesPopup, "Precondition: the saved-files toast is waiting.");
+
+            // Act - wait for the other toast's auto-close timer
+            DispatcherUtil.DoEventsLoop(() => ViewModel.ToastManager.SavedFilesPopup?.IsOpen == true,
+                timeoutSeconds: ToastManager.AutoCloseSeconds + 5);
+
+            // Assert - the saved-files toast appeared without anyone closing the other toast.
+            // If this fails, a toast no longer closes by itself, so the notice could wait forever (see ShowSavedFilesToast).
+            Assert.IsNotNull(ViewModel.ToastManager.SavedFilesPopup);
+            Assert.IsTrue(ViewModel.ToastManager.SavedFilesPopup.IsOpen);
+        }
+
+        [Test]
         public void WhenANewGraphIsCreatedThenSavedFilesToastCloses()
         {
             // Arrange
