@@ -66,7 +66,6 @@ namespace Dynamo.ViewModels
             GoToWikiCommand = new DelegateCommand(GoToWiki, CanGoToWiki);
             GoToWebsiteCommand = new DelegateCommand(GoToWebsite, CanGoToWebsite);
             GoToSourceCodeCommand = new DelegateCommand(GoToSourceCode, CanGoToSourceCode);
-            GoToDictionaryCommand = new DelegateCommand(GoToDictionary, CanGoToDictionary);
             DisplayStartPageCommand = new DelegateCommand(DisplayStartPage, CanDisplayStartPage);
             DisplayInteractiveGuideCommand = new DelegateCommand(DisplayStartPage, CanDisplayInteractiveGuide);
             GettingStartedGuideCommand = new DelegateCommand(StartGettingStartedGuide, CanStartGettingStartedGuide);
@@ -160,7 +159,6 @@ namespace Dynamo.ViewModels
         public DelegateCommand SetConnectorTypeCommand { get; set; }
         public DelegateCommand ReportABugCommand { get; set; }
         public DelegateCommand GoToWikiCommand { get; set; }
-        public DelegateCommand GoToDictionaryCommand { get; set; }
         public DelegateCommand GoToWebsiteCommand { get; set; }
         public DelegateCommand GoToSourceCodeCommand { get; set; }
         public DelegateCommand DisplayStartPageCommand { get; set; }
