@@ -1,5 +1,5 @@
 ## In Depth
-ByCoordinates (x, y, z) will return a Vector from X, Y, and Z coordinates. The input coordinate location defines the Vector's position and length. In the example below, a Vector is returned from a coordinate location of (1,0,1) and is represented as a Line.
+Point.ByCoordinates (x, y, z) creates a Point in three-dimensional space from X, Y, and Z coordinate values. Any input left unconnected defaults to 0. In the example below, three code blocks supply the values 2, 3, and 4, and the node returns a Point at (2, 3, 4).
 ___
 ## Example File
 

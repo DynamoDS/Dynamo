@@ -1,5 +1,5 @@
 ## 详细
-“ByCoordinates (x, y, z)”将从 X、Y 和 Z 坐标返回一个向量。输入坐标位置定义向量的位置和长度。在下例中，向量从坐标位置(1,0,1)返回，并表示为直线。
+Point.ByCoordinates (x, y, z) creates a Point in three-dimensional space from X, Y, and Z coordinate values. Any input left unconnected defaults to 0. In the example below, three code blocks supply the values 2, 3, and 4, and the node returns a Point at (2, 3, 4).
 ___
 ## 示例文件
 
