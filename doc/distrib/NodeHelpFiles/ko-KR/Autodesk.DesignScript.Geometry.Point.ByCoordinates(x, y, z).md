@@ -1,5 +1,5 @@
 ## 상세
-ByCoordinates (x, y, z)는 X, Y 및 Z 좌표로부터 벡터를 반환합니다. 입력 좌표 위치는 벡터의 위치와 길이를 정의합니다. 아래 예에서는 벡터가 좌표 위치 (1,0,1)에서 반환되고 선으로 표현됩니다.
+Point.ByCoordinates (x, y, z) creates a Point in three-dimensional space from X, Y, and Z coordinate values. Any input left unconnected defaults to 0. In the example below, three code blocks supply the values 2, 3, and 4, and the node returns a Point at (2, 3, 4).
 ___
 ## 예제 파일
 
