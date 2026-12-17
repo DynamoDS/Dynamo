@@ -1,5 +1,5 @@
 ## Description approfondie
-ByCoordinates (x, y, z) renvoie un vecteur à partir des coordonnées X, Y et Z. L'emplacement des coordonnées d'entrée définit la position et la longueur du vecteur. Dans l'exemple ci-dessous, un vecteur est renvoyé à partir d'un emplacement de coordonnées de (1,0,1) et est représenté sous forme de ligne.
+Point.ByCoordinates (x, y, z) creates a Point in three-dimensional space from X, Y, and Z coordinate values. Any input left unconnected defaults to 0. In the example below, three code blocks supply the values 2, 3, and 4, and the node returns a Point at (2, 3, 4).
 ___
 ## Exemple de fichier
 
