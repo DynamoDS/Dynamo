@@ -1,5 +1,7 @@
 using System;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -120,12 +122,14 @@ namespace Dynamo.UI.Controls
 
             UndoButton = CreateButton("aiChangeUndo", Resources.AIChangePopoverUndo, boldFont, undoBrush, HorizontalAlignment.Left);
             UndoButton.Click += (s, e) => UndoRequested?.Invoke();
+            UndoButton.GotKeyboardFocus += OnActionGotKeyboardFocus;
 
             // Explains why the button is disabled, so it must show while disabled
             ToolTipService.SetShowOnDisabled(UndoButton, true);
 
             NextButton = CreateButton("aiChangeNext", Resources.AIChangePopoverNextChange, regularFont, nextBrush, HorizontalAlignment.Right);
             NextButton.Click += (s, e) => NextRequested?.Invoke();
+            NextButton.GotKeyboardFocus += OnActionGotKeyboardFocus;
 
             // Undo on the left, Next on the right, never closer than ActionsGap. The popover widens
             // to fit both buttons, so long (translated) labels cannot run into each other.
@@ -280,6 +284,8 @@ namespace Dynamo.UI.Controls
 
                 if (button != null)
                 {
+                    // Focusing the button raises GotKeyboardFocus, which asks Narrator to read it.
+                    // The popup stays inactive, so this does not pull activation off DynamoView.
                     Keyboard.Focus(button);
                 }
             }), DispatcherPriority.Input);
@@ -422,6 +428,45 @@ namespace Dynamo.UI.Controls
             style.Setters.Add(new Setter(FrameworkElement.CursorProperty, Cursors.Hand));
             style.Seal();
             return style;
+        }
+
+        /// <summary>
+        /// The popover stays inactive, so Narrator does not follow focus into it. One notification
+        /// is the sentence it speaks for this button.
+        /// </summary>
+        private static void OnActionGotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+        {
+            if (!ReferenceEquals(e.OriginalSource, sender))
+            {
+                return;
+            }
+
+            var button = (Button)sender;
+            AccessibleAnnouncement.Speak(button, button.Content as string);
+        }
+    }
+
+    /// <summary>
+    /// Narrator does not follow keyboard focus into the graph, or into a popup that stays
+    /// inactive. A notification is the sentence it will speak. The sparkle keeps its name for
+    /// the automation peer, and this notification is what Narrator actually says.
+    /// </summary>
+    internal static class AccessibleAnnouncement
+    {
+        internal static void Speak(UIElement element, string message)
+        {
+            if (element == null || string.IsNullOrEmpty(message))
+            {
+                return;
+            }
+
+            var peer = UIElementAutomationPeer.FromElement(element)
+                ?? UIElementAutomationPeer.CreatePeerForElement(element);
+            peer?.RaiseNotificationEvent(
+                AutomationNotificationKind.Other,
+                AutomationNotificationProcessing.ImportantMostRecent,
+                message,
+                "Dynamo");
         }
     }
 }

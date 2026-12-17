@@ -1,6 +1,8 @@
 using System;
 using System.Linq;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -11,7 +13,9 @@ using Dynamo.Controls;
 using Dynamo.Graph.Nodes;
 using Dynamo.Graph.Workspaces;
 using Dynamo.Models;
+using Dynamo.Selection;
 using Dynamo.UI.Controls;
+using Dynamo.Views;
 using Dynamo.Utilities;
 using Dynamo.ViewModels;
 using DynamoCoreWpfTests.Utility;
@@ -171,18 +175,127 @@ namespace DynamoCoreWpfTests
 
         [Test]
         [Category("UnitTests")]
+        public void BadgeIsATabStopAndAnnouncesPlacedOrEdited()
+        {
+            var placed = AddNumberNode();
+            Workspace.RecordAINodeChange(placed.GUID, AIChangeKind.Placed, TurnA);
+            var placedBadge = ViewOf(placed).AIBadge;
+
+            Assert.IsTrue(KeyboardNavigation.GetIsTabStop(placedBadge), "Tab can stop on the badge.");
+            Assert.AreEqual("Placed by Autodesk Assistant", AutomationProperties.GetName(placedBadge));
+            AssertBadgeName(placedBadge, "Placed by Autodesk Assistant");
+
+            var edited = AddNumberNode();
+            Workspace.RecordAINodeChange(edited.GUID, AIChangeKind.Modified, TurnB, "Value", "1", "2");
+            var editedBadge = ViewOf(edited).AIBadge;
+
+            Assert.IsTrue(KeyboardNavigation.GetIsTabStop(editedBadge));
+            Assert.AreEqual("Edited by Autodesk Assistant", AutomationProperties.GetName(editedBadge));
+            AssertBadgeName(editedBadge, "Edited by Autodesk Assistant");
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void TabFromTheCanvasEntersTheSelectedBadgeRatherThanTheFirst()
+        {
+            var first = AddNumberNode();
+            var second = AddNumberNode();
+            Workspace.RecordAINodeChange(first.GUID, AIChangeKind.Placed, TurnA);
+            Workspace.RecordAINodeChange(second.GUID, AIChangeKind.Placed, TurnB);
+            var secondBadge = ViewOf(second).AIBadge;
+
+            DynamoSelection.Instance.ClearSelection();
+            DynamoSelection.Instance.Selection.AddUnique(second);
+            Keyboard.Focus(View.ChildOfType<WorkspaceView>());
+            PressTab(View);
+
+            Assert.IsTrue(secondBadge.IsKeyboardFocused, "Tab enters the selected node's sparkle, not whichever sparkle comes first.");
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void TabFromTheCanvasEntersTheSelectedNodesBadgeThenTheNextAndThenLeaves()
+        {
+            var first = AddNumberNode();
+            var second = AddNumberNode();
+            Workspace.RecordAINodeChange(first.GUID, AIChangeKind.Placed, TurnA);
+            Workspace.RecordAINodeChange(second.GUID, AIChangeKind.Placed, TurnB);
+            var firstBadge = ViewOf(first).AIBadge;
+            var secondBadge = ViewOf(second).AIBadge;
+            var workspace = View.ChildOfType<WorkspaceView>();
+
+            DynamoSelection.Instance.ClearSelection();
+            DynamoSelection.Instance.Selection.AddUnique(first);
+            Keyboard.Focus(workspace);
+            var entered = PressTab(View);
+            Assert.IsTrue(entered.Handled, "Tab from the canvas moves to a sparkle instead of selecting neighbours.");
+            Assert.IsTrue(firstBadge.IsKeyboardFocused, "Tab enters the selected node's sparkle.");
+
+            var moved = PressTab(View);
+            Assert.IsTrue(moved.Handled);
+            Assert.IsTrue(secondBadge.IsKeyboardFocused, "The next Tab reaches the other sparkle.");
+
+            var left = PressTab(View);
+            Assert.IsTrue(left.Handled, "Tab on the last sparkle is taken so it does not select neighbouring nodes.");
+            Assert.IsFalse(secondBadge.IsKeyboardFocused, "Tab moves on from the last sparkle.");
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void EscapeOnTheBadgeReturnsFocusToTheCanvas()
+        {
+            var node = AddNumberNode();
+            Workspace.RecordAINodeChange(node.GUID, AIChangeKind.Placed, TurnA);
+            var badge = ViewOf(node).AIBadge;
+            var workspace = View.ChildOfType<WorkspaceView>();
+
+            Keyboard.Focus(badge);
+            badge.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(badge), 0, Key.Escape)
+            {
+                RoutedEvent = Keyboard.PreviewKeyDownEvent
+            });
+            DispatcherUtil.DoEvents();
+
+            Assert.IsFalse(badge.IsKeyboardFocused);
+            Assert.IsTrue(workspace.IsKeyboardFocused, "Escape leaves the sparkle for the canvas.");
+        }
+
+        private static KeyEventArgs PressTab(UIElement source)
+        {
+            var args = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(source), 0, Key.Tab)
+            {
+                RoutedEvent = Keyboard.PreviewKeyDownEvent
+            };
+            source.RaiseEvent(args);
+            DispatcherUtil.DoEvents();
+            return args;
+        }
+
+        /// <summary>
+        /// Narrator reads a button name. It does not read the same words on a grid or a tooltip.
+        /// </summary>
+        private static void AssertBadgeName(UIElement badge, string expected)
+        {
+            var peer = UIElementAutomationPeer.CreatePeerForElement(badge);
+            Assert.IsNotNull(peer, "The badge has no automation peer, so Narrator cannot read it.");
+            Assert.AreEqual(expected, peer.GetName());
+            Assert.AreEqual(AutomationControlType.Button, peer.GetAutomationControlType());
+        }
+
+        [Test]
+        [Category("UnitTests")]
         public void WhenAIBadgeIsPressedThenItsNodeIsSelectedAndDragged()
         {
             var node = AddNumberNode();
             Workspace.RecordAINodeChange(node.GUID, AIChangeKind.Placed, TurnA);
-            var badgeImage = ViewOf(node).AIBadge.ChildrenOfType<Image>().Single();
+            var badge = ViewOf(node).AIBadge;
             var workspaceViewModel = ViewModel.CurrentSpaceViewModel;
 
             try
             {
                 // Most of the badge is outside the node's bounds, where a press on the canvas
                 // would clear the selection and start a selection box
-                badgeImage.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                badge.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
                 {
                     RoutedEvent = Mouse.MouseDownEvent
                 });
@@ -558,6 +671,29 @@ namespace DynamoCoreWpfTests
             Assert.IsTrue(port.IsKeyboardFocused);
             Assert.IsNotNull(port.AIChangePopover);
             Assert.IsTrue(port.AIChangePopover.IsOpen);
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void TabOnAChangedInputMovesIntoItsPopover()
+        {
+            var node = AddTwoInputNode();
+            Workspace.RecordAINodeChange(node.GUID, AIChangeKind.Modified, TurnA, "a", null, "1");
+            Workspace.RecordAINodeChange(node.GUID, AIChangeKind.Modified, TurnA, "b", null, "2");
+            DispatcherUtil.DoEvents();
+            var port = PortViewOf(node, "a");
+
+            Keyboard.Focus(port);
+            port.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(port), 0, Key.Tab)
+            {
+                RoutedEvent = Keyboard.PreviewKeyDownEvent
+            });
+            DispatcherUtil.DoEvents();
+
+            Assert.IsTrue(port.AIChangePopover.IsOpen);
+            Assert.IsTrue(
+                port.AIChangePopover.UndoButton.IsKeyboardFocused
+                || port.AIChangePopover.NextButton.IsKeyboardFocused);
         }
 
         /// <summary>Unloads and reloads a port view, as removing it from the visual tree and adding it back does.</summary>
