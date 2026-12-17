@@ -1,5 +1,5 @@
 ## 詳細
-ByCoordinates (x, y, z)は、X、Y、Z 座標から Vector を返します。入力された座標位置が、その Vector の位置と長さを定義します。次の例では、Vector が(1,0,1)の座標位置から返され、Line として表現されています。
+Point.ByCoordinates (x, y, z) creates a Point in three-dimensional space from X, Y, and Z coordinate values. Any input left unconnected defaults to 0. In the example below, three code blocks supply the values 2, 3, and 4, and the node returns a Point at (2, 3, 4).
 ___
 ## サンプル ファイル
 

@@ -1,5 +1,5 @@
 ## Podrobnosti
-Uzel ByCoordinates (x, y, z) vrátí vektor ze souřadnic X, Y a Z. Umístění vstupních souřadnic definuje pozici a délku vektoru. V níže uvedeném příkladu je vektor vrácen z umístění souřadnic (1,0,1) a je znázorněn jako úsečka.
+Point.ByCoordinates (x, y, z) creates a Point in three-dimensional space from X, Y, and Z coordinate values. Any input left unconnected defaults to 0. In the example below, three code blocks supply the values 2, 3, and 4, and the node returns a Point at (2, 3, 4).
 ___
 ## Vzorový soubor
 
