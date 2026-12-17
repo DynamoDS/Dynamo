@@ -91,6 +91,8 @@ namespace Dynamo.ViewModels
         /// </summary>
         private ObservableCollection<WorkspaceViewModel> workspaces = new ObservableCollection<WorkspaceViewModel>();
 
+        private readonly List<string> savedFilesForNotice = new List<string>();
+
         /// <summary>
         /// Set of node window id's that are currently docked in right side sidebar.
         /// </summary>
@@ -929,6 +931,7 @@ namespace Dynamo.ViewModels
             RegisterWatch3DViewModel(BackgroundPreviewViewModel, RenderPackageFactoryViewModel.Factory);
             model.ComputeModelDeserialized += model_ComputeModelDeserialized;
             model.RequestNotification += model_RequestNotification;
+            model.RequestSavedFilesNotification += model_RequestSavedFilesNotification;
 
             preferencesViewModel = new PreferencesViewModel(this);
 
@@ -1396,6 +1399,11 @@ namespace Dynamo.ViewModels
             // Reset workspace state
             CurrentSpaceViewModel.CancelActiveState();
             BackgroundPreviewViewModel.RefreshState();
+
+            if (workspace is HomeWorkspaceModel)
+            {
+                ResetSavedFilesNotice();
+            }
         }
 
         internal void ForceRunExprCmd(object parameters)
@@ -1936,6 +1944,7 @@ namespace Dynamo.ViewModels
         {
             if (item is HomeWorkspaceModel)
             {
+                ResetSavedFilesNotice();
                 var newVm = new HomeWorkspaceViewModel(item as HomeWorkspaceModel, this);
                 workspaces.Insert(0, newVm);
                 currentWorkspaceViewModel = newVm;
@@ -2728,6 +2737,30 @@ namespace Dynamo.ViewModels
         {
             this.ToastManager?.CreateRealTimeInfoWindow(notification, stayOpen);
             model?.Logger?.Log(notification);
+        }
+
+        private void model_RequestSavedFilesNotification(IReadOnlyList<string> savedFiles)
+        {
+            if (ToastManager == null || savedFiles == null || savedFiles.Count == 0)
+                return;
+            foreach (var file in savedFiles)
+            {
+                savedFilesForNotice.RemoveAll(f => string.Equals(f, file, StringComparison.OrdinalIgnoreCase));
+                savedFilesForNotice.Insert(0, file);
+            }
+
+            ToastManager.ShowSavedFilesToast(savedFilesForNotice.ToArray(), ClearSavedFilesNotice);
+        }
+
+        private void ClearSavedFilesNotice()
+        {
+            savedFilesForNotice.Clear();
+        }
+
+        private void ResetSavedFilesNotice()
+        {
+            savedFilesForNotice.Clear();
+            ToastManager?.CloseSavedFilesToast();
         }
 
         /// <summary>
@@ -5135,6 +5168,7 @@ namespace Dynamo.ViewModels
             WatchHandler.RequestSelectGeometry -= BackgroundPreviewViewModel.AddLabelForPath;
             model.ComputeModelDeserialized -= model_ComputeModelDeserialized;
             model.RequestNotification -= model_RequestNotification;
+            model.RequestSavedFilesNotification -= model_RequestSavedFilesNotification;
 
             return true;
         }
