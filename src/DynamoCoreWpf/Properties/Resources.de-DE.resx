@@ -4027,6 +4027,12 @@ Installieren Sie das PythonNet-Paket aus dem Package Manager, um dieses Diagramm
   <data name="PreferencesViewShowAIChangeSummaryChipTooltip" xml:space="preserve">
     <value>Zeigt einen Chip am unteren Rand des Ansichtsbereichs an, auf dem die neuesten Autodesk Assistant-Änderungen zusammengefasst sind. Die Hervorhebung geänderter Blöcke wird nicht entfernt, wenn Sie diese Option deaktivieren.</value>
   </data>
+  <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
+    <value>Ask before the Assistant changes Python scripts</value>
+  </data>
+  <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
+    <value>Shows the Autodesk Assistant's changes to an existing Python script and writes them only after you click Accept. Turn this off to let the Assistant change Python scripts without asking. You are still asked when a Python editor has unsaved edits.</value>
+  </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\ViewModels\Watch3D\compiledShaders\psDynamoMesh;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
