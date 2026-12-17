@@ -1478,6 +1478,40 @@ namespace Dynamo.Tests
 
         [Test]
         [Category("UnitTests")]
+        public void OpenXML_ExportExcelBeforeFirstCellInRow()
+        {
+            var filePath = GetNewFileNameOnTempPath(".xlsx");
+
+            // Row 1 holds only C1, to the right of the cells written next
+            Data.OpenXMLExportExcel(filePath, "Sheet1", [["C1 text"]], 0, 2);
+
+            // A1 and B1 have to be inserted before C1
+            var result = Data.OpenXMLExportExcel(filePath, "Sheet1", [[1, 2]], 0, 0);
+            Assert.IsTrue(result);
+
+            var data = Data.OpenXMLImportExcel(filePath, "Sheet1", 0, 0, false);
+            Assert.AreEqual(new object[] { 1.0, 2.0, "C1 text" }, data[0]);
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void OpenXML_ExportExcelBetweenCellsInRow()
+        {
+            var filePath = GetNewFileNameOnTempPath(".xlsx");
+
+            // Row 1 holds A1 and C1, with no B1
+            Data.OpenXMLExportExcel(filePath, "Sheet1", [["A1 text", null, "C1 text"]], 0, 0);
+
+            // B1 has to be inserted between A1 and C1
+            var result = Data.OpenXMLExportExcel(filePath, "Sheet1", [["B1 text"]], 0, 1);
+            Assert.IsTrue(result);
+
+            var data = Data.OpenXMLImportExcel(filePath, "Sheet1", 0, 0, false);
+            Assert.AreEqual(new object[] { "A1 text", "B1 text", "C1 text" }, data[0]);
+        }
+
+        [Test]
+        [Category("UnitTests")]
         public static void OpenXML_ImportExcelWithPhoneticGuides()
         {
             // Test file has cell A1 = "漢字" with phonetic guide (furigana)

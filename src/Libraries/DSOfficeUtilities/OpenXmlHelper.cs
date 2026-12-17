@@ -216,7 +216,9 @@ namespace DSOffice
                         {
                             // Add a new cell before this one
                             cell = new Cell() { CellReference = GetCellReference(currentColumnIndex, currentRowIndex) };
-                            row.InsertBefore(cells[cellsIndex], cell);
+
+                            //This is the method definition - InsertBefore(newChild, referenceChild), so we need to pass cell as first argument
+                            row.InsertBefore(cell, cells[cellsIndex]);
                         }
                         else
                         {
