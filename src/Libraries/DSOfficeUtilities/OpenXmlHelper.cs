@@ -655,20 +655,16 @@ namespace DSOffice
                 int index;
                 if (tuple == null)
                 {
-                    // The string is not in the table, so we add it
+                    // The string is not in the table, so we add it. Its index is its position in the table.
+                    // The Count attribute cannot be used for that: Excel saves it as the number of cells that
+                    // use a shared string, which is larger than the number of strings when a string is used
+                    // more than once, and the attribute is optional.
+                    index = sharedStringTable.Elements<SharedStringItem>().Count();
                     sharedStringTable.AppendChild(new SharedStringItem(new Text((string)value)));
 
-                    //Means that the current (row, column) is probably empty so we should start from 0
-                    if (sharedStringTable.Count == null)
-                    {
-                        sharedStringTable.Count = 0;
-                        sharedStringTable.UniqueCount = 0;
-                    }
-
-                    index = (int)sharedStringTable.Count.Value;
                     // Yes, you need to update these manually
-                    sharedStringTable.Count++;
-                    sharedStringTable.UniqueCount++;
+                    sharedStringTable.Count = (sharedStringTable.Count?.Value ?? (uint)index) + 1;
+                    sharedStringTable.UniqueCount = (uint)index + 1;
                 }
                 else
                 {
