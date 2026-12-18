@@ -256,10 +256,12 @@ namespace Dynamo.UI.Controls
         /// <param name="turnWasSplit">Whether a person's edit split the turn across undo steps.</param>
         internal void UpdateActions(bool canUndo, bool hasNext, bool turnWasSplit = false)
         {
-            UndoButton.IsEnabled = canUndo;
-            UndoButton.ToolTip = canUndo ? Resources.AIChangePopoverUndoToolTip
-                : turnWasSplit ? Resources.AIChangePopoverUndoSplitTurn
+            var unavailableReason = turnWasSplit
+                ? Resources.AIChangePopoverUndoSplitTurn
                 : Resources.AIChangePopoverUndoUnavailable;
+
+            UndoButton.IsEnabled = canUndo;
+            UndoButton.ToolTip = canUndo ? Resources.AIChangePopoverUndoToolTip : unavailableReason;
             NextButton.IsEnabled = hasNext;
         }
 
