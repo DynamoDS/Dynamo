@@ -975,6 +975,7 @@ namespace Dynamo.Tests
             var originalPositions = guids.Select(guid => NodePosition(guid)).ToList();
 
             using (workspace.BeginUndoActionGroup())
+            using (workspace.BeginAIEdit())
             {
                 foreach (var guid in guids)
                 {
@@ -996,13 +997,12 @@ namespace Dynamo.Tests
         }
 
         /// <summary>
-        /// DYN-10756: undo and redo would move an action group that is about to be merged, so
-        /// they are unavailable while an undo action group is open. The workspace has to report
-        /// that through CanUndo/CanRedo so that UI bound to them disables itself, and has to
-        /// become available again once the group is disposed.
+        /// DYN-10756, DYN-11286: undo and redo are unavailable while an AI edit is recording into an
+        /// open undo action group, and reported through CanUndo/CanRedo so UI bound to them disables
+        /// itself. Once the AI edit ends, undo is available again even though the group is still open.
         /// </summary>
         [Test]
-        public void WhenUndoActionGroupIsOpenThenWorkspaceReportsItAndRefusesUndo()
+        public void WhenAIEditIsInProgressInUndoActionGroupThenWorkspaceRefusesUndo()
         {
             string openPath = Path.Combine(TestDirectory, "core", "LacingTest.dyn");
             OpenModel(openPath);
@@ -1015,22 +1015,27 @@ namespace Dynamo.Tests
             Assert.IsFalse(workspace.IsUndoActionGroupOpen);
             Assert.IsTrue(workspace.CanUndo);
 
-            var actionGroup = workspace.BeginUndoActionGroup();
+            using (workspace.BeginUndoActionGroup())
+            {
+                Assert.IsTrue(workspace.IsUndoActionGroupOpen);
 
-            Assert.IsTrue(workspace.IsUndoActionGroupOpen);
-            Assert.IsFalse(workspace.CanUndo);
-            Assert.IsFalse(workspace.CanRedo);
+                using (workspace.BeginAIEdit())
+                {
+                    Assert.IsFalse(workspace.CanUndo);
+                    Assert.IsFalse(workspace.CanRedo);
 
-            CurrentDynamoModel.ExecuteCommand(new DynCmd.UndoRedoCommand(DynCmd.UndoRedoCommand.Operation.Undo));
-            Assert.AreEqual(movedPosition, NodePosition(guid)); // Undo was refused.
+                    CurrentDynamoModel.ExecuteCommand(new DynCmd.UndoRedoCommand(DynCmd.UndoRedoCommand.Operation.Undo));
+                    Assert.AreEqual(movedPosition, NodePosition(guid)); // Undo was refused.
+                }
 
-            actionGroup.Dispose();
+                Assert.IsTrue(workspace.IsUndoActionGroupOpen);
+                Assert.IsTrue(workspace.CanUndo, "Undo is only blocked while an AI edit is in progress.");
+
+                CurrentDynamoModel.ExecuteCommand(new DynCmd.UndoRedoCommand(DynCmd.UndoRedoCommand.Operation.Undo));
+                Assert.AreNotEqual(movedPosition, NodePosition(guid));
+            }
 
             Assert.IsFalse(workspace.IsUndoActionGroupOpen);
-            Assert.IsTrue(workspace.CanUndo);
-
-            CurrentDynamoModel.ExecuteCommand(new DynCmd.UndoRedoCommand(DynCmd.UndoRedoCommand.Operation.Undo));
-            Assert.AreNotEqual(movedPosition, NodePosition(guid));
         }
 
         /// <summary>
@@ -1046,6 +1051,7 @@ namespace Dynamo.Tests
             var cbn = new CodeBlockNodeModel(CurrentDynamoModel.LibraryServices);
 
             using (workspace.BeginUndoActionGroup())
+            using (workspace.BeginAIEdit())
             {
                 CurrentDynamoModel.ExecuteCommand(new DynCmd.CreateNodeCommand(cbn, 0, 0, true, false));
                 CurrentDynamoModel.ExecuteCommand(new DynCmd.UpdateModelValueCommand(
@@ -1076,6 +1082,7 @@ namespace Dynamo.Tests
             var target = new CodeBlockNodeModel("x;", 200, 0, CurrentDynamoModel.LibraryServices, workspace.ElementResolver);
 
             using (workspace.BeginUndoActionGroup())
+            using (workspace.BeginAIEdit())
             {
                 CurrentDynamoModel.ExecuteCommand(new DynCmd.CreateNodeCommand(source, 0, 0, false, false));
                 CurrentDynamoModel.ExecuteCommand(new DynCmd.CreateNodeCommand(target, 200, 0, false, false));

@@ -4357,6 +4357,10 @@ To open this graph in Dynamo 3.3–3.6.x: Install the PythonNet package from the
     <value>Only the latest change can be undone from here</value>
     <comment>Tooltip on the disabled Undo this change button.</comment>
   </data>
+  <data name="AIChangePopoverUndoSplitTurn" xml:space="preserve">
+    <value>You edited the graph during this turn. Use Undo (Ctrl+Z) to undo it step by step.</value>
+    <comment>Tooltip on the disabled Undo this change button when the user's edit split the Assistant turn into several undo steps.</comment>
+  </data>
   <data name="AIChangeSummaryChipAddedNodes" xml:space="preserve">
     <value>Autodesk Assistant added {0} nodes</value>
     <comment>{0} = node count (2+)</comment>
