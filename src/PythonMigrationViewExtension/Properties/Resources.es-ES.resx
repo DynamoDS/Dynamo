@@ -248,6 +248,15 @@ Al hacer clic en "Continuar", acepta la implementación de los cambios de sintax
   <data name="PythonScriptReviewNothingChangedMessage" xml:space="preserve">
     <value>No se ha modificado nada. La secuencia de comandos de este nodo se ha modificado después de que se abriera esta ventana, o bien el editor de Python tiene cambios sin guardar o se ha cerrado.</value>
   </data>
+  <data name="AcceptAllForNodeButton" xml:space="preserve">
+    <value>Aceptar todo</value>
+  </data>
+  <data name="AcceptAllForNodeButtonTooltip" xml:space="preserve">
+    <value>Accept this change and the Assistant's other changes to this node in the current request without asking. To stop being asked about every Python script, turn off 'Ask before the Assistant changes Python scripts' in Preferences &gt; Features &gt; Autodesk Assistant. You are still asked when a Python editor has unsaved edits.</value>
+  </data>
+  <data name="PythonScriptApprovalWindowTitle" xml:space="preserve">
+    <value>{0} - Approve Assistant Changes</value>
+  </data>
   <data name="NextChangeButtonTooltip" xml:space="preserve">
     <value>Next change</value>
   </data>
