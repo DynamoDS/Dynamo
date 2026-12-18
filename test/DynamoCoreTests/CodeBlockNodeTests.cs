@@ -2146,6 +2146,7 @@ var06 = g;
             Assert.AreEqual(1, target.InPorts[0].Connectors.Count);
 
             using (CurrentDynamoModel.CurrentWorkspace.BeginUndoActionGroup())
+            using (CurrentDynamoModel.CurrentWorkspace.BeginAIEdit())
             {
                 UpdateCodeBlockNodeContent(source, "a = 1;");
             }
