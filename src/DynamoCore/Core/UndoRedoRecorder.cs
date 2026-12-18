@@ -622,6 +622,22 @@ namespace Dynamo.Core
             childNode.Attributes.Append(actionAttribute);
         }
 
+        /// <summary>
+        /// True if the undo step under the top one records only the creation of the given model.
+        /// </summary>
+        internal bool IsCreationOnlyStepBelowTop(ModelBase model)
+        {
+            if (undoStack.Count < 2)
+                return false;
+
+            var group = undoStack.ElementAt(1);
+            return group.ChildNodes.Count == 1
+                && group.FirstChild is XmlElement element
+                && element.GetAttribute(UserActionAttrib) == UserAction.Creation.ToString()
+                && Guid.TryParse(element.GetAttribute("guid"), out var guid)
+                && guid == model.GUID;
+        }
+
         internal XmlElement PopActionGroupFromUndoStack()
         {
             if (CanUndo == false)
@@ -949,6 +965,10 @@ namespace Dynamo.Core
                 // affecting the node and its connectors.
                 using (recorder.BeginActionGroup())
                 {
+                    // Connectors changed, so the rebuilt group is a real edit; without this a
+                    // person's edit would not be told apart from a selection change.
+                    recorder.currentActionGroup.SetAttribute(AffectsSavedStateAttrib, bool.TrueString);
+
                     // For each of the deleted connectors, record its respective
                     // XmlElement that was serialized before they were deleted.
                     var deletionString = UserAction.Deletion.ToString();

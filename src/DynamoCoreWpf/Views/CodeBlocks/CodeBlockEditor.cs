@@ -145,28 +145,21 @@ namespace Dynamo.UI.Controls
             // of tabs or application), if there has not been any changes, do not
             // commit the change.
             // 
-            if (!codeBlockNode.Code.Equals(InnerTextEditor.Text))
+            var committed = !codeBlockNode.Code.Equals(InnerTextEditor.Text);
+            if (committed)
             {
                 UpdateNodeValue("Code");
             }
 
-            if (createdForNewCodeBlock)
+            // If this editing was started due to a new code block node, the undo stack
+            // now holds two action groups: the node's creation, and the edit above.
+            // Merge them into one creation. Skip it when the creation was not recorded
+            // (a node loaded empty from a file) or holds other actions too (merged into
+            // an AI undo group), so no unrelated action is dropped.
+            if (committed && createdForNewCodeBlock && recorder.IsCreationOnlyStepBelowTop(codeBlockNode))
             {
-                // If this editing was started due to a new code block node, 
-                // then by this point there would have been two action groups 
-                // recorded on the undo-stack: one for node creation, and 
-                // another for node editing (as part of ExecuteCommand above).
-                // Pop off the two action groups...
-                // 
                 recorder.PopFromUndoGroup(); // Pop off modification action.
-
-                // Note that due to various external factors a code block node 
-                // loaded from file may be created empty. In such cases, the 
-                // creation step would not have been recorded (there was no 
-                // explicit creation of the node, it was created from loading 
-                // of a file), and nothing should be popped off of the undo stack.
-                if (recorder.CanUndo)
-                    recorder.PopFromUndoGroup(); // Pop off creation action.
+                recorder.PopFromUndoGroup(); // Pop off creation action.
 
                 // ... and record this new node as new creation.
                 using (recorder.BeginActionGroup())
