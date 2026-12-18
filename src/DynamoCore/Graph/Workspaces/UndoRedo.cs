@@ -79,11 +79,8 @@ namespace Dynamo.Graph.Workspaces
         /// <para>
         /// Individual workspace operations keep recording exactly as they do outside a group.
         /// Disposing the returned object merges the steps recorded inside <see cref="BeginAIEdit"/>
-        /// into one, so a user can reverse an automation client's batch (for example an assistant's
-        /// response to one request) with one undo, rather than one per internal operation; how many
-        /// steps an operation occupies varies, so a client cannot compensate by counting. Any other
-        /// edit, undo or redo made while the group is open counts as a person's: it stays its own
-        /// undo step, and the AI's edits before and after it become separate steps.
+        /// into one, so a user can reverse an automation client's batch with one undo. How many
+        /// steps an operation occupies varies, so a client cannot compensate by counting.
         /// </para>
         /// <para>
         /// The caller MUST dispose the returned object, on every exit path. Disposing it more than

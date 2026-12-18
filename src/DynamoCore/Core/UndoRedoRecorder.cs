@@ -100,9 +100,8 @@ namespace Dynamo.Core
         private HashSet<Guid> offTrackModels;
 
         // Nesting depth of coalescing scopes (see BeginCoalescingScope), and the undo stack
-        // depth at which the current AI run of the outermost scope began. AI action groups
-        // above that mark are merged into a single group when the scope closes, or earlier
-        // when a person's edit seals the run and the mark moves past that edit.
+        // depth where the current AI run of the open scope began. Groups above this mark are
+        // merged on close, or earlier when a person's edit seals the run.
         private int coalescingDepth;
         private int coalescingStackMark;
         private bool currentActionGroupIsAIEdit;
@@ -212,11 +211,6 @@ namespace Dynamo.Core
         /// one long-lived group would also collapse separate actions on the same model into
         /// whichever was recorded first (see RecordActionInternal), losing for instance the
         /// deletion in a batch that modified a model and then deleted it.
-        /// </para>
-        /// <para>
-        /// A person's edit, undo or redo inside a scope is kept as its own undo step: the AI's
-        /// edits before it become one step and those after it another. Undo and redo no-op while
-        /// an AI edit is in progress.
         /// </para>
         /// </remarks>
         /// <returns>An object that closes the scope when disposed.</returns>
