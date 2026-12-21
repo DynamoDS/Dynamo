@@ -258,9 +258,9 @@ Kliknutím na tlačítko „Pokračovat“ souhlasíte s implementací změn syn
     <value>{0} - Approve Assistant Changes</value>
   </data>
   <data name="NextChangeButtonTooltip" xml:space="preserve">
-    <value>Next change</value>
+    <value>Další změna</value>
   </data>
   <data name="PreviousChangeButtonTooltip" xml:space="preserve">
-    <value>Previous change</value>
+    <value>Předchozí změna</value>
   </data>
 </root>

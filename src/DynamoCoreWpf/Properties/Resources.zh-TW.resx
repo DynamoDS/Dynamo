@@ -3597,7 +3597,7 @@
     <value>工作區無法匯出為影像，因為包含彼此距離太遠的節點。</value>
   </data>
   <data name="CantExportWorkspaceAsImageSaveFailedMessage" xml:space="preserve">
-    <value>The workspace could not be exported as an image. See the Dynamo console for details.</value>
+    <value>工作區無法匯出為影像。請參閱 Dynamo 主控台取得詳細資料。</value>
   </data>
   <data name="PreferencesViewSettingIncludeTimestampExportPath" xml:space="preserve">
     <value>在匯出影像路徑中包括時間戳記</value>
@@ -3960,10 +3960,10 @@
     <value>與節點選取自動同步。</value>
   </data>
   <data name="AIBadgeToolTipEdited" xml:space="preserve">
-    <value>Edited by Autodesk Assistant</value>
+    <value>由 Autodesk Assistant 編輯</value>
   </data>
   <data name="AIBadgeToolTipPlaced" xml:space="preserve">
-    <value>Placed by Autodesk Assistant</value>
+    <value>由 Autodesk Assistant 放置</value>
   </data>
   <data name="AIChangePopoverAfter" xml:space="preserve">
     <value>之後</value>
@@ -3972,22 +3972,22 @@
     <value>之前</value>
   </data>
   <data name="AIChangePopoverInputName" xml:space="preserve">
-    <value>Input {0}</value>
+    <value>輸入 {0}</value>
   </data>
   <data name="AIChangePopoverNextChange" xml:space="preserve">
-    <value>Next change ›</value>
+    <value>下一個變更 ›</value>
   </data>
   <data name="AIChangePopoverNoValue" xml:space="preserve">
     <value>無</value>
   </data>
   <data name="AIChangePopoverUndo" xml:space="preserve">
-    <value>Undo this change</value>
+    <value>退回此變更</value>
   </data>
   <data name="AIChangePopoverUndoToolTip" xml:space="preserve">
-    <value>Undoes everything Autodesk Assistant changed in this turn</value>
+    <value>退回 Autodesk Assistant 在這一輪變更的所有內容</value>
   </data>
   <data name="AIChangePopoverUndoUnavailable" xml:space="preserve">
-    <value>Only the latest change can be undone from here</value>
+    <value>從這裡只能退回最新的變更</value>
   </data>
   <data name="AIChangeSummaryChipAddedNodes" xml:space="preserve">
     <value>Autodesk Assistant 新增了 {0} 個節點</value>
