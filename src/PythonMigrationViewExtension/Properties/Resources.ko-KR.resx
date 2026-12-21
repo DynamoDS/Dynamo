@@ -258,9 +258,9 @@ IronPython 엔진은 여전히 Dynamo Package Manager를 통해 패키지로 사
     <value>{0} - Approve Assistant Changes</value>
   </data>
   <data name="NextChangeButtonTooltip" xml:space="preserve">
-    <value>Next change</value>
+    <value>다음 변경 사항</value>
   </data>
   <data name="PreviousChangeButtonTooltip" xml:space="preserve">
-    <value>Previous change</value>
+    <value>이전 변경 사항</value>
   </data>
 </root>
