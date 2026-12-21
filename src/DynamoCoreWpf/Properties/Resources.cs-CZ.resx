@@ -3597,7 +3597,7 @@ V určitém kontextu složitých grafů nebo hostitelských režimů může auto
     <value>Pracovní prostor není možné exportovat jako obrázek, protože obsahuje uzly, které jsou příliš daleko od sebe.</value>
   </data>
   <data name="CantExportWorkspaceAsImageSaveFailedMessage" xml:space="preserve">
-    <value>The workspace could not be exported as an image. See the Dynamo console for details.</value>
+    <value>Tento pracovní prostor nebylo možné exportovat jako obrázek. Podrobnosti naleznete v konzole aplikace Dynamo.</value>
   </data>
   <data name="PreferencesViewSettingIncludeTimestampExportPath" xml:space="preserve">
     <value>Zahrnout časové razítko do cesty k exportovanému obrázku</value>
@@ -3960,34 +3960,34 @@ Otevření tohoto grafu v aplikaci Dynamo 3.3–3.6.x: Ze správce balíčků na
     <value>Automaticky synchronizovat s výběrem uzlů.</value>
   </data>
   <data name="AIBadgeToolTipEdited" xml:space="preserve">
-    <value>Edited by Autodesk Assistant</value>
+    <value>Upraveno nástrojem Autodesk Assistant</value>
   </data>
   <data name="AIBadgeToolTipPlaced" xml:space="preserve">
-    <value>Placed by Autodesk Assistant</value>
+    <value>Umístěno nástrojem Autodesk Assistant</value>
   </data>
   <data name="AIChangePopoverAfter" xml:space="preserve">
-    <value>Za</value>
+    <value>Po</value>
   </data>
   <data name="AIChangePopoverBefore" xml:space="preserve">
     <value>Před</value>
   </data>
   <data name="AIChangePopoverInputName" xml:space="preserve">
-    <value>Input {0}</value>
+    <value>Vstup {0}</value>
   </data>
   <data name="AIChangePopoverNextChange" xml:space="preserve">
-    <value>Next change ›</value>
+    <value>Další změna ›</value>
   </data>
   <data name="AIChangePopoverNoValue" xml:space="preserve">
     <value>Žádný</value>
   </data>
   <data name="AIChangePopoverUndo" xml:space="preserve">
-    <value>Undo this change</value>
+    <value>Vrátit tuto změnu zpět</value>
   </data>
   <data name="AIChangePopoverUndoToolTip" xml:space="preserve">
-    <value>Undoes everything Autodesk Assistant changed in this turn</value>
+    <value>Vrátí zpět vše, co nástroj Autodesk Assistant v tomto otočení změnil</value>
   </data>
   <data name="AIChangePopoverUndoUnavailable" xml:space="preserve">
-    <value>Only the latest change can be undone from here</value>
+    <value>Zde lze vrátit zpět pouze poslední změnu.</value>
   </data>
   <data name="AIChangeSummaryChipAddedNodes" xml:space="preserve">
     <value>Autodesk Assistant přidal uzly ({0})</value>

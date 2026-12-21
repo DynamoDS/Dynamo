@@ -3596,7 +3596,7 @@ In bestimmten komplexen Diagrammen oder Host-Programmszenarien kann der automati
     <value>Der Arbeitsbereich kann nicht als Bild exportiert werden, da er Blöcke enthält, die zu weit voneinander entfernt sind.</value>
   </data>
   <data name="CantExportWorkspaceAsImageSaveFailedMessage" xml:space="preserve">
-    <value>The workspace could not be exported as an image. See the Dynamo console for details.</value>
+    <value>Der Arbeitsbereich konnte nicht als Bild exportiert werden. Weitere Informationen finden Sie in der Dynamo-Konsole.</value>
   </data>
   <data name="PreferencesViewSettingIncludeTimestampExportPath" xml:space="preserve">
     <value>Zeitstempel in Bildpfad für den Export einbeziehen</value>
@@ -3959,10 +3959,10 @@ Installieren Sie das PythonNet-Paket aus dem Package Manager, um dieses Diagramm
     <value>Automatisch mit Blockauswahl synchronisieren.</value>
   </data>
   <data name="AIBadgeToolTipEdited" xml:space="preserve">
-    <value>Edited by Autodesk Assistant</value>
+    <value>Bearbeitet von Autodesk Assistant</value>
   </data>
   <data name="AIBadgeToolTipPlaced" xml:space="preserve">
-    <value>Placed by Autodesk Assistant</value>
+    <value>Platziert von Autodesk Assistant</value>
   </data>
   <data name="AIChangePopoverAfter" xml:space="preserve">
     <value>Nachher</value>
@@ -3971,22 +3971,22 @@ Installieren Sie das PythonNet-Paket aus dem Package Manager, um dieses Diagramm
     <value>Vorher</value>
   </data>
   <data name="AIChangePopoverInputName" xml:space="preserve">
-    <value>Input {0}</value>
+    <value>Eingabe {0}</value>
   </data>
   <data name="AIChangePopoverNextChange" xml:space="preserve">
-    <value>Next change ›</value>
+    <value>Nächste Änderung ›</value>
   </data>
   <data name="AIChangePopoverNoValue" xml:space="preserve">
     <value>Keine</value>
   </data>
   <data name="AIChangePopoverUndo" xml:space="preserve">
-    <value>Undo this change</value>
+    <value>Diese Änderung rückgängig machen</value>
   </data>
   <data name="AIChangePopoverUndoToolTip" xml:space="preserve">
-    <value>Undoes everything Autodesk Assistant changed in this turn</value>
+    <value>Macht alle Änderungen von Autodesk Assistant in diesem Arbeitsschritt rückgängig</value>
   </data>
   <data name="AIChangePopoverUndoUnavailable" xml:space="preserve">
-    <value>Only the latest change can be undone from here</value>
+    <value>Ab hier kann nur noch die letzte Änderung rückgängig gemacht werden</value>
   </data>
   <data name="AIChangeSummaryChipAddedNodes" xml:space="preserve">
     <value>Autodesk Assistant hat {0} Blöcke hinzugefügt</value>

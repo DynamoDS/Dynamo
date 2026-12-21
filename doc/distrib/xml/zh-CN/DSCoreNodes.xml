@@ -613,10 +613,10 @@
             <search>read file,text,file</search>
         </member>
         <member name="M:DSCore.IO.FileSystem.MoveFile(System.String,System.String,System.Boolean)">
-            <summary>Moves a specified file to a new location, or renames it. To rename a file,
-             keep the same folder in newPath and change only the file name.</summary>
+            <summary>将指定文件移动到新位置，或将其重命名。要重命名文件，
+             请在新路径中保持相同的文件夹并仅更改文件名。</summary>
             <param name="path">现有路径的字符串表示</param>
-            <param name="newPath">String representation of new path. To rename the file, use the same folder with a different file name.</param>
+            <param name="newPath">新路径的字符串表示。要重命名该文件，请使用具有不同文件名的相同文件夹。</param>
             <param name="overwrite">切换为覆盖现有文件</param>
             <returns name="void">节点执行任务，不产生输出</returns>
             <search>rename,rename file,move file</search>

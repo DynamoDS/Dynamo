@@ -3580,7 +3580,7 @@ In alcuni scenari complessi di programmi host o grafici, la modalità Automatico
     <value>Impossibile esportare l'area di lavoro come immagine perché contiene nodi troppo lontani l'uno dall'altro.</value>
   </data>
   <data name="CantExportWorkspaceAsImageSaveFailedMessage" xml:space="preserve">
-    <value>The workspace could not be exported as an image. See the Dynamo console for details.</value>
+    <value>Impossibile esportare l'area di lavoro come immagine. Per ulteriori informazioni, vedere la console di Dynamo.</value>
   </data>
   <data name="PreferencesViewSettingIncludeTimestampExportPath" xml:space="preserve">
     <value>Includi data e ora nel percorso delle immagini di esportazione</value>
@@ -3943,10 +3943,10 @@ Per aprire questo grafico in Dynamo 3.3-3.6.x: installare il pacchetto PythonNet
     <value>Sincronizzazione automatica con selezione del nodo.</value>
   </data>
   <data name="AIBadgeToolTipEdited" xml:space="preserve">
-    <value>Edited by Autodesk Assistant</value>
+    <value>Modifica eseguita da Autodesk Assistant</value>
   </data>
   <data name="AIBadgeToolTipPlaced" xml:space="preserve">
-    <value>Placed by Autodesk Assistant</value>
+    <value>Posizionamento eseguito da Autodesk Assistant</value>
   </data>
   <data name="AIChangePopoverAfter" xml:space="preserve">
     <value>Dopo</value>
@@ -3958,19 +3958,19 @@ Per aprire questo grafico in Dynamo 3.3-3.6.x: installare il pacchetto PythonNet
     <value>Input {0}</value>
   </data>
   <data name="AIChangePopoverNextChange" xml:space="preserve">
-    <value>Next change ›</value>
+    <value>Modifica successiva ›</value>
   </data>
   <data name="AIChangePopoverNoValue" xml:space="preserve">
-    <value>Nessuno</value>
+    <value>Nessuna</value>
   </data>
   <data name="AIChangePopoverUndo" xml:space="preserve">
-    <value>Undo this change</value>
+    <value>Annulla questa modifica</value>
   </data>
   <data name="AIChangePopoverUndoToolTip" xml:space="preserve">
-    <value>Undoes everything Autodesk Assistant changed in this turn</value>
+    <value>Annulla tutte le modifiche apportate da Autodesk Assistant in questa sessione</value>
   </data>
   <data name="AIChangePopoverUndoUnavailable" xml:space="preserve">
-    <value>Only the latest change can be undone from here</value>
+    <value>Da qui è possibile annullare solo l'ultima modifica apportata</value>
   </data>
   <data name="AIChangeSummaryChipAddedNodes" xml:space="preserve">
     <value>Autodesk Assistant ha aggiunto {0} nodi</value>
