@@ -4028,10 +4028,10 @@
     <value>在画布底部显示一个标签块，其中总结了最新的 Autodesk Assistant 更改。禁用此选项不会移除已更改节点上的亮显。</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
-    <value>Ask before the Assistant changes Python scripts</value>
+    <value>助手更改 Python 脚本前询问</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
-    <value>Shows the Autodesk Assistant's changes to an existing Python script and writes them only after you click Accept. Turn this off to let the Assistant change Python scripts without asking. You are still asked when a Python editor has unsaved edits.</value>
+    <value>显示 Autodesk Assistant 对现有 Python 脚本所做的更改，并且仅在您单击“接受”后才写入这些脚本。关闭此选项可让 Assistant 更改 Python 脚本而无需询问。如果 Python 编辑器有未保存的编辑，系统仍会询问您。</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">

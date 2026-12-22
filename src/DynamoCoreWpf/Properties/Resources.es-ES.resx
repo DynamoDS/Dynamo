@@ -4030,10 +4030,10 @@ Para abrir este gráfico en Dynamo 3.3–3.6.x, instale el paquete PythonNet des
     <value>Muestra un recuadro en la parte inferior del lienzo que resume los últimos cambios de Autodesk Assistant. Al desactivar esta opción, no desaparece el resaltado de los nodos modificados.</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
-    <value>Ask before the Assistant changes Python scripts</value>
+    <value>Preguntar antes de que el asistente cambie las secuencias de comandos de Python</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
-    <value>Shows the Autodesk Assistant's changes to an existing Python script and writes them only after you click Accept. Turn this off to let the Assistant change Python scripts without asking. You are still asked when a Python editor has unsaved edits.</value>
+    <value>Muestra los cambios de Autodesk Assistant en una secuencia de comandos de Python existente y los escribe solo después de hacer clic en Aceptar. Desactive esta opción para permitir que Assistant cambie las secuencias de comandos de Python sin preguntar. Se le sigue preguntando cuándo un editor de Python tiene ediciones sin guardar.</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">

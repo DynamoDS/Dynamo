@@ -4030,10 +4030,10 @@
     <value>Отображение в нижней части рабочей области метки со сводкой последних изменений, внесенных помощником Autodesk Assistant. При отключении этого параметра выделение измененных узлов не отменяется.</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
-    <value>Ask before the Assistant changes Python scripts</value>
+    <value>Спрашивать перед тем, как помощник изменит сценарии Python</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
-    <value>Shows the Autodesk Assistant's changes to an existing Python script and writes them only after you click Accept. Turn this off to let the Assistant change Python scripts without asking. You are still asked when a Python editor has unsaved edits.</value>
+    <value>Отображение изменений, внесенных Autodesk Assistant в существующий сценарий Python, и запись изменений только после нажатия кнопки «Принять». Отключите этот параметр, чтобы помощник мог изменять сценарии Python без запроса. Если в редакторе Python имеются несохраненные изменения, по-прежнему отображается запрос.</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">

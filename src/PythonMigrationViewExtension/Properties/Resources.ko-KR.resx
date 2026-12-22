@@ -252,10 +252,10 @@ IronPython 엔진은 여전히 Dynamo Package Manager를 통해 패키지로 사
     <value>모두 동의</value>
   </data>
   <data name="AcceptAllForNodeButtonTooltip" xml:space="preserve">
-    <value>Accept this change and the Assistant's other changes to this node in the current request without asking. To stop being asked about every Python script, turn off 'Ask before the Assistant changes Python scripts' in Preferences &gt; Features &gt; Autodesk Assistant. You are still asked when a Python editor has unsaved edits.</value>
+    <value>묻지 않고 현재 요청에서 이 변경 사항과 이 노드에 대한 Assistant의 다른 변경 사항을 수락합니다. 모든 Python 스크립트에 대해 묻는 메시지를 중지하려면 기본 설정 &gt; 기능 &gt; Autodesk Assistant에서 'Assistant가 Python 스크립트를 변경하기 전에 묻기'를 끕니다. Python 편집기에 저장되지 않은 편집 내용이 있는 경우에도 묻는 메시지가 표시됩니다.</value>
   </data>
   <data name="PythonScriptApprovalWindowTitle" xml:space="preserve">
-    <value>{0} - Approve Assistant Changes</value>
+    <value>{0} - Assistant 변경 사항 승인</value>
   </data>
   <data name="NextChangeButtonTooltip" xml:space="preserve">
     <value>다음 변경 사항</value>
