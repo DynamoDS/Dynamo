@@ -3591,7 +3591,7 @@
     <value>工作區無法匯出為影像，因為包含彼此距離太遠的節點。</value>
   </data>
   <data name="CantExportWorkspaceAsImageSaveFailedMessage" xml:space="preserve">
-    <value>The workspace could not be exported as an image. See the Dynamo console for details.</value>
+    <value>工作區無法匯出為影像。請參閱 Dynamo 主控台取得詳細資料。</value>
   </data>
   <data name="PreferencesViewSettingIncludeTimestampExportPath" xml:space="preserve">
     <value>在匯出影像路徑中包括時間戳記</value>
@@ -3954,10 +3954,10 @@
     <value>與節點選取自動同步。</value>
   </data>
   <data name="AIBadgeToolTipEdited" xml:space="preserve">
-    <value>Edited by Autodesk Assistant</value>
+    <value>由 Autodesk Assistant 編輯</value>
   </data>
   <data name="AIBadgeToolTipPlaced" xml:space="preserve">
-    <value>Placed by Autodesk Assistant</value>
+    <value>由 Autodesk Assistant 放置</value>
   </data>
   <data name="AIChangePopoverAfter" xml:space="preserve">
     <value>之後</value>
@@ -3966,22 +3966,22 @@
     <value>之前</value>
   </data>
   <data name="AIChangePopoverInputName" xml:space="preserve">
-    <value>Input {0}</value>
+    <value>輸入 {0}</value>
   </data>
   <data name="AIChangePopoverNextChange" xml:space="preserve">
-    <value>Next change ›</value>
+    <value>下一個變更 ›</value>
   </data>
   <data name="AIChangePopoverNoValue" xml:space="preserve">
     <value>無</value>
   </data>
   <data name="AIChangePopoverUndo" xml:space="preserve">
-    <value>Undo this change</value>
+    <value>退回此變更</value>
   </data>
   <data name="AIChangePopoverUndoToolTip" xml:space="preserve">
-    <value>Undoes everything Autodesk Assistant changed in this turn</value>
+    <value>退回 Autodesk Assistant 在這一輪變更的所有內容</value>
   </data>
   <data name="AIChangePopoverUndoUnavailable" xml:space="preserve">
-    <value>Only the latest change can be undone from here</value>
+    <value>從這裡只能退回最新的變更</value>
   </data>
   <data name="AIChangeSummaryChipAddedNodes" xml:space="preserve">
     <value>Autodesk Assistant 新增了 {0} 個節點</value>
@@ -4023,10 +4023,10 @@
     <value>在圖元區底部顯示一段 Autodesk Assistant 最新變更的摘要。關閉此選項不會移除已變更節點上的亮顯部分。</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
-    <value>Ask before the Assistant changes Python scripts</value>
+    <value>Assistant 變更 Python 指令碼前先詢問</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
-    <value>Shows the Autodesk Assistant's changes to an existing Python script and writes them only after you click Accept. Turn this off to let the Assistant change Python scripts without asking. You are still asked when a Python editor has unsaved edits.</value>
+    <value>顯示 Autodesk Assistant 對既有 Python 指令碼所做的變更，只有在您按一下「接受」後才會寫入這些變更。關閉此選項可讓 Assistant 變更 Python 指令碼而不詢問。當 Python 編輯器有未儲存的編輯時，系統仍會詢問您。</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">

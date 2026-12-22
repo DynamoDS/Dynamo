@@ -3591,7 +3591,7 @@ V určitém kontextu složitých grafů nebo hostitelských režimů může auto
     <value>Pracovní prostor není možné exportovat jako obrázek, protože obsahuje uzly, které jsou příliš daleko od sebe.</value>
   </data>
   <data name="CantExportWorkspaceAsImageSaveFailedMessage" xml:space="preserve">
-    <value>The workspace could not be exported as an image. See the Dynamo console for details.</value>
+    <value>Tento pracovní prostor nebylo možné exportovat jako obrázek. Podrobnosti naleznete v konzole aplikace Dynamo.</value>
   </data>
   <data name="PreferencesViewSettingIncludeTimestampExportPath" xml:space="preserve">
     <value>Zahrnout časové razítko do cesty k exportovanému obrázku</value>
@@ -3954,34 +3954,34 @@ Otevření tohoto grafu v aplikaci Dynamo 3.3–3.6.x: Ze správce balíčků na
     <value>Automaticky synchronizovat s výběrem uzlů.</value>
   </data>
   <data name="AIBadgeToolTipEdited" xml:space="preserve">
-    <value>Edited by Autodesk Assistant</value>
+    <value>Upraveno nástrojem Autodesk Assistant</value>
   </data>
   <data name="AIBadgeToolTipPlaced" xml:space="preserve">
-    <value>Placed by Autodesk Assistant</value>
+    <value>Umístěno nástrojem Autodesk Assistant</value>
   </data>
   <data name="AIChangePopoverAfter" xml:space="preserve">
-    <value>Za</value>
+    <value>Po</value>
   </data>
   <data name="AIChangePopoverBefore" xml:space="preserve">
     <value>Před</value>
   </data>
   <data name="AIChangePopoverInputName" xml:space="preserve">
-    <value>Input {0}</value>
+    <value>Vstup {0}</value>
   </data>
   <data name="AIChangePopoverNextChange" xml:space="preserve">
-    <value>Next change ›</value>
+    <value>Další změna ›</value>
   </data>
   <data name="AIChangePopoverNoValue" xml:space="preserve">
     <value>Žádný</value>
   </data>
   <data name="AIChangePopoverUndo" xml:space="preserve">
-    <value>Undo this change</value>
+    <value>Vrátit tuto změnu zpět</value>
   </data>
   <data name="AIChangePopoverUndoToolTip" xml:space="preserve">
-    <value>Undoes everything Autodesk Assistant changed in this turn</value>
+    <value>Vrátí zpět vše, co nástroj Autodesk Assistant v tomto otočení změnil</value>
   </data>
   <data name="AIChangePopoverUndoUnavailable" xml:space="preserve">
-    <value>Only the latest change can be undone from here</value>
+    <value>Zde lze vrátit zpět pouze poslední změnu.</value>
   </data>
   <data name="AIChangeSummaryChipAddedNodes" xml:space="preserve">
     <value>Autodesk Assistant přidal uzly ({0})</value>
@@ -4023,10 +4023,10 @@ Otevření tohoto grafu v aplikaci Dynamo 3.3–3.6.x: Ze správce balíčků na
     <value>Ve spodní části kreslicí plochy zobrazí štítek se souhrnem nejnovějších změn provedených nástrojem Autodesk Assistant. Vypnutím této možnosti nedojde k odebrání zvýraznění změněných uzlů.</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
-    <value>Ask before the Assistant changes Python scripts</value>
+    <value>Dotázat se před provedením změn skriptů v jazyce Python nástrojem Assistant</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
-    <value>Shows the Autodesk Assistant's changes to an existing Python script and writes them only after you click Accept. Turn this off to let the Assistant change Python scripts without asking. You are still asked when a Python editor has unsaved edits.</value>
+    <value>Zobrazí změny provedené nástrojem Autodesk Assistant v existujícím skriptu jazyka Python a zapíše je až po kliknutí na tlačítko Přijmout. Tuto možnost vypněte, pokud chcete, aby nástroj Assistant mohl provádět změny skriptů v jazyce Python, aniž by se ptal. Stále budete dotázáni, když má editor jazyka Python neuložené úpravy.</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">

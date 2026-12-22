@@ -3592,7 +3592,7 @@ W niektórych sytuacjach ze złożonymi wykresami lub programami nadrzędnymi tr
     <value>Obszaru roboczego nie można eksportować jako obrazu, ponieważ zawiera węzły, które są zbyt daleko od siebie.</value>
   </data>
   <data name="CantExportWorkspaceAsImageSaveFailedMessage" xml:space="preserve">
-    <value>The workspace could not be exported as an image. See the Dynamo console for details.</value>
+    <value>Nie udało się wyeksportować obszaru roboczego jako obrazu. Szczegółowe informacje zawiera konsola dodatku Dynamo.</value>
   </data>
   <data name="PreferencesViewSettingIncludeTimestampExportPath" xml:space="preserve">
     <value>Uwzględnij znacznik czasu w ścieżce eksportowanego obrazu</value>
@@ -3955,10 +3955,10 @@ Aby otworzyć ten wykres w dodatku Dynamo w wersji od 3.3 do 3.6.x, zainstaluj p
     <value>Synchronizuje automatycznie z wyborem węzła.</value>
   </data>
   <data name="AIBadgeToolTipEdited" xml:space="preserve">
-    <value>Edited by Autodesk Assistant</value>
+    <value>Edytowane przez Autodesk Assistant</value>
   </data>
   <data name="AIBadgeToolTipPlaced" xml:space="preserve">
-    <value>Placed by Autodesk Assistant</value>
+    <value>Umieszczone przez Autodesk Assistant</value>
   </data>
   <data name="AIChangePopoverAfter" xml:space="preserve">
     <value>Po</value>
@@ -3967,22 +3967,22 @@ Aby otworzyć ten wykres w dodatku Dynamo w wersji od 3.3 do 3.6.x, zainstaluj p
     <value>Przed</value>
   </data>
   <data name="AIChangePopoverInputName" xml:space="preserve">
-    <value>Input {0}</value>
+    <value>Wejście {0}</value>
   </data>
   <data name="AIChangePopoverNextChange" xml:space="preserve">
-    <value>Next change ›</value>
+    <value>Następna zmiana ›</value>
   </data>
   <data name="AIChangePopoverNoValue" xml:space="preserve">
     <value>Brak</value>
   </data>
   <data name="AIChangePopoverUndo" xml:space="preserve">
-    <value>Undo this change</value>
+    <value>Cofnij tę zmianę</value>
   </data>
   <data name="AIChangePopoverUndoToolTip" xml:space="preserve">
-    <value>Undoes everything Autodesk Assistant changed in this turn</value>
+    <value>Cofa wszystko, co narzędzie Autodesk Assistant zmieniło w tej turze.</value>
   </data>
   <data name="AIChangePopoverUndoUnavailable" xml:space="preserve">
-    <value>Only the latest change can be undone from here</value>
+    <value>W tym miejscu można cofnąć tylko najnowszą zmianę.</value>
   </data>
   <data name="AIChangeSummaryChipAddedNodes" xml:space="preserve">
     <value>Narzędzie Autodesk Assistant dodaje węzły ({0})</value>
@@ -4024,10 +4024,10 @@ Aby otworzyć ten wykres w dodatku Dynamo w wersji od 3.3 do 3.6.x, zainstaluj p
     <value>Wyświetla wskaźnik u dołu obszaru rysunku, który podsumowuje najnowsze zmiany w programie Autodesk Assistant. Wyłączenie tej opcji nie usuwa wyróżnienia zmienionych węzłów.</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
-    <value>Ask before the Assistant changes Python scripts</value>
+    <value>Zapytaj, zanim narzędzie Assistant zmieni skrypty w języku Python</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
-    <value>Shows the Autodesk Assistant's changes to an existing Python script and writes them only after you click Accept. Turn this off to let the Assistant change Python scripts without asking. You are still asked when a Python editor has unsaved edits.</value>
+    <value>Pokazuje zmiany wprowadzone przez Autodesk Assistant w istniejącym skrypcie języka Python i zapisuje je dopiero po kliknij przycisku Zaakceptuj. Wyłącz tę opcję, aby umożliwić narzędziu Assistant zmienianie skryptów w języku Python bez pytania. Nadal jest wyświetlane pytanie, gdy edytor języka Python ma niezapisane zmiany.</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">
