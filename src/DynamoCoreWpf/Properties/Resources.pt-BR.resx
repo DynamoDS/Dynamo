@@ -150,6 +150,9 @@
   <data name="SignInOfflineButtonContentToolTip" xml:space="preserve">
     <value>Ative modo de rede para poder entrar.</value>
   </data>
+  <data name="PackageManagerNoNetworkModeToolTip" xml:space="preserve">
+    <value>Ative o Modo de rede para poder usar o Package Manager.</value>
+  </data>
   <data name="Autodesk360SignInButtonTitleToolTip" xml:space="preserve">
     <value>Autodesk A360</value>
   </data>
@@ -1146,6 +1149,12 @@ Sempre é possível fazer o download do pacote novamente.</value>
   <data name="MessageInvalidPackage" xml:space="preserve">
     <value>Falha ao carregar um pacote inválido.</value>
   </data>
+  <data name="MessagePackageInstallCancelledDueToCustomNodeConflict" xml:space="preserve">
+    <value>Instalação cancelada devido a um conflito de nós personalizados.</value>
+  </data>
+  <data name="MessagePackageInstallRestartToCompleteCustomNodeReplace" xml:space="preserve">
+    <value>Reinicie o Dynamo para remover o pacote conflitante.</value>
+  </data>
   <data name="MessageFailedToFindNodeById" xml:space="preserve">
     <value>Nenhum nó pôde ser encontrado com essa ID.</value>
   </data>
@@ -2055,6 +2064,12 @@ Deseja instalar a atualização mais recente do Dynamo?</value>
   </data>
   <data name="ExtensionAlreadyPresent" xml:space="preserve">
     <value>Não foi adicionada nenhuma guia nova, porque a extensão já está presente na barra lateral de extensões.</value>
+  </data>
+  <data name="ExtensionNotOfferedAdpWrapperMissing" xml:space="preserve">
+    <value>Pacote/extensão {0} não oferecido porque o Autodesk ADP Desktop SDK não está instalado (não foi possível encontrar {1}); portanto, os tokens MCP não podem ser validados; todas as solicitações serão rejeitadas com o erro HTTP 401.</value>
+  </data>
+  <data name="ExtensionNotOfferedMcpTokenValidationUnavailable" xml:space="preserve">
+    <value>Pacote/extensão {0} não oferecido porque o Autodesk Identity (IDSDK) neste processo não consegue validar os tokens MCP ({1} não exporta {2}); todas as solicitações serão rejeitadas com HTTP 401.</value>
   </data>
   <data name="MessageUninstallCustomNodeToContinue" xml:space="preserve">
     <value>Não é possível carregar o {1}.
@@ -3135,6 +3150,21 @@ Tente colocar o nó **ByOrigin** realçado.</value>
   <data name="FileTrustWarningPopupYes" xml:space="preserve">
     <value>Sim</value>
   </data>
+  <data name="FileTrustPreviewCaption" xml:space="preserve">
+    <value>Visualização somente leitura. Os nós, scripts e pacotes são carregados somente depois que você escolhe Sim.</value>
+  </data>
+  <data name="FileTrustPreviewFileChanged" xml:space="preserve">
+    <value>O arquivo foi alterado durante a abertura e, por isso, não foi aberto. Abra-o novamente para conferir a versão mais recente.</value>
+  </data>
+  <data name="FileTrustPreviewDecline" xml:space="preserve">
+    <value>Não, não abrir</value>
+  </data>
+  <data name="FileTrustPreviewLoading" xml:space="preserve">
+    <value>Carregando visualização...</value>
+  </data>
+  <data name="FileTrustPreviewUnavailable" xml:space="preserve">
+    <value>Nenhuma visualização disponível para este arquivo.</value>
+  </data>
   <data name="DynamoViewRunButtonToolTipDisabledFileTrust" xml:space="preserve">
     <value>A execução do gráfico é suspensa até que o aviso seja resolvido</value>
   </data>
@@ -3432,6 +3462,9 @@ Em alguns gráficos complexos ou cenários de programas hospedeiros, o modo Auto
   <data name="ExportSettingsFailedMessage" xml:space="preserve">
     <value>Falha na exportação</value>
   </data>
+  <data name="ExportSettingsUnreadableFileMessage" xml:space="preserve">
+    <value>O perfil {0} não foi exportado porque o Dynamo não conseguiu lê-lo.</value>
+  </data>
   <data name="PreferencesWindowHardwareAccelerationTooltip" xml:space="preserve">
     <value>Quando ativado, o Dynamo se beneficia da aceleração por hardware para melhorar a suavidade dos gráficos e o desempenho geral, já que o trabalho é descarregado das unidades de processamento central (CPUs) para as unidades de processamento gráfico (GPUs).</value>
   </data>
@@ -3564,6 +3597,9 @@ Em alguns gráficos complexos ou cenários de programas hospedeiros, o modo Auto
   <data name="CantExportWorkspaceAsImageNotValidMessage" xml:space="preserve">
     <value>Não é possível exportar o espaço de trabalho como uma imagem porque contém nós que estão muito distantes uns dos outros.</value>
   </data>
+  <data name="CantExportWorkspaceAsImageSaveFailedMessage" xml:space="preserve">
+    <value>Não foi possível exportar o espaço de trabalho como uma imagem. Consulte o console do Dynamo para obter detalhes.</value>
+  </data>
   <data name="PreferencesViewSettingIncludeTimestampExportPath" xml:space="preserve">
     <value>Incluir data/hora no caminho de exportação de imagens</value>
   </data>
@@ -3634,7 +3670,7 @@ Em alguns gráficos complexos ou cenários de programas hospedeiros, o modo Auto
     <value>_Arquivo</value>
   </data>
   <data name="DynamoViewFileMenuOpenTemplate" xml:space="preserve">
-    <value>_Modelo</value>
+    <value>Do modelo...</value>
   </data>
   <data name="WorkspaceSaveTemplateDirectoryBlockMsg" xml:space="preserve">
     <value>Não é possível salvar os espaços de trabalho na pasta Modelos. Escolha uma pasta diferente para salvar o arquivo.
@@ -3809,6 +3845,9 @@ Para transformar este arquivo em um novo modelo, salve-o em uma pasta diferente 
   <data name="MessageErrorOpeningInvalidPath" xml:space="preserve">
     <value>Caminho de arquivo inválido fornecido. Caso o arquivo esteja arquivado, certifique-se de extraí-lo antes de o abrir.\n{0}</value>
   </data>
+  <data name="MessageHomeFileMissing" xml:space="preserve">
+    <value>Esse arquivo não está mais disponível. Ele pode ter sido movido, renomeado ou excluído.\n{0}</value>
+  </data>
   <data name="GroupContextMenuFreezeGroup" xml:space="preserve">
     <value>Congelar grupo</value>
   </data>
@@ -3920,6 +3959,81 @@ Para abrir esse gráfico no Dynamo 3.3–3.6.x: instale o pacote PythonNet do Pa
   </data>
   <data name="DocumentationBrowserAutoSyncLabel" xml:space="preserve">
     <value>Sincronização automática com seleção de nós.</value>
+  </data>
+  <data name="AIBadgeToolTipEdited" xml:space="preserve">
+    <value>Editado pelo Autodesk Assistant</value>
+  </data>
+  <data name="AIBadgeToolTipPlaced" xml:space="preserve">
+    <value>Inserido pelo Autodesk Assistant</value>
+  </data>
+  <data name="AIChangePopoverAfter" xml:space="preserve">
+    <value>Depois</value>
+  </data>
+  <data name="AIChangePopoverBefore" xml:space="preserve">
+    <value>Antes</value>
+  </data>
+  <data name="AIChangePopoverInputName" xml:space="preserve">
+    <value>Entrada {0}</value>
+  </data>
+  <data name="AIChangePopoverNextChange" xml:space="preserve">
+    <value>Próxima alteração ›</value>
+  </data>
+  <data name="AIChangePopoverNoValue" xml:space="preserve">
+    <value>Nenhum</value>
+  </data>
+  <data name="AIChangePopoverUndo" xml:space="preserve">
+    <value>Desfazer esta alteração</value>
+  </data>
+  <data name="AIChangePopoverUndoToolTip" xml:space="preserve">
+    <value>Desfaz tudo o que o Autodesk Assistant alterou nesta etapa</value>
+  </data>
+  <data name="AIChangePopoverUndoUnavailable" xml:space="preserve">
+    <value>Somente a última alteração pode ser desfeita daqui</value>
+  </data>
+  <data name="AIChangeSummaryChipAddedNodes" xml:space="preserve">
+    <value>O Autodesk Assistant adicionou {0} nós</value>
+  </data>
+  <data name="AIChangeSummaryChipAddedOneNode" xml:space="preserve">
+    <value>O Autodesk Assistant adicionou 1 nó</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedCount" xml:space="preserve">
+    <value>alterou {0}</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedCount" xml:space="preserve">
+    <value>excluiu {0}</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedNodes" xml:space="preserve">
+    <value>O Autodesk Assistant alterou {0} nós</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedOneNode" xml:space="preserve">
+    <value>O Autodesk Assistant alterou 1 nó</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedNodes" xml:space="preserve">
+    <value>O Autodesk Assistant excluiu {0} nós</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedOneNode" xml:space="preserve">
+    <value>O Autodesk Assistant excluiu 1 nó</value>
+  </data>
+  <data name="AIChangeSummaryChipDismiss" xml:space="preserve">
+    <value>Ignorar</value>
+  </data>
+  <data name="AIChangeSummaryChipShow" xml:space="preserve">
+    <value>Mostrar</value>
+  </data>
+  <data name="PreferencesViewAutodeskAssistant" xml:space="preserve">
+    <value>Autodesk Assistant</value>
+  </data>
+  <data name="PreferencesViewShowAIChangeSummaryChip" xml:space="preserve">
+    <value>Mostrar resumo das alterações do Assistant</value>
+  </data>
+  <data name="PreferencesViewShowAIChangeSummaryChipTooltip" xml:space="preserve">
+    <value>Mostra um indicador na parte inferior da tela que resume as alterações mais recentes do Autodesk Assistant. Desativar essa opção não remove o realce nos nós alterados.</value>
+  </data>
+  <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
+    <value>Perguntar antes que o assistente altere scripts Python</value>
+  </data>
+  <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
+    <value>Mostra as alterações do Autodesk Assistant em um script Python existente e as grava somente depois que você clica em Aceitar. Desative essa opção para permitir que o assistente altere os scripts Python sem perguntar. Você ainda será perguntado quando um editor Python tiver edições não salvas.</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">

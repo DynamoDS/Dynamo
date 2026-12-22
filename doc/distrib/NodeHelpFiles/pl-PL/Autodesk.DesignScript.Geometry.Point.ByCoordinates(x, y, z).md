@@ -1,5 +1,5 @@
 ## Informacje szczegółowe
-Węzeł ByCoordinates (x, y, z) zwraca wektor ze współrzędnych X, Y i Z. Położenie współrzędnych wejściowych definiuje położenie i długość wektora. W poniższym przykładzie jest zwracany wektor na podstawie położenia współrzędnych (1,0,1) i jest on reprezentowany za pomocą linii.
+Point.ByCoordinates (x, y, z) creates a Point in three-dimensional space from X, Y, and Z coordinate values. Any input left unconnected defaults to 0. In the example below, three code blocks supply the values 2, 3, and 4, and the node returns a Point at (2, 3, 4).
 ___
 ## Plik przykładowy
 

@@ -23,7 +23,7 @@
 
   <Target Name="NpmRunBuild" BeforeTargets="BeforeBuild">
       <PropertyGroup>
-          <PackageVersion>1.0.31</PackageVersion>
+          <PackageVersion>1.0.33</PackageVersion>
           <PackageName>SplashScreen</PackageName>
       </PropertyGroup>
       <Exec Command="$(PowerShellCommand) -ExecutionPolicy Bypass -File &quot;$(SolutionDir)pkgexist.ps1&quot; &quot;$(PackageName)&quot; &quot;$(PackageVersion)&quot;" ConsoleToMSBuild="true">
@@ -59,7 +59,7 @@
 
     <Target Name="NpmRunBuildHomePage" BeforeTargets="BeforeBuild">
         <PropertyGroup>
-            <PackageVersion>1.0.28</PackageVersion>
+            <PackageVersion>1.0.33</PackageVersion>
             <PackageName>DynamoHome</PackageName>
         </PropertyGroup>
         <Exec Command="$(PowerShellCommand) -ExecutionPolicy Bypass -File &quot;$(SolutionDir)pkgexist.ps1&quot; &quot;$(PackageName)&quot; &quot;$(PackageVersion)&quot;" ConsoleToMSBuild="true">
@@ -94,7 +94,7 @@
 
     <Target Name="NpmRunBuildPMWizard" BeforeTargets="BeforeBuild">
         <PropertyGroup>
-            <PackageVersion>0.0.27</PackageVersion>
+            <PackageVersion>0.0.29</PackageVersion>
             <PackageName>PackageManagerWizard</PackageName>
         </PropertyGroup>
         <Exec Command="$(PowerShellCommand) -ExecutionPolicy Bypass -File &quot;$(SolutionDir)pkgexist.ps1&quot; &quot;$(PackageName)&quot; &quot;$(PackageVersion)&quot;" ConsoleToMSBuild="true">
@@ -474,46 +474,48 @@
     <None Remove="UI\Images\TitleBarButtons\restore-lighttheme-hover-16px.png" />
     <None Remove="UI\Images\warning_16px.png" />
     <None Remove="Views\FileTrust\FileTrustWarning.xaml" />
+    <None Remove="Views\FileTrust\FileTrustPreviewWindow.xaml" />
     <None Remove="Views\Menu\TrustedPathView.xaml" />
     <None Remove="Views\GuidedTour\HtmlPages\Resources\ConnectTheNode.gif" />
   </ItemGroup>
 
   <ItemGroup>
-      <PackageReference Include="HelixToolkit" Version="2.24.0" />
-      <PackageReference Include="HelixToolkit.Core.Wpf" Version="2.24.0" />
-      <PackageReference Include="HelixToolkit.SharpDX.Core.Wpf" Version="2.24.0" />
-      <PackageReference Include="System.Configuration.ConfigurationManager" Version="5.0.0" />
-      <PackageReference Include="DynamoVisualProgramming.LibG_232_0_0" Version="4.0.0.4841" />
-    <PackageReference Include="FontAwesome5" Version="2.1.11" />
-    <PackageReference Include="AvalonEdit" Version="6.3.0.90" CopyXML="true" />
-    <PackageReference Include="Greg" Version="3.0.2.8780" />
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2478.35" />
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
-    <PackageReference Include="RestSharp" Version="112.0.0" />
-    <PackageReference Include="Cyotek.Drawing.BitmapFont" Version="2.0.0" />
-    <PackageReference Include="SharpDX" Version="4.2.0" />
-    <PackageReference Include="SharpDX.D3DCompiler" Version="4.2.0">
+      <PackageReference Include="HelixToolkit" />
+      <PackageReference Include="HelixToolkit.Core.Wpf" />
+      <PackageReference Include="HelixToolkit.SharpDX.Core.Wpf" />
+      <PackageReference Include="System.Configuration.ConfigurationManager" />
+      <PackageReference Include="DynamoVisualProgramming.LibG_233_0_0" />
+    <PackageReference Include="FontAwesome5" />
+    <PackageReference Include="AvalonEdit" CopyXML="true" />
+    <PackageReference Include="Greg" />
+    <PackageReference Include="Microsoft.Web.WebView2" />
+    <PackageReference Include="Newtonsoft.Json" />
+    <PackageReference Include="RestSharp" />
+    <PackageReference Include="Cyotek.Drawing.BitmapFont" />
+    <PackageReference Include="SharpDX" />
+    <PackageReference Include="SharpDX.D3DCompiler">
 	  <IncludeAssets>none</IncludeAssets>
 	</PackageReference>
-	<PackageReference Include="SharpDX.Direct2D1" Version="4.2.0">
+	<PackageReference Include="SharpDX.Direct2D1">
 	  <IncludeAssets>none</IncludeAssets>
 	</PackageReference>
-	<PackageReference Include="SharpDX.Direct3D11" Version="4.2.0" />
-	<PackageReference Include="SharpDX.Direct3D9" Version="4.2.0" />
-	<PackageReference Include="SharpDX.DXGI" Version="4.2.0" />
-	<PackageReference Include="SharpDX.Mathematics" Version="4.2.0" />
-	<PackageReference Include="System.Reflection.MetadataLoadContext" Version="8.0.0" />
+	<PackageReference Include="SharpDX.Direct3D11" />
+	<PackageReference Include="SharpDX.Direct3D9" />
+	<PackageReference Include="SharpDX.DXGI" />
+	<PackageReference Include="SharpDX.Mathematics" />
+	<PackageReference Include="System.Reflection.MetadataLoadContext" />
     <Reference Include="Dynamo.Microsoft.Xaml.Behaviors">
       <HintPath>..\..\extern\Microsoft.Xaml.Behaviors\net6.0-windows\Dynamo.Microsoft.Xaml.Behaviors.dll</HintPath>
     </Reference> 
-      <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="3.3.4">
+      <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers">
           <PrivateAssets>all</PrivateAssets>
           <IncludeAssets>build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
-    <PackageReference Include="Prism.Core" Version="8.1.97" />
-    <PackageReference Include="DotNetProjects.Extended.Wpf.Toolkit" Version="5.0.103" />
+    <PackageReference Include="Prism.Core" />
+    <PackageReference Include="DotNetProjects.Extended.Wpf.Toolkit" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Controls\AIChangePopover.cs" />
     <Compile Include="Controls\InPorts.xaml.cs" />
     <Compile Include="Controls\InstalledPackagesControl.xaml.cs">
       <DependentUpon>InstalledPackagesControl.xaml</DependentUpon>
@@ -521,6 +523,9 @@
     <Compile Include="Commands\ConnectorPinCommands.cs" />
     <Compile Include="Controls\NodeAutoCompleteSearchControl.xaml.cs">
       <DependentUpon>NodeAutoCompleteSearchControl.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\AIChangeSummaryChip.xaml.cs">
+      <DependentUpon>AIChangeSummaryChip.xaml</DependentUpon>
     </Compile>
     <Compile Include="Controls\InCanvasSearchControl.xaml.cs">
       <DependentUpon>InCanvasSearchControl.xaml</DependentUpon>
@@ -630,6 +635,7 @@
     <Compile Include="Utilities\CrashReportTool.cs" />
     <Compile Include="Utilities\CrashUtilities.cs" />
     <Compile Include="Utilities\GroupStyleItemSelector.cs" />
+    <Compile Include="Utilities\IdsdkMcpTokenValidation.cs" />
     <Compile Include="Utilities\LibraryDragAndDrop.cs" />
     <Compile Include="Utilities\MessageBoxUtilities.cs" />
     <Compile Include="Utilities\NetworkUtilities.cs" />
@@ -721,6 +727,8 @@
     <Compile Include="ViewModels\Core\SerializationExtensions.cs" />
     <Compile Include="ViewModels\Core\ShortcutToolbarViewModel.cs" />
     <Compile Include="ViewModels\FileTrust\FileTrustWarningViewModel.cs" />
+    <Compile Include="ViewModels\FileTrust\GraphPreview.cs" />
+    <Compile Include="ViewModels\FileTrust\GraphPreviewRenderer.cs" />
     <Compile Include="ViewModels\GuidedTour\ExitGuideWindowViewModel.cs" />
     <Compile Include="ViewModels\GuidedTour\PopupWindowViewModel.cs" />
     <Compile Include="ViewModels\GuidedTour\SurveyPopupViewModel.cs" />
@@ -778,6 +786,9 @@
       <DependentUpon>DebugModesWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\FileTrust\FileTrustWarning.xaml.cs" />
+    <Compile Include="Views\FileTrust\FileTrustPreviewWindow.xaml.cs">
+      <DependentUpon>FileTrustPreviewWindow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\CodeCompletion\CodeCompletionEditor.xaml.cs">
       <DependentUpon>CodeCompletionEditor.xaml</DependentUpon>
     </Compile>
@@ -902,6 +913,8 @@
     <Compile Include="ViewModels\Core\DynamoViewModelEvents.cs" />
     <Compile Include="ViewModels\Preview\InfoBubbleViewModel.cs" />
     <Compile Include="ViewModels\PackageManager\InstalledPackagesViewModel.cs" />
+    <Compile Include="ViewModels\Core\AIChangeSummaryChipViewModel.cs" />
+    <Compile Include="ViewModels\Core\AIHaloGlow.cs" />
     <Compile Include="ViewModels\Core\NodeViewModel.cs" />
     <Compile Include="ViewModels\Core\NoteViewModel.cs" />
     <Compile Include="ViewModels\PackageManager\PackageItemInternalViewModel.cs" />
@@ -964,6 +977,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\FileTrust\FileTrustWarning.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\FileTrust\FileTrustPreviewWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -1081,6 +1098,10 @@
     </Page>
   </ItemGroup>
   <ItemGroup>
+    <Page Include="Controls\AIChangeSummaryChip.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="Controls\InCanvasSearchControl.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -1185,6 +1206,8 @@
       <CopyToOutputDirectory></CopyToOutputDirectory>
     </Resource>
     <Resource Include="UI\Images\adsk-logo-16px.png" />
+    <Resource Include="UI\Images\ai-badge-96px.png" />
+    <Resource Include="UI\Images\ai-icon-wrapper-96px.png" />
     <Resource Include="UI\Images\Alignment\align_bottom.png" />
     <Resource Include="UI\Images\Alignment\align_left.png" />
     <Resource Include="UI\Images\Alignment\align_right.png" />
@@ -2143,12 +2166,6 @@
     <Resource Include="UI\Images\up_16_16.png" />
     <Resource Include="UI\Images\up-hover-16px.png" />
     <Resource Include="UI\Images\link-16px.png" />
-    <Content Include="sharpdx_direct3d11_effects_x64.dll">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="sharpdx_direct3d11_effects_x86.dll">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
     <Resource Include="UI\Images\add_icon.png" />
     <Resource Include="UI\Images\pin.png" />
     <Resource Include="UI\Images\undock_hover.png" />
@@ -2208,6 +2225,57 @@
     <MakeDir Directories="$(OutputPath)\viewExtensions\" />
     <Copy SourceFiles="@(ExternTuneUpPkg)" DestinationFolder="$(OutputPath)\Built-In Packages\packages\TuneUp\%(RecursiveDir)" />
 	<Copy SourceFiles="@(DistribSamples)" DestinationFolder="$(OutputPath)\Samples" SkipUnchangedFiles="True" />
+  </Target>
+  <!--
+    DynamoMCP built-in package (DYN-10553). Consumed as a signed NuGet (id DynamoVisualProgramming.DynamoMCP)
+    published by the DynamoMCP repo to nuget.org (mirrors PythonNet3Engine's NuGet-consume pattern):
+      * ExcludeAssets="all"      -> files only, no compile/runtime refs (preserves MCPServer's isolated ALC)
+      * GeneratePathProperty="true" -> exposes $(PkgDynamoVisualProgramming_DynamoMCP)
+    Hard-pinned to an exact version so a transitive bump can't pull a DynamoMCP built against a
+    different DynamoVisualProgramming.* API. Bump in lockstep with the DynamoMCP release by editing the
+    DynamoVisualProgramming.DynamoMCP entry in Directory.Packages.props (the version no longer lives here).
+  -->
+  <ItemGroup>
+    <PackageReference Include="DynamoVisualProgramming.DynamoMCP" GeneratePathProperty="true" ExcludeAssets="all" />
+  </ItemGroup>
+  <!--
+    The NuGet wraps the assembled package under bin\, so $(PkgDynamoVisualProgramming_DynamoMCP)\bin IS
+    the package layout (pkg.json + bin\ + bin\mcp_server\ + extra\). Copy it verbatim into Built-In Packages.
+  -->
+  <Target Name="BuildDynamoMcpDynamoPackage" AfterTargets="Build">
+    <PropertyGroup>
+      <DynamoMcpDestRoot>$(OutputPath)\Built-In Packages\packages\DynamoMCP\</DynamoMcpDestRoot>
+    </PropertyGroup>
+    <ItemGroup>
+      <DynamoMcpPkg Include="$(PkgDynamoVisualProgramming_DynamoMCP)\bin\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(DynamoMcpPkg)" DestinationFolder="$(DynamoMcpDestRoot)%(RecursiveDir)" SkipUnchangedFiles="True" />
+  </Target>
+  <!--
+    AutodeskAssistant (Autodesk Assistant) built-in package (DYN-10450). Consumed as a signed NuGet
+    (id DynamoVisualProgramming.AutodeskAssistant) published by the Dynamo-AutodeskAssistant repo to
+    nuget.org (mirrors DynamoMCP / PythonNet3Engine's NuGet-consume pattern):
+      * ExcludeAssets="all"      -> files only, no compile/runtime refs
+      * GeneratePathProperty="true" -> exposes $(PkgDynamoVisualProgramming_AutodeskAssistant)
+    Hard-pinned to an exact version so a transitive bump can't pull an AA built against a
+    different DynamoVisualProgramming.* API. Bump in lockstep with the AA release by editing the
+    DynamoVisualProgramming.AutodeskAssistant entry in Directory.Packages.props (the version no longer lives here).
+  -->
+  <ItemGroup>
+    <PackageReference Include="DynamoVisualProgramming.AutodeskAssistant" GeneratePathProperty="true" ExcludeAssets="all" />
+  </ItemGroup>
+  <!--
+    The NuGet wraps the assembled package under bin\, so $(PkgDynamoVisualProgramming_AutodeskAssistant)\bin IS
+    the package layout (pkg.json + bin\ + extra\). Copy it verbatim into Built-In Packages.
+  -->
+  <Target Name="BuildAutodeskAssistantDynamoPackage" AfterTargets="Build">
+    <PropertyGroup>
+      <AutodeskAssistantDestRoot>$(OutputPath)\Built-In Packages\packages\AutodeskAssistant\</AutodeskAssistantDestRoot>
+    </PropertyGroup>
+    <ItemGroup>
+      <AutodeskAssistantPkg Include="$(PkgDynamoVisualProgramming_AutodeskAssistant)\bin\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(AutodeskAssistantPkg)" DestinationFolder="$(AutodeskAssistantDestRoot)%(RecursiveDir)" SkipUnchangedFiles="True" />
   </Target>
   <Target Name="CopyPMWizardHtmlFiles" AfterTargets="Build">
     <ItemGroup>

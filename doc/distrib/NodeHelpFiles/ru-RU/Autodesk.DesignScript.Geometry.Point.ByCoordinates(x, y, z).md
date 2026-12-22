@@ -1,5 +1,5 @@
 ## Подробности
-ByCoordinates(x, y, z) возвращает вектор на основе координат X, Y и Z. Местоположение входных координат определяет положение и длину вектора. В примере ниже вектор возвращается на основе расположения координат (1,0,1) и представлен в виде линии.
+Point.ByCoordinates (x, y, z) creates a Point in three-dimensional space from X, Y, and Z coordinate values. Any input left unconnected defaults to 0. In the example below, three code blocks supply the values 2, 3, and 4, and the node returns a Point at (2, 3, 4).
 ___
 ## Файл примера
 

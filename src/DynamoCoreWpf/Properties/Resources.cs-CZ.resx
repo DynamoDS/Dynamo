@@ -150,6 +150,9 @@
   <data name="SignInOfflineButtonContentToolTip" xml:space="preserve">
     <value>Chcete-li se přihlásit, povolte režim sítě.</value>
   </data>
+  <data name="PackageManagerNoNetworkModeToolTip" xml:space="preserve">
+    <value>Chcete-li používat aplikaci Package Manager, povolte režim sítě.</value>
+  </data>
   <data name="Autodesk360SignInButtonTitleToolTip" xml:space="preserve">
     <value>Autodesk A360</value>
   </data>
@@ -1146,6 +1149,12 @@ Balíček můžete kdykoli znovu stáhnout.</value>
   <data name="MessageInvalidPackage" xml:space="preserve">
     <value>Nepodařilo se načíst neplatný balíček.</value>
   </data>
+  <data name="MessagePackageInstallCancelledDueToCustomNodeConflict" xml:space="preserve">
+    <value>Instalace byla zrušena z důvodu konfliktu vlastních uzlů.</value>
+  </data>
+  <data name="MessagePackageInstallRestartToCompleteCustomNodeReplace" xml:space="preserve">
+    <value>Restartováním aplikace Dynamo odeberete konfliktní balíček.</value>
+  </data>
   <data name="MessageFailedToFindNodeById" xml:space="preserve">
     <value>Nebyl nalezen žádný uzel s daným ID.</value>
   </data>
@@ -2054,6 +2063,12 @@ Chcete nainstalovat nejnovější aktualizaci aplikace Dynamo?</value>
   </data>
   <data name="ExtensionAlreadyPresent" xml:space="preserve">
     <value>Nebyla přidána žádná nová karta, protože rozšíření se již nachází na bočním panelu rozšíření.</value>
+  </data>
+  <data name="ExtensionNotOfferedAdpWrapperMissing" xml:space="preserve">
+    <value>Balíček/rozšíření {0} není nabízeno, protože aplikace Autodesk ADP Desktop SDK není nainstalována ({1} nebyla nalezena), takže tokeny MCP nelze ověřit; každý požadavek by byl odmítnut s chybou HTTP 401.</value>
+  </data>
+  <data name="ExtensionNotOfferedMcpTokenValidationUnavailable" xml:space="preserve">
+    <value>Balíček/rozšíření {0} není nabízeno, protože služba Autodesk Identity (IDSDK) v tomto procesu nemůže ověřit tokeny MCP ({1} neexportuje {2}). Každý požadavek by byl odmítnut pomocí HTTP 401.</value>
   </data>
   <data name="MessageUninstallCustomNodeToContinue" xml:space="preserve">
     <value>{1} nelze načíst.
@@ -3134,6 +3149,21 @@ Tato umístění můžete spravovat v části Předvolby -&gt; Zabezpečení.</v
   <data name="FileTrustWarningPopupYes" xml:space="preserve">
     <value>Ano</value>
   </data>
+  <data name="FileTrustPreviewCaption" xml:space="preserve">
+    <value>Náhled pouze ke čtení. Uzly, skripty a balíčky se načtou pouze po výběru možnosti Ano.</value>
+  </data>
+  <data name="FileTrustPreviewFileChanged" xml:space="preserve">
+    <value>Soubor se během otevírání změnil, takže nebyl otevřen. Otevřete jej znovu a zkontrolujte nejnovější verzi.</value>
+  </data>
+  <data name="FileTrustPreviewDecline" xml:space="preserve">
+    <value>Ne, neotevírat</value>
+  </data>
+  <data name="FileTrustPreviewLoading" xml:space="preserve">
+    <value>Načítání náhledu…</value>
+  </data>
+  <data name="FileTrustPreviewUnavailable" xml:space="preserve">
+    <value>Pro tento soubor není k dispozici žádný náhled.</value>
+  </data>
   <data name="DynamoViewRunButtonToolTipDisabledFileTrust" xml:space="preserve">
     <value>Spuštění grafu je pozastaveno, dokud nebude vyřešeno upozornění.</value>
   </data>
@@ -3431,6 +3461,9 @@ V určitém kontextu složitých grafů nebo hostitelských režimů může auto
   <data name="ExportSettingsFailedMessage" xml:space="preserve">
     <value>Export se nezdařil</value>
   </data>
+  <data name="ExportSettingsUnreadableFileMessage" xml:space="preserve">
+    <value>Profil {0} nebyl exportován, protože aplikace Dynamo jej nemohla přečíst.</value>
+  </data>
   <data name="PreferencesWindowHardwareAccelerationTooltip" xml:space="preserve">
     <value>Pokud je tato možnost zapnuta, aplikace Dynamo využívá hardwarovou akceleraci ke zlepšení hladkosti grafiky a celkového výkonu, protože výpočetní zatížení je přesměrováno z hlavních procesorů (CPU) na grafické procesory (GPU).</value>
   </data>
@@ -3563,6 +3596,9 @@ V určitém kontextu složitých grafů nebo hostitelských režimů může auto
   <data name="CantExportWorkspaceAsImageNotValidMessage" xml:space="preserve">
     <value>Pracovní prostor není možné exportovat jako obrázek, protože obsahuje uzly, které jsou příliš daleko od sebe.</value>
   </data>
+  <data name="CantExportWorkspaceAsImageSaveFailedMessage" xml:space="preserve">
+    <value>Tento pracovní prostor nebylo možné exportovat jako obrázek. Podrobnosti naleznete v konzole aplikace Dynamo.</value>
+  </data>
   <data name="PreferencesViewSettingIncludeTimestampExportPath" xml:space="preserve">
     <value>Zahrnout časové razítko do cesty k exportovanému obrázku</value>
   </data>
@@ -3633,7 +3669,7 @@ V určitém kontextu složitých grafů nebo hostitelských režimů může auto
     <value>_Soubor</value>
   </data>
   <data name="DynamoViewFileMenuOpenTemplate" xml:space="preserve">
-    <value>_Šablona</value>
+    <value>Ze šablony…</value>
   </data>
   <data name="WorkspaceSaveTemplateDirectoryBlockMsg" xml:space="preserve">
     <value>Pracovní prostory není možné uložit do složky Templates. Uložte soubor výběrem jiné složky.
@@ -3808,6 +3844,9 @@ Chcete-li vytvořit z tohoto souboru novou šablonu, uložte ho do jiné složky
   <data name="MessageErrorOpeningInvalidPath" xml:space="preserve">
     <value>Byla poskytnuta neplatná cesta souboru. Pokud je soubor archivován, před otevřením jej rozbalte.\n{0}</value>
   </data>
+  <data name="MessageHomeFileMissing" xml:space="preserve">
+    <value>Tento soubor již není k dispozici. Mohl být přesunut, přejmenován nebo vymazán.\n{0}</value>
+  </data>
   <data name="GroupContextMenuFreezeGroup" xml:space="preserve">
     <value>Zmrazit skupinu</value>
   </data>
@@ -3919,6 +3958,81 @@ Otevření tohoto grafu v aplikaci Dynamo 3.3–3.6.x: Ze správce balíčků na
   </data>
   <data name="DocumentationBrowserAutoSyncLabel" xml:space="preserve">
     <value>Automaticky synchronizovat s výběrem uzlů.</value>
+  </data>
+  <data name="AIBadgeToolTipEdited" xml:space="preserve">
+    <value>Upraveno nástrojem Autodesk Assistant</value>
+  </data>
+  <data name="AIBadgeToolTipPlaced" xml:space="preserve">
+    <value>Umístěno nástrojem Autodesk Assistant</value>
+  </data>
+  <data name="AIChangePopoverAfter" xml:space="preserve">
+    <value>Po</value>
+  </data>
+  <data name="AIChangePopoverBefore" xml:space="preserve">
+    <value>Před</value>
+  </data>
+  <data name="AIChangePopoverInputName" xml:space="preserve">
+    <value>Vstup {0}</value>
+  </data>
+  <data name="AIChangePopoverNextChange" xml:space="preserve">
+    <value>Další změna ›</value>
+  </data>
+  <data name="AIChangePopoverNoValue" xml:space="preserve">
+    <value>Žádný</value>
+  </data>
+  <data name="AIChangePopoverUndo" xml:space="preserve">
+    <value>Vrátit tuto změnu zpět</value>
+  </data>
+  <data name="AIChangePopoverUndoToolTip" xml:space="preserve">
+    <value>Vrátí zpět vše, co nástroj Autodesk Assistant v tomto otočení změnil</value>
+  </data>
+  <data name="AIChangePopoverUndoUnavailable" xml:space="preserve">
+    <value>Zde lze vrátit zpět pouze poslední změnu.</value>
+  </data>
+  <data name="AIChangeSummaryChipAddedNodes" xml:space="preserve">
+    <value>Autodesk Assistant přidal uzly ({0})</value>
+  </data>
+  <data name="AIChangeSummaryChipAddedOneNode" xml:space="preserve">
+    <value>Autodesk Assistant přidal 1 uzel</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedCount" xml:space="preserve">
+    <value>změněno {0}</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedCount" xml:space="preserve">
+    <value>odstraněno {0}</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedNodes" xml:space="preserve">
+    <value>Autodesk Assistant změnil uzly ({0})</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedOneNode" xml:space="preserve">
+    <value>Autodesk Assistant změnil 1 uzel</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedNodes" xml:space="preserve">
+    <value>Autodesk Assistant odstranil uzly ({0})</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedOneNode" xml:space="preserve">
+    <value>Autodesk Assistant odstranil 1 uzel</value>
+  </data>
+  <data name="AIChangeSummaryChipDismiss" xml:space="preserve">
+    <value>Zavřít</value>
+  </data>
+  <data name="AIChangeSummaryChipShow" xml:space="preserve">
+    <value>Zobrazit</value>
+  </data>
+  <data name="PreferencesViewAutodeskAssistant" xml:space="preserve">
+    <value>Autodesk Assistant</value>
+  </data>
+  <data name="PreferencesViewShowAIChangeSummaryChip" xml:space="preserve">
+    <value>Zobrazit souhrn změn v nástroji Assistant</value>
+  </data>
+  <data name="PreferencesViewShowAIChangeSummaryChipTooltip" xml:space="preserve">
+    <value>Ve spodní části kreslicí plochy zobrazí štítek se souhrnem nejnovějších změn provedených nástrojem Autodesk Assistant. Vypnutím této možnosti nedojde k odebrání zvýraznění změněných uzlů.</value>
+  </data>
+  <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
+    <value>Dotázat se před provedením změn skriptů v jazyce Python nástrojem Assistant</value>
+  </data>
+  <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
+    <value>Zobrazí změny provedené nástrojem Autodesk Assistant v existujícím skriptu jazyka Python a zapíše je až po kliknutí na tlačítko Přijmout. Tuto možnost vypněte, pokud chcete, aby nástroj Assistant mohl provádět změny skriptů v jazyce Python, aniž by se ptal. Stále budete dotázáni, když má editor jazyka Python neuložené úpravy.</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">

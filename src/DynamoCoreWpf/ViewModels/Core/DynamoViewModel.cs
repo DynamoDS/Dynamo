@@ -23,6 +23,7 @@ using Dynamo.Graph.Annotations;
 using Dynamo.Graph.Connectors;
 using Dynamo.Graph.Nodes;
 using Dynamo.Graph.Nodes.CustomNodes;
+using Dynamo.Graph.Notes;
 using Dynamo.Graph.Workspaces;
 using Dynamo.Interfaces;
 using Dynamo.Logging;
@@ -56,6 +57,7 @@ using Newtonsoft.Json;
 using PythonNodeModels;
 using ISelectable = Dynamo.Selection.ISelectable;
 using WpfResources = Dynamo.Wpf.Properties.Resources;
+using ExportImageResult = Dynamo.Views.WorkspaceView.ExportImageResult;
 
 namespace Dynamo.ViewModels
 {
@@ -71,6 +73,7 @@ namespace Dynamo.ViewModels
         private readonly DynamoModel model;
         private Point transformOrigin;
         private bool showStartPage = false;
+        private WorkspaceModel saveCommandsTrackedWorkspace;
         private PreferencesViewModel preferencesViewModel;
         private string dynamoMLDataPath = string.Empty;
         private const string dynamoMLDataFileName = "DynamoMLDataPipeline.json";
@@ -202,6 +205,8 @@ namespace Dynamo.ViewModels
             }
         }
 
+        private RunSettings HomeRunSettings => HomeSpace?.RunSettings;
+
         public WorkspaceViewModel HomeSpaceViewModel
         {
             get { return Workspaces.FirstOrDefault(w => w.Model is HomeWorkspaceModel); }
@@ -271,6 +276,12 @@ namespace Dynamo.ViewModels
                 }
             }
         }
+
+        /// <summary>
+        /// Indicates whether Dynamo was started in no-network mode.
+        /// When true, all Package Manager entry points are disabled.
+        /// </summary>
+        public bool NoNetworkMode => model.NoNetworkMode;
 
         /// <summary>
         /// Check for online access and update OnlineAccess property.
@@ -419,6 +430,8 @@ namespace Dynamo.ViewModels
 
                 if(ShowInsertDialogAndInsertResultCommand != null)
                     ShowInsertDialogAndInsertResultCommand.RaiseCanExecuteChanged();
+
+                NotifySaveCommandsChanged();
             }
         }
 
@@ -889,6 +902,9 @@ namespace Dynamo.ViewModels
             SubscribeModelUiEvents();
             SubscribeModelChangedHandlers();
             SubscribeModelBackupFileSaveEvent();
+            TrackWorkspaceForSaveCommands(model.CurrentWorkspace);
+            GuideFlowEvents.GuidedTourStart += OnGuidedTourStateChanged;
+            GuideFlowEvents.GuidedTourFinish += OnGuidedTourStateChanged;
 
             InitializeAutomationSettings(startConfiguration.CommandFilePath);
 
@@ -940,7 +956,12 @@ namespace Dynamo.ViewModels
             MLDataPipelineExtension = model.ExtensionManager.Extensions.OfType<DynamoMLDataPipelineExtension>().FirstOrDefault();
             IsIDSDKInitialized();
 
-            NetworkUtilities.InitInternetCheck();
+            // In no-network mode, do not allocate the connectivity-check HttpClient at all.
+            if (!Model.NoNetworkMode)
+            {
+                NetworkUtilities.InitInternetCheck();
+            }
+            // CheckOnlineAccess already short-circuits when NoNetworkMode is true.
             CheckOnlineAccess();
         }
 
@@ -1290,6 +1311,34 @@ namespace Dynamo.ViewModels
             model.PropertyChanged -= _model_PropertyChanged;
             model.WorkspaceCleared -= ModelWorkspaceCleared;
             model.RequestCancelActiveStateForNode -= this.CancelActiveState;
+            TrackWorkspaceForSaveCommands(null);
+            GuideFlowEvents.GuidedTourStart -= OnGuidedTourStateChanged;
+            GuideFlowEvents.GuidedTourFinish -= OnGuidedTourStateChanged;
+        }
+
+        /// <summary>
+        /// Keeps the Save command's CanExecute in sync with the current workspace's dirty
+        /// flag: unsubscribes from the previously tracked workspace and subscribes to the
+        /// new one, then re-evaluates CanExecute immediately (the new workspace may already
+        /// differ in HasUnsavedChanges from the old one).
+        /// </summary>
+        private void TrackWorkspaceForSaveCommands(WorkspaceModel workspace)
+        {
+            if (saveCommandsTrackedWorkspace != null)
+                saveCommandsTrackedWorkspace.PropertyChanged -= SaveCommandsTrackedWorkspace_PropertyChanged;
+
+            saveCommandsTrackedWorkspace = workspace;
+
+            if (saveCommandsTrackedWorkspace != null)
+                saveCommandsTrackedWorkspace.PropertyChanged += SaveCommandsTrackedWorkspace_PropertyChanged;
+
+            NotifySaveCommandsChanged();
+        }
+
+        private void SaveCommandsTrackedWorkspace_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(WorkspaceModel.HasUnsavedChanges))
+                NotifySaveCommandsChanged();
         }
 
         private void SubscribeDispatcherHandlers()
@@ -1468,6 +1517,7 @@ namespace Dynamo.ViewModels
                     RaisePropertyChanged("ViewingHomespace");
                     if (this.PublishCurrentWorkspaceCommand != null)
                         this.PublishCurrentWorkspaceCommand.RaiseCanExecuteChanged();
+                    TrackWorkspaceForSaveCommands(model.CurrentWorkspace);
                     RaisePropertyChanged("IsPanning");
                     RaisePropertyChanged("IsOrbiting");
                     //RaisePropertyChanged("RunEnabled");
@@ -1844,7 +1894,9 @@ namespace Dynamo.ViewModels
 
         internal bool CanAddModelsToGroup(object obj)
         {
-            return DynamoSelection.Instance.Selection.OfType<AnnotationModel>().Any();
+            // Must match DynamoModel.AddToGroup: destination has to be selected and expanded.
+            // A collapsed-only selection used to no-op; it now throws if Execute is called.
+            return DynamoSelection.Instance.Selection.OfType<AnnotationModel>().Any(x => x.IsExpanded);
         }
 
         internal void AddModelsToGroup(object parameters)
@@ -1886,6 +1938,7 @@ namespace Dynamo.ViewModels
             {
                 var newVm = new HomeWorkspaceViewModel(item as HomeWorkspaceModel, this);
                 workspaces.Insert(0, newVm);
+                currentWorkspaceViewModel = newVm;
 
                 // The RunSettings control is a child of the DynamoView,
                 // but has its DataContext set to the RunSettingsViewModel
@@ -1917,11 +1970,10 @@ namespace Dynamo.ViewModels
         {
             var viewModel = workspaces.First(x => x.Model == item);
             if (currentWorkspaceViewModel == viewModel)
-                if(currentWorkspaceViewModel != null)
-                {
-                    currentWorkspaceViewModel.Dispose();
-                }
+            {
+                currentWorkspaceViewModel.Dispose();
                 currentWorkspaceViewModel = null;
+            }
             workspaces.Remove(viewModel);
         }
 
@@ -2046,7 +2098,7 @@ namespace Dynamo.ViewModels
             }
             fltr += "|" + string.Format(Resources.FileDialogAllFiles, "*.*");
 
-            fileDialog.FileName = workspace.Name + ext;
+            fileDialog.FileName = (workspace.IsTemplate ? "Untitled" : workspace.Name) + ext;
             fileDialog.AddExtension = true;
             fileDialog.DefaultExt = ext;
             fileDialog.Filter = fltr;
@@ -2180,6 +2232,18 @@ namespace Dynamo.ViewModels
             this.ShowStartPage = false; // Hide start page if there's one.
         }
 
+        private bool ShouldForceBlockRun(string filePath)
+        {
+            if (DynamoModel.IsTestMode || Model.PreferenceSettings.DisableTrustWarnings) return false;
+
+            if (string.IsNullOrEmpty(filePath) || filePath.EndsWith(".dyf")) return false;
+
+            var directoryPath = Path.GetDirectoryName(filePath);
+            if (string.IsNullOrEmpty(directoryPath)) return false;
+
+            return !Model.PreferenceSettings.IsTrustedLocation(directoryPath);
+        }
+
         /// <summary>
         /// Open a definition or workspace.
         /// For most cases, parameters variable refers to the file path to open
@@ -2191,60 +2255,81 @@ namespace Dynamo.ViewModels
         /// <param name="parameters"></param>
         private void Open(object parameters)
         {
-            if (CurrentSpaceViewModel != null && CurrentSpaceViewModel.HasUnsavedChanges)
-            {
-                if (!AskUserToSaveWorkspaceOrCancel(HomeSpace))
-                    return;
-            }
+            Open(parameters, promptToSaveHomeSpace: false);
+        }
 
-            // try catch for exceptions thrown while opening files, say from a future version,
-            // that can't be handled reliably
+        /// <summary>
+        /// Opens a definition or workspace; see <see cref="Open(object)"/> for the parameters.
+        /// The trust decision for an untrusted file comes before the prompt to save unsaved changes,
+        /// so declining an untrusted file never asks the user to save.
+        /// </summary>
+        /// <param name="parameters">The file path, or a tuple of the path and run settings.</param>
+        /// <param name="promptToSaveHomeSpace">True to ask about unsaved changes in the home workspace
+        /// even when another workspace is current; false to ask only when the current workspace has them.</param>
+        private void Open(object parameters, bool promptToSaveHomeSpace)
+        {
             filePath = string.Empty;
             fileContents = string.Empty;
-            bool forceManualMode = false;
-            bool isTemplate = false;
+            // Everything runs inside the try, including the trust and save prompts, so a bad path or a
+            // failing prompt is reported like any other open failure instead of escaping the command.
             try
             {
-                if (parameters is Tuple<string, bool> packedParams)
-                {
-                    filePath = packedParams.Item1;
-                    forceManualMode = packedParams.Item2;
-                }
-                else if (parameters is Tuple<string, bool, bool> tupleParams)
-                {
-                    filePath = tupleParams.Item1;
-                    forceManualMode = tupleParams.Item2;
-                    isTemplate = tupleParams.Item3;
-                }
-                else
-                {
-                    filePath = parameters as string;
-                }
-
+                ParseOpenParameters(parameters, out var requestedPath, out var forceManualMode, out var isTemplate);
+                filePath = requestedPath;
                 var directoryName = Path.GetDirectoryName(filePath);
 
-                // Display trust warning when file is not among trust location and warning feature is on
-                bool displayTrustWarning = !PreferenceSettings.IsTrustedLocation(directoryName)
-                    && !filePath.EndsWith("dyf")
-                    && !DynamoModel.IsTestMode
-                    && !PreferenceSettings.DisableTrustWarnings
-                    && FileTrustViewModel != null;
-                RunSettings.ForceBlockRun = displayTrustWarning;
-                // Execute graph open command
-                ExecuteCommand(new DynamoModel.OpenFileCommand(filePath, forceManualMode, isTemplate));
+                UntrustedFileDecision trust;
+                for (var attempt = 1; ; attempt++)
+                {
+                    // Decide about an untrusted file BEFORE anything is loaded, and before asking to save,
+                    // so declining it never loads the graph or prompts to save the current one.
+                    trust = ConfirmUntrustedFileBeforeLoad(filePath);
+                    if (trust.Declined) return;
+
+                    bool hasUnsavedChanges = promptToSaveHomeSpace
+                        ? HomeSpace.HasUnsavedChanges
+                        : CurrentSpaceViewModel != null && CurrentSpaceViewModel.HasUnsavedChanges;
+                    if (hasUnsavedChanges && !AskUserToSaveWorkspaceOrCancel(HomeSpace))
+                        return;
+
+                    try
+                    {
+                        // When the trust prompt could not be shown before loading, block the run so an
+                        // untrusted graph cannot start running before the user accepts the post-load warning.
+                        // The content hash makes the model load only the content the user approved.
+                        ExecuteCommand(new DynamoModel.OpenFileCommand(filePath, forceManualMode, isTemplate, trust.DisplayPostLoadWarning)
+                        {
+                            ExpectedContentHash = trust.ContentHash
+                        });
+                        break;
+                    }
+                    catch (FileChangedSincePreviewException) when (attempt < MaxTrustPromptAttempts)
+                    {
+                        // Nothing was loaded. Show the prompt again with the file's current content.
+                        model.Logger.Log($"'{filePath}' changed after it was previewed; asking again.");
+                    }
+                }
+
+                PersistTrustedLocationChoice(trust, directoryName);
 
                 // Apply annotation updates based on the preference setting
                 RefreshAnnotationDescriptions();
 
-                // Only show trust warning popop when current opened workspace is homeworkspace and not custom node workspace
-                if (displayTrustWarning && (currentWorkspaceViewModel?.IsHomeSpace ?? false))
+                if (currentWorkspaceViewModel?.IsHomeSpace ?? false)
                 {
-                    // Skip these when opening dyf
-                    FileTrustViewModel.AllowOneTimeTrust = false;
-                    FileTrustViewModel.DynFileDirectoryName = directoryName;
-                    FileTrustViewModel.ShowWarningPopup = true;
-                    (HomeSpaceViewModel as HomeWorkspaceViewModel)?.UpdateRunStatusMsgBasedOnStates();
+                    UpdateFileTrustWarningUi(trust.DisplayPostLoadWarning, directoryName);
+                    if (trust.AcceptedBeforeLoad && FileTrustViewModel != null)
+                    {
+                        FileTrustViewModel.AllowOneTimeTrust = true;
+                    }
                 }
+            }
+            catch (FileChangedSincePreviewException e)
+            {
+                // The file kept changing between preview and load. Nothing was loaded.
+                model.Logger.Log(e.Message);
+                ToastManager?.CreateRealTimeInfoWindow(WpfResources.FileTrustPreviewFileChanged);
+                return;
             }
             catch (Exception e)
             {
@@ -2286,6 +2371,158 @@ namespace Dynamo.ViewModels
             this.ShowStartPage = false; // Hide start page if there's one.
         }
 
+        private static void ParseOpenParameters(object parameters, out string path, out bool forceManualMode, out bool isTemplate)
+        {
+            forceManualMode = false;
+            isTemplate = false;
+            if (parameters is Tuple<string, bool> packedParams)
+            {
+                path = packedParams.Item1;
+                forceManualMode = packedParams.Item2;
+            }
+            else if (parameters is Tuple<string, bool, bool> tupleParams)
+            {
+                path = tupleParams.Item1;
+                forceManualMode = tupleParams.Item2;
+                isTemplate = tupleParams.Item3;
+            }
+            else
+            {
+                path = parameters as string;
+            }
+        }
+
+        /// <summary>
+        /// How many times the trust prompt is shown for one open or insert when the file keeps changing
+        /// between the preview and the load.
+        /// </summary>
+        private const int MaxTrustPromptAttempts = 2;
+
+        /// <summary>
+        /// Result of the trust prompt shown before a graph from an untrusted location is loaded.
+        /// </summary>
+        internal enum TrustedLocationPromptResult
+        {
+            /// <summary>The prompt could not be shown; fall back to the post-load trust warning.</summary>
+            NotShown,
+            /// <summary>The user declined; the graph must not be loaded.</summary>
+            Declined,
+            /// <summary>The user accepted; the graph can be loaded and run.</summary>
+            Accepted
+        }
+
+        /// <summary>
+        /// Shows the trust prompt for an untrusted file before it is loaded. Takes the file path and
+        /// returns the user's answer, whether "trust this location" was checked, and the hash of the
+        /// file content that was previewed (null when the file could not be read).
+        /// Defaults to the modal preview window; tests can replace it.
+        /// </summary>
+        internal Func<string, (TrustedLocationPromptResult result, bool trustLocation, string contentHash)> TrustedLocationPrompt { get; set; }
+
+        private (TrustedLocationPromptResult result, bool trustLocation, string contentHash) ShowTrustedLocationPreview(string path)
+        {
+            // Without a loaded main window there is nothing to own a modal prompt.
+            if (Owner == null || !Owner.IsLoaded) return (TrustedLocationPromptResult.NotShown, false, null);
+
+            var window = new Wpf.Views.FileTrust.FileTrustPreviewWindow(path, Model.Logger) { Owner = Owner };
+            window.ShowDialog();
+            return (window.Accepted ? TrustedLocationPromptResult.Accepted : TrustedLocationPromptResult.Declined,
+                window.TrustLocation,
+                window.ContentHash);
+        }
+
+        /// <summary>
+        /// The user's decision about a file from an untrusted location, made before it is loaded.
+        /// </summary>
+        private sealed class UntrustedFileDecision
+        {
+            /// <summary>The user declined; nothing must be loaded.</summary>
+            internal bool Declined { get; init; }
+
+            /// <summary>The user accepted the file in the pre-load prompt.</summary>
+            internal bool AcceptedBeforeLoad { get; init; }
+
+            /// <summary>The pre-load prompt was not shown, so the post-load warning and run block apply.</summary>
+            internal bool DisplayPostLoadWarning { get; init; }
+
+            /// <summary>"Trust this location" was checked. Applied only once the file has loaded.</summary>
+            internal bool TrustLocation { get; init; }
+
+            /// <summary>Hash of the previewed content, which the load must match; null to skip the check.</summary>
+            internal string ContentHash { get; init; }
+        }
+
+        /// <summary>
+        /// Asks the user whether to load a file from an untrusted location, before anything in it is loaded.
+        /// Nothing is persisted here: the trusted-location choice is applied by
+        /// <see cref="PersistTrustedLocationChoice"/> once the file has actually loaded.
+        /// </summary>
+        /// <param name="path">The file about to be opened or inserted.</param>
+        private UntrustedFileDecision ConfirmUntrustedFileBeforeLoad(string path)
+        {
+            if (!ShouldForceBlockRun(path)) return new UntrustedFileDecision();
+
+            var prompt = TrustedLocationPrompt ?? ShowTrustedLocationPreview;
+            var (result, trustLocation, contentHash) = prompt(path);
+
+            switch (result)
+            {
+                case TrustedLocationPromptResult.NotShown:
+                    return new UntrustedFileDecision { DisplayPostLoadWarning = true };
+
+                case TrustedLocationPromptResult.Declined:
+                    if (trustLocation)
+                    {
+                        ToastManager?.CreateRealTimeInfoWindow(WpfResources.TrustLocationSkippedNotification);
+                    }
+                    return new UntrustedFileDecision { Declined = true };
+
+                default:
+                    return new UntrustedFileDecision
+                    {
+                        AcceptedBeforeLoad = true,
+                        TrustLocation = trustLocation,
+                        ContentHash = contentHash
+                    };
+            }
+        }
+
+        /// <summary>
+        /// Adds the file's folder to the trusted locations when the user asked for it in the prompt.
+        /// Call only after the file has loaded, so a cancelled or failed open never trusts the folder.
+        /// </summary>
+        private void PersistTrustedLocationChoice(UntrustedFileDecision decision, string directoryName)
+        {
+            if (!decision.AcceptedBeforeLoad || !decision.TrustLocation) return;
+
+            if (PreferenceSettings.AddTrustedLocation(directoryName))
+            {
+                ToastManager?.CreateRealTimeInfoWindow(string.Format(WpfResources.TrustLocationAddedNotification, directoryName));
+            }
+        }
+
+        private void UpdateFileTrustWarningUi(bool displayTrustWarning, string directoryName)
+        {
+            if (FileTrustViewModel == null) return;
+
+            if (displayTrustWarning)
+            {
+                // Skip these when opening dyf
+                FileTrustViewModel.AllowOneTimeTrust = false;
+                FileTrustViewModel.DynFileDirectoryName = directoryName;
+                FileTrustViewModel.ShowWarningPopup = true;
+                (HomeSpaceViewModel as HomeWorkspaceViewModel)?.UpdateRunStatusMsgBasedOnStates();
+            }
+            else if (FileTrustViewModel.ShowWarningPopup)
+            {
+                // The new file does not need trust warning, dismiss the popup from the previous workspace
+                FileTrustViewModel.ShowWarningPopup = false;
+                FileTrustViewModel.DynFileDirectoryName = string.Empty;
+                FileTrustViewModel.AllowOneTimeTrust = false;
+                (HomeSpaceViewModel as HomeWorkspaceViewModel)?.UpdateRunStatusMsgBasedOnStates();
+            }
+        }
+
         /// <summary>
         /// Insert a definition or a custom node.
         /// For most cases, parameters variable refers to the file path to open
@@ -2295,6 +2532,16 @@ namespace Dynamo.ViewModels
         /// </summary>
         /// <param name="parameters"></param>
         private void Insert(object parameters)
+        {
+            TryInsert(parameters);
+        }
+
+        /// <summary>
+        /// Inserts a definition or a custom node; see <see cref="Insert(object)"/> for the parameters.
+        /// </summary>
+        /// <param name="parameters">The file path, or a tuple of the path and the manual run flag.</param>
+        /// <returns>True when the file was inserted; false when the user declined it or inserting failed.</returns>
+        private bool TryInsert(object parameters)
         {
             // try catch for exceptions thrown while opening files, say from a future version,
             // that can't be handled reliably
@@ -2315,27 +2562,47 @@ namespace Dynamo.ViewModels
 
                 var directoryName = Path.GetDirectoryName(filePath);
 
-                // Display trust warning when file is not among trust location and warning feature is on
-                bool displayTrustWarning = !PreferenceSettings.IsTrustedLocation(directoryName)
-                    && !filePath.EndsWith("dyf")
-                    && !DynamoModel.IsTestMode
-                    && !PreferenceSettings.DisableTrustWarnings
-                    && FileTrustViewModel != null;
-                RunSettings.ForceBlockRun = displayTrustWarning;
-                // Execute graph open command
-                ExecuteCommand(new DynamoModel.InsertFileCommand(filePath, forceManualMode));
+                UntrustedFileDecision trust;
+                for (var attempt = 1; ; attempt++)
+                {
+                    // Decide about an untrusted file BEFORE inserting, so a declined graph is never inserted.
+                    trust = ConfirmUntrustedFileBeforeLoad(filePath);
+                    if (trust.Declined) return false;
 
+                    try
+                    {
+                        // When the trust prompt could not be shown before inserting, block the run so the
+                        // untrusted graph cannot run before it is accepted. The content hash makes the model
+                        // insert only the content the user approved.
+                        ExecuteCommand(new DynamoModel.InsertFileCommand(filePath, forceManualMode, trust.DisplayPostLoadWarning)
+                        {
+                            ExpectedContentHash = trust.ContentHash
+                        });
+                        break;
+                    }
+                    catch (FileChangedSincePreviewException) when (attempt < MaxTrustPromptAttempts)
+                    {
+                        // Nothing was inserted. Show the prompt again with the file's current content.
+                        model.Logger.Log($"'{filePath}' changed after it was previewed; asking again.");
+                    }
+                }
+
+                PersistTrustedLocationChoice(trust, directoryName);
                 this.FitViewCommand.Execute(null);
 
-                // Only show trust warning popup when current opened workspace is homeworkspace and not custom node workspace
-                if (displayTrustWarning && (currentWorkspaceViewModel?.IsHomeSpace ?? false))
+                // An insert accepted in the preview prompt leaves the trust state of the current
+                // workspace as it was, so only the legacy post-load warning updates the popup.
+                if (!trust.AcceptedBeforeLoad && (currentWorkspaceViewModel?.IsHomeSpace ?? false))
                 {
-                    // Skip these when opening dyf
-                    FileTrustViewModel.AllowOneTimeTrust = false;
-                    FileTrustViewModel.DynFileDirectoryName = directoryName;
-                    FileTrustViewModel.ShowWarningPopup = true;
-                    (HomeSpaceViewModel as HomeWorkspaceViewModel)?.UpdateRunStatusMsgBasedOnStates();
+                    UpdateFileTrustWarningUi(trust.DisplayPostLoadWarning, directoryName);
                 }
+            }
+            catch (FileChangedSincePreviewException e)
+            {
+                // The file kept changing between preview and insert. Nothing was inserted.
+                model.Logger.Log(e.Message);
+                ToastManager?.CreateRealTimeInfoWindow(WpfResources.FileTrustPreviewFileChanged);
+                return false;
             }
             catch (Exception e)
             {
@@ -2365,9 +2632,10 @@ namespace Dynamo.ViewModels
                     throw e;
 #pragma warning restore CA2200 // Rethrow to preserve stack details
                 }
-                return;
+                return false;
             }
             this.ShowStartPage = false; // Hide start page if there's one.
+            return true;
         }
 
         internal void OpenOnboardingGuideFile()
@@ -2378,8 +2646,15 @@ namespace Dynamo.ViewModels
 
         private bool CanOpen(object parameters)
         {
-
-            var filePath = parameters as string;
+            string filePath = parameters as string;
+            if (filePath == null && parameters is Tuple<string, bool> packedTwo)
+            {
+                filePath = packedTwo.Item1;
+            }
+            else if (filePath == null && parameters is Tuple<string, bool, bool> packedThree)
+            {
+                filePath = packedThree.Item1;
+            }
 
             if (!PathHelper.IsValidPath(filePath))
             {
@@ -2479,12 +2754,7 @@ namespace Dynamo.ViewModels
         /// <param name="parameter"></param>
         private void ShowOpenDialogAndOpenResult(object parameter)
         {
-            if (HomeSpace.HasUnsavedChanges)
-            {
-                if (!AskUserToSaveWorkspaceOrCancel(HomeSpace))
-                    return;
-            }
-
+            // Unsaved changes are handled by Open, after the trust decision for the chosen file.
             bool isTemplate = parameter is string s && string.Equals(s, "Template", StringComparison.Ordinal);
             var fileExtensions = isTemplate ? "*.dyn" : "*.dyn;*.dyf";
             var dialogTitle = isTemplate
@@ -2551,11 +2821,11 @@ namespace Dynamo.ViewModels
                     if (isTemplate)
                     {
                         // File opening API which does not modify the original template file
-                        Open(new Tuple<string, bool, bool>(_fileDialog.FileName, _fileDialog.RunManualMode, true));
+                        Open(new Tuple<string, bool, bool>(_fileDialog.FileName, _fileDialog.RunManualMode, true), promptToSaveHomeSpace: true);
                     }
                     else
                     {
-                        Open(new Tuple<string, bool>(_fileDialog.FileName, _fileDialog.RunManualMode));
+                        Open(new Tuple<string, bool>(_fileDialog.FileName, _fileDialog.RunManualMode), promptToSaveHomeSpace: true);
                         LastSavedLocation = Path.GetDirectoryName(_fileDialog.FileName);
                     }
                 }
@@ -2643,9 +2913,9 @@ namespace Dynamo.ViewModels
             {
                 if (CanOpen(_fileDialog.FileName))
                 {
-                    Insert(new Tuple<string, bool>(_fileDialog.FileName, _fileDialog.RunManualMode));
-
-                    if (HomeSpace.RunSettings.RunType != RunType.Manual)
+                    // Nothing changes in the current workspace when the insert is declined or fails.
+                    if (TryInsert(new Tuple<string, bool>(_fileDialog.FileName, _fileDialog.RunManualMode))
+                        && HomeSpace.RunSettings.RunType != RunType.Manual)
                     {
                         ToastManager.CreateRealTimeInfoWindow(Properties.Resources.InsertGraphRunModeNotificationText);
                         HomeSpace.RunSettings.RunType = RunType.Manual;
@@ -2661,12 +2931,7 @@ namespace Dynamo.ViewModels
 
         private void OpenRecent(object path)
         {
-            // Make sure user get chance to save unsaved changes first
-            if (CurrentSpaceViewModel.HasUnsavedChanges)
-            {
-                if (!AskUserToSaveWorkspaceOrCancel(HomeSpace))
-                    return;
-            }
+            // Open asks to save unsaved changes, after the trust decision for the file.
             this.Open(path as string);
         }
 
@@ -2770,16 +3035,17 @@ namespace Dynamo.ViewModels
         {
             try
             {
-                Model.Logger.Log(string.Format(Properties.Resources.SavingInProgress, path));
                 var hasSaved = false;
-                if (path.Contains(Model.PathManager.TemplatesDirectory))
+                if (IsPathInTemplateDirectoryTree(path, Model.PathManager.TemplatesDirectory))
                 {
                     // Give user notifications
+                    Model.Logger.Log(string.Format("{0}: {1}", path, WpfResources.WorkspaceSaveTemplateDirectoryBlockMsg));
                     DynamoMessageBox.Show(Owner, WpfResources.WorkspaceSaveTemplateDirectoryBlockMsg, WpfResources.WorkspaceSaveTemplateDirectoryBlockTitle,
                         MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
                 else
                 {
+                    Model.Logger.Log(string.Format(Properties.Resources.SavingInProgress, path));
                     hasSaved = CurrentSpaceViewModel.Save(path, isBackup, Model.EngineController, saveContext);
                 }
 
@@ -2817,6 +3083,50 @@ namespace Dynamo.ViewModels
                         MessageBoxButton.OK,
                         MessageBoxImage.Warning);
             }
+        }
+
+        internal static bool IsPathInTemplateDirectoryTree(string path, string templatesDirectory)
+        {
+            if (string.IsNullOrEmpty(path) || string.IsNullOrEmpty(templatesDirectory))
+            {
+                return false;
+            }
+
+            try
+            {
+                var templateRootDirectory = GetTemplateRootDirectory(templatesDirectory);
+                var templateRootPath = Path.GetFullPath(templateRootDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                var savePath = Path.GetFullPath(path);
+
+                return savePath.Equals(templateRootPath, StringComparison.OrdinalIgnoreCase) ||
+                    savePath.StartsWith(templateRootPath + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) ||
+                    savePath.StartsWith(templateRootPath + Path.AltDirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+            }
+            catch (ArgumentException)
+            {
+                return false;
+            }
+            catch (IOException)
+            {
+                return false;
+            }
+            catch (NotSupportedException)
+            {
+                return false;
+            }
+        }
+
+        private static string GetTemplateRootDirectory(string templatesDirectory)
+        {
+            var directoryInfo = new DirectoryInfo(templatesDirectory);
+            if (directoryInfo.Parent != null &&
+                directoryInfo.Name.Length == 5 && directoryInfo.Name[2] == '-' &&
+                string.Equals(directoryInfo.Parent.Name, Configurations.TemplatesAsString, StringComparison.OrdinalIgnoreCase))
+            {
+                return directoryInfo.Parent.FullName;
+            }
+
+            return directoryInfo.FullName;
         }
 
         /// <summary>
@@ -3163,9 +3473,52 @@ namespace Dynamo.ViewModels
             }
         }
 
+        /// <summary>
+        /// "Save" is only meaningful when there is something new to persist, so it is also
+        /// gated on the current workspace's dirty flag (unlike "Save As", which can always
+        /// save a copy regardless of whether anything changed).
+        /// </summary>
         internal bool CanShowSaveDialogIfNeededAndSaveResultCommand(object parameter)
         {
-            return true;
+            return !GuideFlowEvents.IsAnyGuideActive && !ShowStartPage && (Model.CurrentWorkspace?.HasUnsavedChanges ?? false);
+        }
+
+        /// <summary>
+        /// Whether the current workspace can be saved via the "Save" menu item, hotkey, and
+        /// toolbar button. Bound directly (rather than relying solely on the command's
+        /// CanExecute-driven IsEnabled coercion) because WPF's MenuItem does not reliably
+        /// coerce IsEnabled when the very first CanExecute evaluation is false.
+        /// </summary>
+        public bool CanSaveWorkspace => CanShowSaveDialogIfNeededAndSaveResultCommand(null);
+
+        /// <summary>
+        /// Whether the current workspace can be saved via the "Save As" menu item and hotkey.
+        /// Bound directly for the same reason as <see cref="CanSaveWorkspace"/>.
+        /// </summary>
+        public bool CanSaveWorkspaceAs => CanShowSaveDialogAndSaveResult(null);
+
+        /// <summary>
+        /// Keeps the Save/Save As commands (menu items, shortcut bar, and Ctrl+S/Ctrl+Shift+S)
+        /// in sync with the guided tour state. Unlike ShowStartPage, this is not tied to
+        /// workspace-creation flows, so it can safely gate CanExecute without resurrecting
+        /// DYN-10717 (Save/Save As stuck disabled on a fresh workspace).
+        /// </summary>
+        private void OnGuidedTourStateChanged(GuidedTourStateEventArgs args)
+        {
+            NotifySaveCommandsChanged();
+        }
+
+        /// <summary>
+        /// Raises change notifications for the Save/Save As commands and their bound
+        /// CanSaveWorkspace(As) properties, keeping the menu items, hotkeys, and toolbar
+        /// button in sync.
+        /// </summary>
+        private void NotifySaveCommandsChanged()
+        {
+            ShowSaveDialogIfNeededAndSaveResultCommand?.RaiseCanExecuteChanged();
+            ShowSaveDialogAndSaveResultCommand?.RaiseCanExecuteChanged();
+            RaisePropertyChanged(nameof(CanSaveWorkspace));
+            RaisePropertyChanged(nameof(CanSaveWorkspaceAs));
         }
 
         public void ShowSaveDialogAndSaveResult(object parameter)
@@ -3289,7 +3642,7 @@ namespace Dynamo.ViewModels
 
         internal bool CanShowSaveDialogAndSaveResult(object parameter)
         {
-            return true;
+            return !GuideFlowEvents.IsAnyGuideActive && !ShowStartPage;
         }
 
         public void ToggleFullscreenWatchShowing(object parameter)
@@ -3491,14 +3844,17 @@ namespace Dynamo.ViewModels
                 {
                     OnEnableShortcutBarItems(false);
                 }
-                RunSettings.ForceBlockRun = false;
+                if (HomeRunSettings != null)
+                {
+                    HomeRunSettings.ForceBlockRun = false;
+                }
                 OnRequestCloseHomeWorkSpace();
             }
         }
 
         private bool CanCloseHomeWorkspace(object parameter)
         {
-            return CanRunGraph || RunSettings.ForceBlockRun;
+            return CanRunGraph || (HomeRunSettings?.ForceBlockRun ?? false);
         }
 
         /// <summary>
@@ -3604,14 +3960,43 @@ namespace Dynamo.ViewModels
 
         public void SaveImage(object parameters)
         {
-            OnRequestSaveImage(this, new ImageSaveEventArgs(parameters.ToString()));
+            var args = new ImageSaveEventArgs(parameters.ToString());
 
-            string message = String.Concat(WpfResources.ExportWorkspaceAsImage, parameters.ToString());
+            System.Windows.Input.Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
+            try
+            {
+                OnRequestSaveImage(this, args);
+            }
+            finally
+            {
+                System.Windows.Input.Mouse.OverrideCursor = null;
+            }
 
+            var message = args.Success
+                ? String.Concat(WpfResources.ExportWorkspaceAsImage, parameters.ToString())
+                : GetImageExportFailedMessage(args.ExportResult);
             ToastManager?.CreateRealTimeInfoWindow(message, true);
 
             Dynamo.Logging.Analytics.TrackTaskCommandEvent("ImageCapture",
                 "NodeCount", CurrentSpace.Nodes.Count());
+        }
+
+        /// <summary>
+        /// Returns the message shown when saving the workspace image failed
+        /// </summary>
+        /// <param name="result">Why the save failed, as set by the canvas image handler.</param>
+        /// <returns>The message to show.</returns>
+        internal static string GetImageExportFailedMessage(ExportImageResult? result)
+        {
+            switch (result)
+            {
+                case ExportImageResult.EmptyDrawing:
+                    return WpfResources.CantExportWorkspaceAsImageEmptyMessage;
+                case ExportImageResult.NotValidAsImage:
+                    return WpfResources.CantExportWorkspaceAsImageNotValidMessage;
+                default:
+                    return WpfResources.CantExportWorkspaceAsImageSaveFailedMessage;
+            }
         }
 
         private void Save3DImage(object parameters)
@@ -4205,7 +4590,10 @@ namespace Dynamo.ViewModels
                 || model.PreferenceSettings.DisableTrustWarnings)
             {
                 FileTrustViewModel.ShowWarningPopup = false;
-                RunSettings.ForceBlockRun = false;
+                if (HomeRunSettings != null)
+                {
+                    HomeRunSettings.ForceBlockRun = false;
+                }
                 Model.CurrentWorkspace.RequestRun();
                 return;
             }
@@ -4228,7 +4616,10 @@ namespace Dynamo.ViewModels
                 && !string.IsNullOrWhiteSpace(currentWorkspaceViewModel.FileName))
             {
                 FileTrustViewModel.ShowWarningPopup = true;
-                RunSettings.ForceBlockRun = true;
+                if (HomeRunSettings != null)
+                {
+                    HomeRunSettings.ForceBlockRun = true;
+                }
                 (HomeSpaceViewModel as HomeWorkspaceViewModel).UpdateRunStatusMsgBasedOnStates();
             }
         }
@@ -4754,23 +5145,90 @@ namespace Dynamo.ViewModels
             return BackgroundPreviewViewModel != null &&
                     !CurrentSpaceViewModel.HasSelection;
         }
-        private void FitCanvasToSelectedNodes(List<NodeViewModel> nodes)
+
+        private readonly struct HomeEndCandidate
         {
-            var nodeSet = new HashSet<NodeModel>(nodes.Select(nvm => nvm.NodeModel));
-            var groups = CurrentSpaceViewModel.Annotations.Where(a => a.Nodes.Any(n => nodeSet.Contains(n)));
-            nodes.ForEach((ele) => DynamoSelection.Instance.Selection.Add(ele.NodeModel));
-            groups.ToList().ForEach((grp) => DynamoSelection.Instance.Selection.Add(grp.AnnotationModel));
+            public HomeEndCandidate(double left, double right, IReadOnlyList<ISelectable> models)
+            {
+                Left = left;
+                Right = right;
+                Models = models;
+            }
+
+            public double Left { get; }
+            public double Right { get; }
+            public IReadOnlyList<ISelectable> Models { get; }
+        }
+
+        private IEnumerable<HomeEndCandidate> BuildHomeEndCandidates()
+        {
+            var workspace = CurrentSpaceViewModel;
+            var annotations = workspace.Annotations;
+
+            foreach (var nvm in workspace.Nodes)
+            {
+                var models = new List<ISelectable> { nvm.NodeModel };
+                foreach (var avm in annotations.Where(a => a.AnnotationModel.ContainsModel(nvm.NodeModel)))
+                {
+                    models.Add(avm.AnnotationModel);
+                }
+                yield return new HomeEndCandidate(nvm.X, nvm.X + nvm.ActualWidth, models);
+            }
+
+            foreach (var noteVM in workspace.Notes)
+            {
+                if (annotations.Any(a => a.AnnotationModel.ContainsModel(noteVM.Model)))
+                {
+                    continue;
+                }
+                yield return new HomeEndCandidate(
+                    noteVM.Left,
+                    noteVM.Left + noteVM.Model.Width,
+                    new ISelectable[] { noteVM.Model });
+            }
+
+            foreach (var avm in annotations)
+            {
+                var hasNodes = avm.Nodes.OfType<NodeModel>().Any();
+                if (hasNodes)
+                {
+                    continue;
+                }
+                var hasNotes = avm.Nodes.OfType<NoteModel>().Any();
+                if (!hasNotes)
+                {
+                    continue;
+                }
+                yield return new HomeEndCandidate(
+                    avm.Left,
+                    avm.Left + avm.Width,
+                    new ISelectable[] { avm.AnnotationModel });
+            }
+        }
+
+        private void FitCanvasToSelectedCandidates(IEnumerable<HomeEndCandidate> candidates)
+        {
+            foreach (var candidate in candidates)
+            {
+                foreach (var model in candidate.Models)
+                {
+                    DynamoSelection.Instance.Selection.Add(model);
+                }
+            }
             FitViewCommand.Execute(true);
             DynamoSelection.Instance.ClearSelection();
         }
+
         internal void GoToLeftMostNode(object parameter)
         {
-            if (CurrentSpaceViewModel.Nodes.Count > 0)
+            var candidates = BuildHomeEndCandidates().ToList();
+            if (candidates.Count == 0)
             {
-                double minX = CurrentSpaceViewModel.Nodes.Min(x => x.X);
-                var nodes = CurrentSpaceViewModel.Nodes.Where(x => x.X <= minX + tolerance).ToList();
-                FitCanvasToSelectedNodes(nodes);
+                return;
             }
+            double minLeft = candidates.Min(c => c.Left);
+            var winners = candidates.Where(c => c.Left <= minLeft + tolerance);
+            FitCanvasToSelectedCandidates(winners);
         }
         internal bool CanGoToLeftMostNode(object obj)
         {
@@ -4778,12 +5236,14 @@ namespace Dynamo.ViewModels
         }
         internal void GoToRightMostNode(object parameter)
         {
-            if (CurrentSpaceViewModel.Nodes.Count > 0)
+            var candidates = BuildHomeEndCandidates().ToList();
+            if (candidates.Count == 0)
             {
-                double maxX = CurrentSpaceViewModel.Nodes.Max(x => x.X + x.ActualWidth);
-                var nodes = CurrentSpaceViewModel.Nodes.Where(x => x.X + x.ActualWidth >= maxX - tolerance).ToList();
-                FitCanvasToSelectedNodes(nodes);         
+                return;
             }
+            double maxRight = candidates.Max(c => c.Right);
+            var winners = candidates.Where(c => c.Right >= maxRight - tolerance);
+            FitCanvasToSelectedCandidates(winners);
         }
         internal bool CanGoToRightMostNode(object obj)
         {
@@ -4869,8 +5329,10 @@ namespace Dynamo.ViewModels
             if (!AskUserToSaveWorkspacesOrCancel(shutdownParams.AllowCancellation))
                 return false;
 
-
-            NetworkUtilities.StopInternetCheck();
+            if (!Model.NoNetworkMode)
+            {
+                NetworkUtilities.StopInternetCheck();
+            }
 
             // 'shutdownSequenceInitiated' is marked as true here indicating
             // that the shutdown may not be stopped.

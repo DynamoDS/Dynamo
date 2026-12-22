@@ -931,6 +931,11 @@ namespace Dynamo.Wpf.ViewModels.Watch3D
 #if DEBUG
             renderTimer.Start();
 #endif
+            if (IsOwnedByRemovedNode(taskPackages))
+            {
+                return;
+            }
+
             var packages = taskPackages.Packages;
 
             var meshPackages = packages.Where(renderPackage => (renderPackage as HelixRenderPackage)?.MeshVertexCount % 3 == 0)

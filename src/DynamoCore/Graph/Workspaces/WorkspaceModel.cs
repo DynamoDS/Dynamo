@@ -286,12 +286,27 @@ namespace Dynamo.Graph.Workspaces
         private string author = "None provided";
         private string description;
         private bool hasUnsavedChanges;
+
+        /// <summary>
+        /// Tracks whether something marked this workspace dirty independently of the
+        /// undo-stack depth tracking (e.g. workspace-level/administrative state such as a
+        /// unit-conversion node's selected units, geometry scale factor, active linter, or
+        /// custom graph metadata -- none of which go through the tagged undo-recording
+        /// system). UpdateHasUnsavedChangesFromSavedStateAffectingDepth() ORs this in rather
+        /// than letting undo-depth comparisons blindly overwrite it, so an unrelated
+        /// undo/redo can never silently discard a real, independently-flagged unsaved change
+        /// (DYN-10717).
+        /// </summary>
+        private bool independentDirtyFlag;
         private bool isReadOnly;
         private readonly List<NodeModel> nodes;
+        // GUID index for the AI change record. Kept in sync with nodes, under lock (nodes).
+        private readonly Dictionary<Guid, NodeModel> nodesByGuid = new Dictionary<Guid, NodeModel>();
         private readonly List<NoteModel> notes;
         private readonly List<AnnotationModel> annotations;
         internal readonly List<PresetModel> presets;
         private readonly UndoRedoRecorder undoRecorder;
+        private int savedUndoDepth;
         private static List<ModelBase> savedModels = null;
         private double scaleFactor = 1.0;
         private bool hasNodeInSyncWithDefinition;
@@ -306,7 +321,7 @@ namespace Dynamo.Graph.Workspaces
         private List<INodeLibraryDependencyInfo> externalFileReferences;
         private Dictionary<Guid, PackageInfo> nodePackageDictionary = new Dictionary<Guid, PackageInfo>();
         private Dictionary<Guid, DependencyInfo> localDefinitionsDictionary = new Dictionary<Guid, DependencyInfo>();
-        private Dictionary<Guid, DependencyInfo> externalFilesDictionary = new Dictionary<Guid, DependencyInfo>();
+        private protected readonly Dictionary<Guid, DependencyInfo> externalFilesDictionary = new Dictionary<Guid, DependencyInfo>();
         private readonly string customNodeExtension = ".dyf";
 
         /// <summary>
@@ -430,7 +445,7 @@ namespace Dynamo.Graph.Workspaces
         internal virtual void OnSaved()
         {
             LastSaved = DateTime.Now;
-            HasUnsavedChanges = false;
+            MarkAsSaved();
 
             if (Saved != null)
                 Saved();
@@ -991,61 +1006,15 @@ namespace Dynamo.Graph.Workspaces
         }
 
         /// <summary>
-        /// Computes the external file references if the Workspace Model is a HomeWorkspaceModel and graph is not running.
+        /// Computes the external file references for this workspace. The base implementation
+        /// returns an empty list; only <see cref="HomeWorkspaceModel"/> overrides this, since
+        /// computing references relies on inspecting evaluated output values from a running
+        /// engine, which other workspace types (e.g. custom nodes) don't have.
         /// </summary>
         /// <returns></returns>
-        private List<INodeLibraryDependencyInfo> ComputeExternalFileReferences()
+        private protected virtual List<INodeLibraryDependencyInfo> ComputeExternalFileReferences()
         {
-            var externalFiles = new Dictionary<object, DependencyInfo>();
-
-            // If an execution is in progress we'll have to wait for it to be done before we can gather the
-            // external file references as this implementation relies on the output values of each node.
-            //instead just bail to avoid blocking the UI.
-            if (this is HomeWorkspaceModel homeWorkspaceModel && homeWorkspaceModel.RunSettings.RunEnabled && !RunSettings.ForceBlockRun)
-            {
-                foreach (var node in nodes)
-                {
-                    externalFilesDictionary.TryGetValue(node.GUID, out var serializedDependencyInfo);
-
-                    // Check for the file path string value at each of the output ports of all nodes in the workspace. 
-                    foreach (var port in node.OutPorts)
-                    {
-                        var id = node.GetAstIdentifierForOutputIndex(port.Index)?.Name;
-                        var mirror = homeWorkspaceModel.EngineController.GetMirror(id);
-                        var data = mirror?.GetData().Data;
-
-                        if (data is string dataString && dataString.Contains(@"\"))
-                        {
-                            // Check if the value exists on disk
-                            PathHelper.FileInfoAtPath(dataString, out bool fileExists, out string fileSize);
-                            if (fileExists)
-                            {
-                                var externalFilePath = Path.GetFullPath(dataString);
-                                var externalFileName = Path.GetFileName(dataString);
-
-                                if (!externalFiles.ContainsKey(externalFilePath))
-                                {
-                                    externalFiles[externalFilePath] = new DependencyInfo(externalFileName, dataString, ReferenceType.External);
-                                }
-
-                                externalFiles[externalFilePath].AddDependent(node.GUID);
-                                externalFiles[externalFilePath].Size = fileSize;
-                            }
-                            // Read the serialized value for that node.
-                            else if (serializedDependencyInfo != null && dataString.Contains(serializedDependencyInfo.Name))
-                            {
-                                if (!externalFiles.ContainsKey(serializedDependencyInfo.Name))
-                                {
-                                    externalFiles[serializedDependencyInfo.Name] = new DependencyInfo(serializedDependencyInfo.Name, ReferenceType.External);
-                                }
-                                externalFiles[serializedDependencyInfo.Name].AddDependent(node.GUID);
-                            }
-                        }
-                    }
-                }
-            }
-
-            return externalFiles.Values.ToList<INodeLibraryDependencyInfo>();
+            return new List<INodeLibraryDependencyInfo>();
         }
 
         /// <summary>
@@ -1098,6 +1067,7 @@ namespace Dynamo.Graph.Workspaces
                     if (!File.Exists(this.FileName)) // but the filename is invalid
                     {
                         this.fileName = string.Empty;
+                        independentDirtyFlag = true;
                         hasUnsavedChanges = true;
                     }
                 }
@@ -1110,6 +1080,436 @@ namespace Dynamo.Graph.Workspaces
                 RaisePropertyChanged("HasUnsavedChanges");
             }
         }
+
+        /// <summary>
+        /// Marks this workspace as having unsaved changes due to a workspace-level or
+        /// administrative change that is not tracked by the undo/redo system. Unlike
+        /// setting <see cref="HasUnsavedChanges"/> directly, this ensures the flag cannot be
+        /// silently cleared by an unrelated Undo/Redo operation that returns the undo stack
+        /// to its last-saved position (DYN-10717).
+        /// </summary>
+        public void MarkAsIndependentlyModified()
+        {
+            independentDirtyFlag = true;
+            HasUnsavedChanges = true;
+        }
+
+        #region AI change record
+
+        private readonly System.Threading.Lock aiTurnsLock = new System.Threading.Lock();
+        private readonly Dictionary<string, AITurnState> aiTurns = new Dictionary<string, AITurnState>(StringComparer.Ordinal);
+        private int lastAITurnNumber;
+
+        private int aiEditDepth;
+        private int currentAIEdit;
+        private static int lastAIEdit;
+
+        /// <summary>
+        /// Raised when the AI change record changes (DYN-11011 summary chip).
+        /// </summary>
+        internal event Action AIChangesUpdated;
+
+        private void OnAIChangesUpdated()
+        {
+            AIChangesUpdated?.Invoke();
+        }
+
+        /// <summary>
+        /// True while a <see cref="BeginAIEdit"/> scope is open; node edits then keep
+        /// <see cref="NodeModel.AIChange"/>. Never saved to the .dyn file.
+        /// </summary>
+        [JsonIgnore]
+        public bool IsAIEditInProgress => Volatile.Read(ref aiEditDepth) > 0;
+
+        /// <summary>
+        /// Number of the open <see cref="BeginAIEdit"/> scope, unique across workspaces; 0 when none
+        /// is open. Nested scopes share the number of the outermost one.
+        /// </summary>
+        internal int CurrentAIEdit => IsAIEditInProgress ? Volatile.Read(ref currentAIEdit) : 0;
+
+        /// <summary>
+        /// Starts an AI-driven edit (DynamoMCP). Dispose to end it; disposing twice is safe and scopes
+        /// nest. An undisposed scope stays open for the session, so a person's edits stop clearing AI
+        /// change records.
+        /// </summary>
+        public IDisposable BeginAIEdit()
+        {
+            if (Interlocked.Increment(ref aiEditDepth) == 1)
+            {
+                Volatile.Write(ref currentAIEdit, Interlocked.Increment(ref lastAIEdit));
+            }
+            return new AIEditScope(this);
+        }
+
+        private sealed class AIEditScope : IDisposable
+        {
+            private WorkspaceModel workspace;
+
+            internal AIEditScope(WorkspaceModel workspace)
+            {
+                this.workspace = workspace;
+            }
+
+            public void Dispose()
+            {
+                var owner = Interlocked.Exchange(ref workspace, null);
+                if (owner != null)
+                {
+                    Interlocked.Decrement(ref owner.aiEditDepth);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Records that an AI Assistant turn placed, modified or moved a node. A turn's changes combine
+        /// into its net effect (see <see cref="AINodeChange"/>). The turn keeps its own copy;
+        /// <see cref="NodeModel.AIChange"/> shows it too, replacing an earlier turn's record. Never marks
+        /// the workspace as unsaved. Record inside the <see cref="BeginUndoActionGroup"/> scope holding
+        /// the turn's edits, so a person can undo the turn from its review popover.
+        /// </summary>
+        /// <param name="nodeId">The node. Unknown and transient nodes are ignored.</param>
+        /// <param name="kind">What the change was.</param>
+        /// <param name="turnId">Identifies the turn, for example the id of the undo group holding its edits.</param>
+        /// <param name="inputName">Required for <see cref="AIChangeKind.Modified"/>: the port or setting that changed.</param>
+        /// <param name="before">Value before the change (position, for a move), as display text.</param>
+        /// <param name="after">Value after the change (position, for a move), as display text.</param>
+        public void RecordAINodeChange(
+            Guid nodeId,
+            AIChangeKind kind,
+            string turnId,
+            string inputName = null,
+            string before = null,
+            string after = null)
+        {
+            ValidateAITurnId(turnId);
+            if (kind == AIChangeKind.Modified && string.IsNullOrEmpty(inputName))
+            {
+                throw new ArgumentException("A modified node must name the input that changed.", nameof(inputName));
+            }
+
+            var node = FindNodeForAIRecord(nodeId);
+            if (node == null || node.IsTransient)
+            {
+                return;
+            }
+
+            // Update the turn under the lock; set the node's record after, since that raises events.
+            AINodeChange change;
+            AINodeChange markBeforeTurn = null;
+            lock (aiTurnsLock)
+            {
+                // Combine with the turn's own copy: the node's current record may have been cleared by a
+                // person or belong to an earlier turn.
+                var turn = GetOrCreateAITurn(turnId);
+                var current = node.AIChange;
+                if (current == null || !string.Equals(current.TurnId, turn.TurnId, StringComparison.Ordinal))
+                {
+                    // The turn takes over the node's record (first touch, or after a person cleared it or
+                    // another turn replaced it). Remember what it shows now, to restore if the net effect
+                    // becomes nothing, so a cleared record is not brought back.
+                    turn.RememberMarkBeforeTurn(nodeId, current);
+                }
+
+                change = AINodeChange.Apply(
+                    turn.GetNodeChange(nodeId),
+                    nodeId,
+                    turn.TurnId,
+                    turn.TurnNumber,
+                    new AIChangeReport(kind, inputName, before, after));
+                turn.SetNodeChange(nodeId, change);
+
+                if (change == null)
+                {
+                    markBeforeTurn = turn.TakeMarkBeforeTurn(nodeId);
+                }
+            }
+
+            if (change != null)
+            {
+                node.AIChange = change;
+                OnAIChangesUpdated();
+                return;
+            }
+
+            // Net effect is now nothing: restore the record from before this turn (none if a person has
+            // edited the node since).
+            if (node.AIChange != null && string.Equals(node.AIChange.TurnId, turnId, StringComparison.Ordinal))
+            {
+                node.AIChange = markBeforeTurn;
+            }
+
+            OnAIChangesUpdated();
+        }
+
+        /// <summary>
+        /// Records that an AI Assistant turn is deleting a node. Call before deleting; nodes not in the
+        /// workspace are ignored. A node the same turn placed is neither listed nor counted. Any other is
+        /// counted once and dropped from the turn's changed nodes. Report the removed connections with
+        /// <see cref="RecordAIConnectorRemoved"/>.
+        /// </summary>
+        /// <param name="nodeId">The node being deleted.</param>
+        /// <param name="turnId">Identifies the turn.</param>
+        public void RecordAINodeDeleted(Guid nodeId, string turnId)
+        {
+            ValidateAITurnId(turnId);
+            var node = FindNodeForAIRecord(nodeId);
+            if (node == null || node.IsTransient)
+            {
+                return;
+            }
+
+            lock (aiTurnsLock)
+            {
+                var turn = GetOrCreateAITurn(turnId);
+                turn.SetNodeChange(nodeId, null);
+                turn.TakeMarkBeforeTurn(nodeId);
+
+                // Ask the turn, not its node changes: the first report removes the change, but a repeat must
+                // still know the turn placed it.
+                if (!turn.PlacedNode(nodeId))
+                {
+                    turn.NodeDeleted(nodeId);
+                }
+            }
+
+            OnAIChangesUpdated();
+        }
+
+        /// <summary>
+        /// Records that an AI Assistant turn added a connection, so one the same turn removes again (or
+        /// puts back) is not counted.
+        /// </summary>
+        public void RecordAIConnectorAdded(Guid startNodeId, int startPortIndex, Guid endNodeId, int endPortIndex, string turnId)
+        {
+            lock (aiTurnsLock)
+            {
+                GetOrCreateAITurn(turnId).ConnectorAdded(
+                    AITurnState.ConnectorKey(startNodeId, startPortIndex, endNodeId, endPortIndex));
+            }
+        }
+
+        /// <summary>
+        /// Records that an AI Assistant turn removed a connection, including by deleting a node at either end.
+        /// </summary>
+        public void RecordAIConnectorRemoved(Guid startNodeId, int startPortIndex, Guid endNodeId, int endPortIndex, string turnId)
+        {
+            lock (aiTurnsLock)
+            {
+                GetOrCreateAITurn(turnId).ConnectorRemoved(
+                    AITurnState.ConnectorKey(startNodeId, startPortIndex, endNodeId, endPortIndex));
+            }
+        }
+
+        /// <summary>
+        /// What one AI Assistant turn did to this workspace, or null if nothing was recorded for it.
+        /// </summary>
+        /// <param name="turnId">Identifies the turn.</param>
+        public AITurnSummary GetAITurnSummary(string turnId)
+        {
+            if (string.IsNullOrEmpty(turnId))
+            {
+                return null;
+            }
+
+            lock (aiTurnsLock)
+            {
+                return aiTurns.TryGetValue(turnId, out var turn) ? BuildAITurnSummary(turn) : null;
+            }
+        }
+
+        /// <summary>
+        /// Every AI Assistant turn recorded in this workspace, oldest first.
+        /// </summary>
+        public IReadOnlyList<AITurnSummary> GetAITurnSummaries()
+        {
+            // Summaries are copies, so callers can read them without the lock
+            lock (aiTurnsLock)
+            {
+                return aiTurns.Values
+                    .OrderBy(t => t.TurnNumber)
+                    .Select(BuildAITurnSummary)
+                    .ToList()
+                    .AsReadOnly();
+            }
+        }
+
+        /// <summary>
+        /// Removes every AI change record: each node's record and every turn's totals. Never marks the
+        /// workspace as unsaved.
+        /// </summary>
+        public void ClearAIChanges()
+        {
+            foreach (var node in Nodes)
+            {
+                node.ClearAIChange();
+            }
+
+            lock (aiTurnsLock)
+            {
+                aiTurns.Clear();
+                lastAITurnNumber = 0;
+            }
+
+            OnAIChangesUpdated();
+        }
+
+        /// <summary>
+        /// Starts an AI Assistant turn: clears node records left by earlier turns, keeping their history, and
+        /// makes sure none of them comes back later, even through a late change from an earlier turn. Never
+        /// marks the workspace unsaved. DynamoMCP calls this at the new turn's first recorded change, inside
+        /// that turn's <see cref="BeginAIEdit"/> scope, so an AI edit in progress does not skip it.
+        /// </summary>
+        /// <param name="turnId">The starting turn; its own records are kept.</param>
+        public void StartAITurn(string turnId)
+        {
+            ValidateAITurnId(turnId);
+
+            foreach (var node in Nodes)
+            {
+                if (node.AIChange != null && !string.Equals(node.AIChange.TurnId, turnId, StringComparison.Ordinal))
+                {
+                    node.ClearAIChange();
+                }
+            }
+
+            lock (aiTurnsLock)
+            {
+                foreach (var turn in aiTurns.Values)
+                {
+                    turn.ForgetMarksBeforeTurn();
+                }
+            }
+
+            OnAIChangesUpdated();
+        }
+
+        private NodeModel FindNodeForAIRecord(Guid nodeId)
+        {
+            lock (nodes)
+            {
+                if (nodesByGuid.TryGetValue(nodeId, out var node) && node.GUID == nodeId)
+                {
+                    return node;
+                }
+
+                // Not indexed under this GUID, for example because it changed after the node was added
+                node = nodes.FirstOrDefault(n => n.GUID == nodeId);
+                if (node != null)
+                {
+                    nodesByGuid[nodeId] = node;
+                }
+
+                return node;
+            }
+        }
+
+        private static void ValidateAITurnId(string turnId)
+        {
+            if (string.IsNullOrEmpty(turnId))
+            {
+                throw new ArgumentException("An AI change must name the turn that made it.", nameof(turnId));
+            }
+        }
+
+        // Call under aiTurnsLock
+        private AITurnState GetOrCreateAITurn(string turnId)
+        {
+            ValidateAITurnId(turnId);
+
+            // Every record passes through here. Inside the turn's BeginUndoActionGroup scope, this
+            // ties the scope's undo step to the turn, so the turn can be undone from its review
+            // popover (CanUndoAITurn).
+            undoRecorder?.TagCoalescingScopeWithAITurn(turnId);
+
+            if (!aiTurns.TryGetValue(turnId, out var turn))
+            {
+                turn = new AITurnState(turnId, ++lastAITurnNumber);
+                aiTurns.Add(turnId, turn);
+            }
+
+            return turn;
+        }
+
+        /// <summary>
+        /// True if the next undo would revert exactly this AI Assistant turn. That needs the turn to
+        /// have recorded its changes inside the <see cref="BeginUndoActionGroup"/> scope holding its
+        /// edits, and nothing to have been recorded for undo since.
+        /// </summary>
+        /// <param name="turnId">Identifies the turn.</param>
+        internal bool CanUndoAITurn(string turnId)
+        {
+            return !string.IsNullOrEmpty(turnId)
+                && CanUndo
+                && string.Equals(undoRecorder.TopActionGroupAITurnId, turnId, StringComparison.Ordinal);
+        }
+
+        // Call under aiTurnsLock
+        private static AITurnSummary BuildAITurnSummary(AITurnState turn)
+        {
+            return new AITurnSummary(turn.TurnId, turn.TurnNumber, turn.NodeChanges, turn.DeletedNodeCount, turn.RemovedConnectorCount);
+        }
+
+        /// <summary>
+        /// Settings whose change counts as a person's edit. They do not raise
+        /// <see cref="NodeModel.Modified"/> (freeze, preview, labels, input/output) or not always (name,
+        /// lacing), so they are watched through property notifications.
+        /// </summary>
+        private static readonly HashSet<string> aiChangeClearingSettings = new HashSet<string>(StringComparer.Ordinal)
+        {
+            nameof(NodeModel.IsFrozen),
+            nameof(NodeModel.IsVisible),
+            nameof(NodeModel.DisplayLabels),
+            nameof(NodeModel.IsSetAsInput),
+            nameof(NodeModel.IsSetAsOutput),
+            nameof(NodeModel.ArgumentLacing),
+            nameof(NodeModel.Name),
+        };
+
+        /// <summary>
+        /// A person changed a node setting (for example froze it), which clears its AI change record.
+        /// </summary>
+        private void ClearAIChangeOnSettingChange(object sender, PropertyChangedEventArgs e)
+        {
+            if (IsAIEditInProgress
+                || sender is not NodeModel node
+                || node.IsTransient
+                || node.AIChange == null
+                || e.PropertyName == null
+                || !aiChangeClearingSettings.Contains(e.PropertyName)
+                // A cache refresh, not a freeze
+                || (e.PropertyName == nameof(NodeModel.IsFrozen) && node.IsUpstreamCacheRefreshInProgress))
+            {
+                return;
+            }
+
+            node.ClearAIChange();
+        }
+
+        // A node's record changed outside the Record methods, e.g. cleared by a person's edit or undo
+        private void RaiseAIChangesUpdatedOnNodeRecordChange(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(NodeModel.AIChange))
+            {
+                OnAIChangesUpdated();
+            }
+        }
+
+        /// <summary>
+        /// A person edited a frozen node. Frozen nodes do not raise <see cref="NodeModel.Modified"/>, so
+        /// this is where such an edit clears the AI change record. An outside change (a watched file)
+        /// keeps it.
+        /// </summary>
+        private void ClearAIChangeOnFrozenEdit(NodeModel node)
+        {
+            if (node.IsTransient || IsAIEditInProgress || node.IsExternalChangeInProgress)
+            {
+                return;
+            }
+
+            node.ClearAIChange();
+        }
+
+        #endregion
 
         /// <summary>
         /// Returns if current workspace is readonly.
@@ -1154,6 +1554,7 @@ namespace Dynamo.Graph.Workspaces
             lock (nodes)
             {
                 nodes.Add(node);
+                nodesByGuid[node.GUID] = node;
             }
 
             OnNodeAdded(node);
@@ -1164,6 +1565,7 @@ namespace Dynamo.Graph.Workspaces
             lock (nodes)
             {
                 nodes.Clear();
+                nodesByGuid.Clear();
             }
 
             OnNodesCleared();
@@ -1429,6 +1831,11 @@ namespace Dynamo.Graph.Workspaces
             guid = Guid.NewGuid();
 
             this.nodes = new List<NodeModel>(nodes);
+            foreach (var node in this.nodes)
+            {
+                nodesByGuid[node.GUID] = node;
+            }
+
             this.notes = new List<NoteModel>(notes);
             foreach (var note in this.notes)
                 note.Workspace = this;
@@ -1451,7 +1858,7 @@ namespace Dynamo.Graph.Workspaces
             FileName = info.FileName;
             Zoom = info.Zoom;
 
-            HasUnsavedChanges = false;
+            MarkAsSaved();
             IsReadOnly = DynamoUtilities.PathHelper.IsReadOnlyPath(fileName);
             LastSaved = DateTime.Now;
 
@@ -1556,6 +1963,14 @@ namespace Dynamo.Graph.Workspaces
         {
             workspaceLoaded = false;
             Log(Resources.ClearingWorkSpace);
+
+            // Turns belong to this graph; a cleared workspace has none
+            lock (aiTurnsLock)
+            {
+                aiTurns.Clear();
+                lastAITurnNumber = 0;
+            }
+            OnAIChangesUpdated();
 
             DynamoSelection.Instance.ClearSelection();
 
@@ -1684,6 +2099,9 @@ namespace Dynamo.Graph.Workspaces
         protected virtual void RegisterNode(NodeModel node)
         {
             node.Modified += NodeModified;
+            node.EditedWhileFrozen += ClearAIChangeOnFrozenEdit;
+            node.PropertyChanged += ClearAIChangeOnSettingChange;
+            node.PropertyChanged += RaiseAIChangesUpdatedOnNodeRecordChange;
             node.ConnectorAdded += OnConnectorAdded;
             node.UpdateASTCollection += OnToggleNodeFreeze;
 
@@ -1715,6 +2133,13 @@ namespace Dynamo.Graph.Workspaces
                 return;
             }
 
+            // A person's edit clears the AI change record. BeginAIEdit scopes (DynamoMCP) and outside
+            // changes (a watched file) keep it.
+            if (!IsAIEditInProgress && !node.IsExternalChangeInProgress)
+            {
+                node.ClearAIChange();
+            }
+
             HasUnsavedChanges = true;
         }
 
@@ -1729,6 +2154,11 @@ namespace Dynamo.Graph.Workspaces
             lock (nodes)
             {
                 if (!nodes.Remove(model)) return;
+
+                if (nodesByGuid.TryGetValue(model.GUID, out var indexed) && ReferenceEquals(indexed, model))
+                {
+                    nodesByGuid.Remove(model.GUID);
+                }
             }
 
             // Ensure the node is removed from the global selection set. In the undo path,
@@ -1763,6 +2193,9 @@ namespace Dynamo.Graph.Workspaces
             node.ConnectorAdded -= OnConnectorAdded;
             node.UpdateASTCollection -= OnToggleNodeFreeze;
             node.Modified -= NodeModified;
+            node.EditedWhileFrozen -= ClearAIChangeOnFrozenEdit;
+            node.PropertyChanged -= ClearAIChangeOnSettingChange;
+            node.PropertyChanged -= RaiseAIChangesUpdatedOnNodeRecordChange;
             node.Dispose();
         }
 
@@ -2405,7 +2838,7 @@ namespace Dynamo.Graph.Workspaces
                 ReferenceResolverProvider = () => { return new IdReferenceResolver(); }
             };
 
-            var result = SerializationExtensions.ReplaceTypeDeclarations(json, true);
+            var result = SerializationExtensions.ReplaceTypeDeclarationsOnOpen(json);
 
             // TODO: Remove after deprecating "IntegerSlider : SliderBase<int>" 
             result = SerializationExtensions.DeserializeIntegerSliderTo64BitType(result);
@@ -2442,7 +2875,7 @@ namespace Dynamo.Graph.Workspaces
                 ReferenceResolverProvider = () => { return new IdReferenceResolver(); }
             };
 
-            var result = SerializationExtensions.ReplaceTypeDeclarations(json, true);
+            var result = SerializationExtensions.ReplaceTypeDeclarationsOnOpen(json);
 
             // TODO: Remove after deprecating "IntegerSlider : SliderBase<int>" 
             result = SerializationExtensions.DeserializeIntegerSliderTo64BitType(result);

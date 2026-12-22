@@ -61,6 +61,24 @@ namespace Dynamo.PythonMigration.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Accept All.
+        /// </summary>
+        public static string AcceptAllForNodeButton {
+            get {
+                return ResourceManager.GetString("AcceptAllForNodeButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Accept this change and the Assistant&apos;s other changes to this node in the current request without asking. To stop being asked about every Python script, turn off &apos;Ask before the Assistant changes Python scripts&apos; in Preferences &gt; Features &gt; Autodesk Assistant. You are still asked when a Python editor has unsaved edits..
+        /// </summary>
+        public static string AcceptAllForNodeButtonTooltip {
+            get {
+                return ResourceManager.GetString("AcceptAllForNodeButtonTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Accept.
         /// </summary>
         public static string AcceptButton {
@@ -288,6 +306,15 @@ namespace Dynamo.PythonMigration.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Next change.
+        /// </summary>
+        public static string NextChangeButtonTooltip {
+            get {
+                return ResourceManager.GetString("NextChangeButtonTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Packaged.
         /// </summary>
         public static string PackagedCustomNodesHeader {
@@ -302,6 +329,15 @@ namespace Dynamo.PythonMigration.Properties {
         public static string PackagedCustomNodesTooltip {
             get {
                 return ResourceManager.GetString("PackagedCustomNodesTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Previous change.
+        /// </summary>
+        public static string PreviousChangeButtonTooltip {
+            get {
+                return ResourceManager.GetString("PreviousChangeButtonTooltip", resourceCulture);
             }
         }
         
@@ -369,7 +405,52 @@ namespace Dynamo.PythonMigration.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Cancel.
+        ///   Looks up a localized string similar to {0} - Approve Assistant Changes.
+        /// </summary>
+        public static string PythonScriptApprovalWindowTitle {
+            get {
+                return ResourceManager.GetString("PythonScriptApprovalWindowTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} - Resolve Conflict with External Changes.
+        /// </summary>
+        public static string PythonScriptChangedOutsideEditorWindowTitle {
+            get {
+                return ResourceManager.GetString("PythonScriptChangedOutsideEditorWindowTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} - Resolve Conflict with Unsaved Edits.
+        /// </summary>
+        public static string PythonScriptConflictWindowTitle {
+            get {
+                return ResourceManager.GetString("PythonScriptConflictWindowTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing was changed. The script on this node changed after this window opened, or its Python editor has unsaved edits or was closed..
+        /// </summary>
+        public static string PythonScriptReviewNothingChangedMessage {
+            get {
+                return ResourceManager.GetString("PythonScriptReviewNothingChangedMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} - Review Assistant Changes.
+        /// </summary>
+        public static string PythonScriptReviewWindowTitle {
+            get {
+                return ResourceManager.GetString("PythonScriptReviewWindowTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reject.
         /// </summary>
         public static string RejectButton {
             get {

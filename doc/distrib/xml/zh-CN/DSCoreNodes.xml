@@ -82,13 +82,13 @@
             <returns name="color">添加两种颜色后的颜色结果</returns>
         </member>
         <member name="M:DSCore.Color.Multiply(DSCore.Color,System.Double)">
-            <summary>将输入颜色乘以数字会产生较深的颜色。输入颜色必须具有小于 255 的 Alpha 值。</summary>
+            <summary>将输入颜色乘以数字会产生更亮的颜色，其中输入颜色必须具有小于 255 的 Alpha 值。</summary>
             <param name="color">要乘以的颜色</param>
             <param name="multiplier">乘数值</param>
             <returns name="color">相乘后的颜色结果</returns>
         </member>
         <member name="M:DSCore.Color.Divide(DSCore.Color,System.Double)">
-            <summary>将输入颜色除以数字会产生较浅的颜色并移除颜色色调</summary>
+            <summary>将输入颜色除以数字会产生更深的颜色并移除颜色色调</summary>
             <param name="color">要除以的颜色</param>
             <param name="dividend">被除数值</param>
             <returns name="color">相除后的颜色结果</returns>
@@ -277,7 +277,7 @@
         <member name="T:DSCore.Data.DataNodeDynamoType">
             <summary>表示 Dynamo 支持的 DataType 的类</summary>
         </member>
-        <member name="M:DSCore.Data.DataNodeDynamoType.#ctor(System.Type,System.String)">
+        <member name="M:DSCore.Data.DataNodeDynamoType.#ctor(System.Type,System.String,System.String)">
             <summary>表示 Dynamo 支持的 DataType 的类</summary>
         </member>
         <member name="P:DSCore.Data.DataNodeDynamoType.Type">
@@ -285,6 +285,10 @@
         </member>
         <member name="P:DSCore.Data.DataNodeDynamoType.Name">
             <summary>替代类型名称的可选名称(`Number` 而不是 `long`)</summary>
+        </member>
+        <member name="P:DSCore.Data.DataNodeDynamoType.TypeId">
+            <summary>导线格式 $typeid (例如 "autodesk.math:point3d-1.0.0")。
+            对于不使用 $typeid 序列化'基元类型为 Null。</summary>
         </member>
         <member name="P:DSCore.Data.DataNodeDynamoType.Level">
             <summary>要在 UI 中显示的层次级别</summary>
@@ -342,6 +346,11 @@
             <summary>从对象的数组列表中返回 DataNodeDynamoTypes 列表</summary>
             <param name="list">要重新格式化的对象的数组列表</param>
             <returns/>
+        </member>
+        <member name="M:DSCore.Data.IsUnusedDefineDataInput(System.Object)">
+            <summary>检查是否未使用“定义数据”输入(Null 或空列表)。</summary>
+            <param name="inputValue">图表中的输入值。</param>
+            <returns>当输入应视为未连接或未使用时为 True。</returns>
         </member>
         <member name="M:DSCore.Data.IsSingleValueOrSingleLevelArrayList(System.Object)">
             <summary>检查输入对象是单个值还是单层 ArrayList。</summary>
@@ -604,11 +613,13 @@
             <search>read file,text,file</search>
         </member>
         <member name="M:DSCore.IO.FileSystem.MoveFile(System.String,System.String,System.Boolean)">
-            <summary>将指定文件移动到新位置</summary>
+            <summary>将指定文件移动到新位置，或将其重命名。要重命名文件，
+             请在新路径中保持相同的文件夹并仅更改文件名。</summary>
             <param name="path">现有路径的字符串表示</param>
-            <param name="newPath">新路径的字符串表示</param>
+            <param name="newPath">新路径的字符串表示。要重命名该文件，请使用具有不同文件名的相同文件夹。</param>
             <param name="overwrite">切换为覆盖现有文件</param>
             <returns name="void">节点执行任务，不产生输出</returns>
+            <search>rename,rename file,move file</search>
         </member>
         <member name="M:DSCore.IO.FileSystem.DeleteFile(System.String)">
             <summary>删除指定文件。</summary>

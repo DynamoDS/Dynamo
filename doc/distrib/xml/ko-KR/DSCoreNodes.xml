@@ -82,13 +82,13 @@
             <returns name="color">두 색상을 추가한 색상 결과</returns>
         </member>
         <member name="M:DSCore.Color.Multiply(DSCore.Color,System.Double)">
-            <summary>입력 색상에 숫자 승수를 곱하여 더 어두운 색상을 만들 수 있습니다. 입력 색상의 알파 값은 255보다 작아야 합니다.</summary>
+            <summary>입력 색상에 숫자 승수를 곱하여 더 밝은 색상을 만듭니다. 이때 입력 색상의 알파 값은 255보다 작아야 합니다.</summary>
             <param name="color">곱할 색상</param>
             <param name="multiplier">승수 값</param>
             <returns name="color">곱한 색상 결과</returns>
         </member>
         <member name="M:DSCore.Color.Divide(DSCore.Color,System.Double)">
-            <summary>입력 색상을 숫자 제수로 나누어 더 밝은 색상을 만들고 색상 색조를 제거할 수 있습니다.</summary>
+            <summary>입력 색상을 숫자 제수로 나누어 더 어두운 색상을 만들고 색상 색조를 제거합니다.</summary>
             <param name="color">분할할 색상</param>
             <param name="dividend">분할 값</param>
             <returns name="color">분할한 색상 결과</returns>
@@ -277,7 +277,7 @@
         <member name="T:DSCore.Data.DataNodeDynamoType">
             <summary>Dynamo에서 지원하는 DataType을 나타내는 클래스</summary>
         </member>
-        <member name="M:DSCore.Data.DataNodeDynamoType.#ctor(System.Type,System.String)">
+        <member name="M:DSCore.Data.DataNodeDynamoType.#ctor(System.Type,System.String,System.String)">
             <summary>Dynamo에서 지원하는 DataType을 나타내는 클래스</summary>
         </member>
         <member name="P:DSCore.Data.DataNodeDynamoType.Type">
@@ -285,6 +285,10 @@
         </member>
         <member name="P:DSCore.Data.DataNodeDynamoType.Name">
             <summary>Type 이름을 재지정할 선택적 Name(`long` 대신 Number`)</summary>
+        </member>
+        <member name="P:DSCore.Data.DataNodeDynamoType.TypeId">
+            <summary>와이어 형식 $typeid(예: "autodesk.math:point3d-1.0.0").
+            $typeid 직렬화를 사용하지 않는' 기본체 유형의 경우 null.</summary>
         </member>
         <member name="P:DSCore.Data.DataNodeDynamoType.Level">
             <summary>UI에 표시할 계층 레벨</summary>
@@ -342,6 +346,11 @@
             <summary>객체의 ArrayList에서 DataNodeDynamoTypes 리스트를 반환합니다.</summary>
             <param name="list">형식을 다시 지정할 객체의 ArrayList</param>
             <returns/>
+        </member>
+        <member name="M:DSCore.Data.IsUnusedDefineDataInput(System.Object)">
+            <summary>데이터 정의 입력이 사용되지 않는지(null 또는 빈 리스트) 확인합니다.</summary>
+            <param name="inputValue">그래프의 입력 값입니다.</param>
+            <returns>입력을 연결되지 않았거나 사용되지 않은 상태로 처리해야 하는 경우 True입니다.</returns>
         </member>
         <member name="M:DSCore.Data.IsSingleValueOrSingleLevelArrayList(System.Object)">
             <summary>입력 객체가 단일 값인지 또는 단일 레벨 ArrayList인지 확인합니다.</summary>
@@ -597,11 +606,13 @@
             <search>read file,text,file</search>
         </member>
         <member name="M:DSCore.IO.FileSystem.MoveFile(System.String,System.String,System.Boolean)">
-            <summary>지정된 파일을 새 위치로 이동합니다</summary>
+            <summary>지정된 파일을 새 위치로 이동하거나 파일 이름을 변경합니다. 파일 이름을 변경하려면
+             newPath에서 폴더는 동일하게 유지하고 파일 이름만 변경하십시오.</summary>
             <param name="path">기존 경로의 문자열 표현</param>
-            <param name="newPath">새 경로의 문자열 표현</param>
+            <param name="newPath">새 경로를 나타내는 문자열입니다. 파일 이름을 변경하려면 동일한 폴더를 사용하고 파일 이름만 다르게 지정하십시오.</param>
             <param name="overwrite">토글하여 기존 파일 덮어쓰기</param>
             <returns name="void">노드가 작업 수행, 출력 생성 안 함</returns>
+            <search>rename,rename file,move file</search>
         </member>
         <member name="M:DSCore.IO.FileSystem.DeleteFile(System.String)">
             <summary>지정된 파일을 삭제합니다.</summary>

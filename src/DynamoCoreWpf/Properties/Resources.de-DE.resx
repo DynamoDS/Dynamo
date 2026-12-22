@@ -150,6 +150,9 @@
   <data name="SignInOfflineButtonContentToolTip" xml:space="preserve">
     <value>Aktivieren Sie den Netzwerkmodus, um sich anmelden zu können.</value>
   </data>
+  <data name="PackageManagerNoNetworkModeToolTip" xml:space="preserve">
+    <value>Aktivieren Sie den Netzwerkmodus, um Package Manager verwenden zu können.</value>
+  </data>
   <data name="Autodesk360SignInButtonTitleToolTip" xml:space="preserve">
     <value>Autodesk A360</value>
   </data>
@@ -1146,6 +1149,12 @@ Sie können das Paket jederzeit erneut herunterladen.</value>
   <data name="MessageInvalidPackage" xml:space="preserve">
     <value>Ungültiges Paket konnte nicht geladen werden.</value>
   </data>
+  <data name="MessagePackageInstallCancelledDueToCustomNodeConflict" xml:space="preserve">
+    <value>Installation wurde aufgrund eines Konflikts bei benutzerdefinierten Blöcken abgebrochen.</value>
+  </data>
+  <data name="MessagePackageInstallRestartToCompleteCustomNodeReplace" xml:space="preserve">
+    <value>Starten Sie Dynamo neu, um das in Konflikt stehende Paket zu entfernen.</value>
+  </data>
   <data name="MessageFailedToFindNodeById" xml:space="preserve">
     <value>Kein Block mit dieser ID gefunden</value>
   </data>
@@ -2056,6 +2065,12 @@ Möchten Sie das neueste Update für Dynamo installieren?</value>
   <data name="ExtensionAlreadyPresent" xml:space="preserve">
     <value>Es wurde keine neue Registerkarte hinzugefügt, da die Erweiterung bereits auf der Erweiterungsseitenleiste vorhanden ist.</value>
   </data>
+  <data name="ExtensionNotOfferedAdpWrapperMissing" xml:space="preserve">
+    <value>Paket/Erweiterung {0} nicht angeboten, da Autodesk ADP Desktop SDK nicht installiert ist ({1} nicht gefunden werden konnte), sodass MCP-Token nicht validiert werden können. Jede Anforderung wird mit HTTP 401 abgelehnt.</value>
+  </data>
+  <data name="ExtensionNotOfferedMcpTokenValidationUnavailable" xml:space="preserve">
+    <value>Paket/Erweiterung {0} nicht angeboten, da Autodesk Identity (IDSDK) MCP-Token in diesem Prozess nicht validieren kann ({1} exportiert keine {2}). Jede Anforderung wird mit HTTP 401 abgelehnt.</value>
+  </data>
   <data name="MessageUninstallCustomNodeToContinue" xml:space="preserve">
     <value>{1} kann nicht geladen werden.
 Die Installation führt zu Konflikten mit einer oder mehreren Blockdefinitionen, die bereits in {0} vorhanden sind (derzeit geladen). 
@@ -2290,7 +2305,7 @@ Möchten Sie {1} deinstallieren? Starten Sie {2} neu, um die Deinstallation abzu
     <value>Neuer Stil</value>
   </data>
   <data name="ResetStylesButton" xml:space="preserve">
-    <value>Stile zurücksetzen</value>
+    <value>Stile rücksetzen</value>
   </data>
   <data name="ResetStylesButtonToolTip" xml:space="preserve">
     <value>Stellt die vorgabemäßigen Gruppenstile wieder her und entfernt benutzerdefinierte Stile. Dies wirkt sich nicht auf Gruppen in vorhandenen Diagrammen aus und kann nicht rückgängig gemacht werden.</value>
@@ -3133,6 +3148,21 @@ Sie können dies unter Voreinstellungen -&gt; Sicherheit verwalten.</value>
   <data name="FileTrustWarningPopupYes" xml:space="preserve">
     <value>Ja</value>
   </data>
+  <data name="FileTrustPreviewCaption" xml:space="preserve">
+    <value>Schreibgeschützte Vorschau. Blöcke, Skripte und Pakete werden erst geladen, wenn Sie Ja wählen.</value>
+  </data>
+  <data name="FileTrustPreviewFileChanged" xml:space="preserve">
+    <value>Die Datei wurde beim Öffnen geändert und daher nicht geöffnet. Öffnen Sie sie erneut, um die neueste Version zu überprüfen.</value>
+  </data>
+  <data name="FileTrustPreviewDecline" xml:space="preserve">
+    <value>Nein, nicht öffnen</value>
+  </data>
+  <data name="FileTrustPreviewLoading" xml:space="preserve">
+    <value>Vorschau wird geladen...</value>
+  </data>
+  <data name="FileTrustPreviewUnavailable" xml:space="preserve">
+    <value>Für diese Datei ist keine Vorschau verfügbar.</value>
+  </data>
   <data name="DynamoViewRunButtonToolTipDisabledFileTrust" xml:space="preserve">
     <value>Diagrammausführung wird angehalten, bis die Warnung behoben ist</value>
   </data>
@@ -3430,6 +3460,9 @@ In bestimmten komplexen Diagrammen oder Host-Programmszenarien kann der automati
   <data name="ExportSettingsFailedMessage" xml:space="preserve">
     <value>Export fehlgeschlagen</value>
   </data>
+  <data name="ExportSettingsUnreadableFileMessage" xml:space="preserve">
+    <value>Das Profil {0} wurde nicht exportiert, da Dynamo es nicht lesen konnte.</value>
+  </data>
   <data name="PreferencesWindowHardwareAccelerationTooltip" xml:space="preserve">
     <value>Wenn diese Option aktiviert ist, sorgt die Hardwarebeschleunigung für glattere Grafiken und eine bessere Gesamtleistung in Dynamo, da Arbeitsprozesse von CPUs (Central Processing Units) auf GPUs (Graphics Processing Units) verlagert werden.</value>
   </data>
@@ -3562,6 +3595,9 @@ In bestimmten komplexen Diagrammen oder Host-Programmszenarien kann der automati
   <data name="CantExportWorkspaceAsImageNotValidMessage" xml:space="preserve">
     <value>Der Arbeitsbereich kann nicht als Bild exportiert werden, da er Blöcke enthält, die zu weit voneinander entfernt sind.</value>
   </data>
+  <data name="CantExportWorkspaceAsImageSaveFailedMessage" xml:space="preserve">
+    <value>Der Arbeitsbereich konnte nicht als Bild exportiert werden. Weitere Informationen finden Sie in der Dynamo-Konsole.</value>
+  </data>
   <data name="PreferencesViewSettingIncludeTimestampExportPath" xml:space="preserve">
     <value>Zeitstempel in Bildpfad für den Export einbeziehen</value>
   </data>
@@ -3632,7 +3668,7 @@ In bestimmten komplexen Diagrammen oder Host-Programmszenarien kann der automati
     <value>_Datei</value>
   </data>
   <data name="DynamoViewFileMenuOpenTemplate" xml:space="preserve">
-    <value>_Vorlage</value>
+    <value>Von Vorlage...</value>
   </data>
   <data name="WorkspaceSaveTemplateDirectoryBlockMsg" xml:space="preserve">
     <value>Arbeitsbereiche können nicht direkt im Vorlagenordner gespeichert werden. Wählen Sie einen anderen Ordner, um die Datei zu speichern.
@@ -3807,6 +3843,9 @@ Führen Sie #Download und Installation=https://www.autodesk.com/de/support/techn
   <data name="MessageErrorOpeningInvalidPath" xml:space="preserve">
     <value>Ungültiger Dateipfad angegeben. Falls die Datei archiviert ist, stellen Sie sicher, dass Sie sie vor dem Öffnen extrahieren.\n{0}</value>
   </data>
+  <data name="MessageHomeFileMissing" xml:space="preserve">
+    <value>Diese Datei ist nicht mehr verfügbar. Sie wurde möglicherweise verschoben, umbenannt oder gelöscht.\n{0}</value>
+  </data>
   <data name="GroupContextMenuFreezeGroup" xml:space="preserve">
     <value>Gruppe einfrieren</value>
   </data>
@@ -3918,6 +3957,81 @@ Installieren Sie das PythonNet-Paket aus dem Package Manager, um dieses Diagramm
   </data>
   <data name="DocumentationBrowserAutoSyncLabel" xml:space="preserve">
     <value>Automatisch mit Blockauswahl synchronisieren.</value>
+  </data>
+  <data name="AIBadgeToolTipEdited" xml:space="preserve">
+    <value>Bearbeitet von Autodesk Assistant</value>
+  </data>
+  <data name="AIBadgeToolTipPlaced" xml:space="preserve">
+    <value>Platziert von Autodesk Assistant</value>
+  </data>
+  <data name="AIChangePopoverAfter" xml:space="preserve">
+    <value>Nachher</value>
+  </data>
+  <data name="AIChangePopoverBefore" xml:space="preserve">
+    <value>Vorher</value>
+  </data>
+  <data name="AIChangePopoverInputName" xml:space="preserve">
+    <value>Eingabe {0}</value>
+  </data>
+  <data name="AIChangePopoverNextChange" xml:space="preserve">
+    <value>Nächste Änderung ›</value>
+  </data>
+  <data name="AIChangePopoverNoValue" xml:space="preserve">
+    <value>Keine</value>
+  </data>
+  <data name="AIChangePopoverUndo" xml:space="preserve">
+    <value>Diese Änderung rückgängig machen</value>
+  </data>
+  <data name="AIChangePopoverUndoToolTip" xml:space="preserve">
+    <value>Macht alle Änderungen von Autodesk Assistant in diesem Arbeitsschritt rückgängig</value>
+  </data>
+  <data name="AIChangePopoverUndoUnavailable" xml:space="preserve">
+    <value>Ab hier kann nur noch die letzte Änderung rückgängig gemacht werden</value>
+  </data>
+  <data name="AIChangeSummaryChipAddedNodes" xml:space="preserve">
+    <value>Autodesk Assistant hat {0} Blöcke hinzugefügt</value>
+  </data>
+  <data name="AIChangeSummaryChipAddedOneNode" xml:space="preserve">
+    <value>Autodesk Assistant hat 1 Block hinzugefügt</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedCount" xml:space="preserve">
+    <value>{0} geändert</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedCount" xml:space="preserve">
+    <value>{0} gelöscht</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedNodes" xml:space="preserve">
+    <value>Autodesk Assistant hat {0} Blöcke geändert</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedOneNode" xml:space="preserve">
+    <value>Autodesk Assistant hat 1 Block geändert</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedNodes" xml:space="preserve">
+    <value>Autodesk Assistant hat {0} Blöcke gelöscht</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedOneNode" xml:space="preserve">
+    <value>Autodesk Assistant hat 1 Block gelöscht</value>
+  </data>
+  <data name="AIChangeSummaryChipDismiss" xml:space="preserve">
+    <value>Verwerfen</value>
+  </data>
+  <data name="AIChangeSummaryChipShow" xml:space="preserve">
+    <value>Anzeigen</value>
+  </data>
+  <data name="PreferencesViewAutodeskAssistant" xml:space="preserve">
+    <value>Autodesk Assistant</value>
+  </data>
+  <data name="PreferencesViewShowAIChangeSummaryChip" xml:space="preserve">
+    <value>Zusammenfassung der Assistant-Änderungen anzeigen</value>
+  </data>
+  <data name="PreferencesViewShowAIChangeSummaryChipTooltip" xml:space="preserve">
+    <value>Zeigt einen Chip am unteren Rand des Ansichtsbereichs an, auf dem die neuesten Autodesk Assistant-Änderungen zusammengefasst sind. Die Hervorhebung geänderter Blöcke wird nicht entfernt, wenn Sie diese Option deaktivieren.</value>
+  </data>
+  <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
+    <value>Vor dem Ändern von Python-Skripten durch den Assistenten fragen</value>
+  </data>
+  <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
+    <value>Zeigt die Änderungen des Autodesk Assistant an einem vorhandenen Python-Skript an und schreibt sie erst, nachdem Sie auf Akzeptieren geklickt haben. Deaktivieren Sie diese Option, damit der Assistent Python-Skripte ändern kann, ohne zu fragen. Sie werden weiterhin gefragt, wenn ein Python-Editor nicht gespeicherte Änderungen enthält.</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">

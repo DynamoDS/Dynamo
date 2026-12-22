@@ -306,6 +306,84 @@ namespace WpfVisualizationTests
             Assert.AreEqual(BackgroundPreviewGeometry.TotalPoints(), 0);
         }
 
+        /// <summary>
+        /// Captures the render packages a node hands to the background preview the next time they regenerate.
+        /// </summary>
+        private RenderPackageCache CaptureRenderPackages(NodeModel node)
+        {
+            RenderPackageCache captured = null;
+            Action<NodeModel, RenderPackageCache> handler = (n, packages) => captured = packages;
+
+            node.RenderPackagesUpdated += handler;
+            try
+            {
+                ((HelixWatch3DViewModel)ViewModel.BackgroundPreviewViewModel).RegenerateAllPackages();
+                DispatcherUtil.DoEvents();
+            }
+            finally
+            {
+                node.RenderPackagesUpdated -= handler;
+            }
+
+            Assert.IsNotNull(captured, "The node did not raise RenderPackagesUpdated.");
+            Assert.IsFalse(captured.IsEmpty(), "The node produced no render packages.");
+            return captured;
+        }
+
+        [Test]
+        public void WhenQueuedPackagesBelongToLiveNodeThenGeometryIsAdded()
+        {
+            OpenVisualizationTest("ASM_points.dyn");
+            var pointNode = Model.CurrentWorkspace.Nodes.First(
+                x => x.GUID.ToString() == "0b472626-e18f-404a-bec4-d84ad7f33011");
+            var packages = CaptureRenderPackages(pointNode);
+            var viewModel = (HelixWatch3DViewModel)ViewModel.BackgroundPreviewViewModel;
+            viewModel.RemoveGeometryForNode(pointNode);
+            DispatcherUtil.DoEvents();
+            Assert.AreEqual(0, BackgroundPreviewGeometry.TotalPoints());
+
+            viewModel.GenerateViewGeometryFromRenderPackagesAndRequestUpdate(packages);
+
+            Assert.AreEqual(6, BackgroundPreviewGeometry.TotalPoints());
+        }
+
+        [Test]
+        public void WhenNodeIsRemovedBeforeQueuedPackagesAreAddedThenNoGeometryIsRecreated()
+        {
+            OpenVisualizationTest("ASM_points.dyn");
+            var pointNode = Model.CurrentWorkspace.Nodes.First(
+                x => x.GUID.ToString() == "0b472626-e18f-404a-bec4-d84ad7f33011");
+            var packages = CaptureRenderPackages(pointNode);
+
+            Model.DeleteModelInternal(new List<ModelBase> { pointNode });
+            DispatcherUtil.DoEvents();
+            Assert.AreEqual(0, BackgroundPreviewGeometry.TotalPoints());
+
+            ((HelixWatch3DViewModel)ViewModel.BackgroundPreviewViewModel)
+                .GenerateViewGeometryFromRenderPackagesAndRequestUpdate(packages);
+
+            Assert.AreEqual(0, BackgroundPreviewGeometry.TotalPoints());
+        }
+
+        [Test]
+        public void WhenCodeBlockIsRemovedBeforeQueuedPackagesAreAddedThenNoGeometryIsRecreated()
+        {
+            OpenVisualizationTest("CreatePoint.dyn");
+            var codeBlockNode = ViewModel.CurrentSpace.NodeFromWorkspace<CodeBlockNodeModel>(
+                Guid.Parse("7883d92a-ef8b-4e05-8c7d-46cfc627c994"));
+            Assert.AreEqual(1, BackgroundPreviewGeometry.TotalPoints());
+            var packages = CaptureRenderPackages(codeBlockNode);
+
+            Model.DeleteModelInternal(new List<ModelBase> { codeBlockNode });
+            DispatcherUtil.DoEvents();
+            Assert.AreEqual(0, BackgroundPreviewGeometry.TotalPoints());
+
+            ((HelixWatch3DViewModel)ViewModel.BackgroundPreviewViewModel)
+                .GenerateViewGeometryFromRenderPackagesAndRequestUpdate(packages);
+
+            Assert.AreEqual(0, BackgroundPreviewGeometry.TotalPoints());
+        }
+
         [Test]
         public void Node_Labels_Render()
         {

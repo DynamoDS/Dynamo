@@ -82,13 +82,13 @@
             <returns name="color">Couleur obtenue après l'ajout des deux couleurs</returns>
         </member>
         <member name="M:DSCore.Color.Multiply(DSCore.Color,System.Double)">
-            <summary>Multiplier une couleur d'entrée avec un multiplicateur afin d'obtenir une couleur plus sombre. La couleur d'entrée doit disposer d'un composant alpha inférieur à 255.</summary>
+            <summary>Multiplier une couleur d'entrée avec un multiplicateur afin d'obtenir une couleur plus claire. La couleur d'entrée doit disposer d'un composant alpha inférieur à 255.</summary>
             <param name="color">Couleur à multiplier</param>
             <param name="multiplier">Valeur du multiplicateur</param>
             <returns name="color">Couleur obtenue avec la multiplication</returns>
         </member>
         <member name="M:DSCore.Color.Divide(DSCore.Color,System.Double)">
-            <summary>Diviser une couleur d'entrée avec un diviseur afin d'obtenir une couleur plus claire et supprimer la teinte de la couleur</summary>
+            <summary>Diviser une couleur d'entrée avec un diviseur afin d'obtenir une couleur plus sombre et supprimer la teinte de la couleur</summary>
             <param name="color">Couleur à diviser</param>
             <param name="dividend">Valeur de division</param>
             <returns name="color">Couleur obtenue avec la division</returns>
@@ -277,7 +277,7 @@
         <member name="T:DSCore.Data.DataNodeDynamoType">
             <summary>Classe représentant un type de données pris en charge par Dynamo</summary>
         </member>
-        <member name="M:DSCore.Data.DataNodeDynamoType.#ctor(System.Type,System.String)">
+        <member name="M:DSCore.Data.DataNodeDynamoType.#ctor(System.Type,System.String,System.String)">
             <summary>Classe représentant un type de données pris en charge par Dynamo</summary>
         </member>
         <member name="P:DSCore.Data.DataNodeDynamoType.Type">
@@ -285,6 +285,10 @@
         </member>
         <member name="P:DSCore.Data.DataNodeDynamoType.Name">
             <summary>Nom facultatif remplaçant le nom du type (`Numéro` au lieu de `long`)</summary>
+        </member>
+        <member name="P:DSCore.Data.DataNodeDynamoType.TypeId">
+            <summary>$typeid au format filaire (par exemple, "autodesk.math:point3d-1.0.0").
+            Null pour les types primitifs qui n'utilisent pas la sérialisation $typeid.</summary>
         </member>
         <member name="P:DSCore.Data.DataNodeDynamoType.Level">
             <summary>Niveau hiérarchique à afficher dans l'interface utilisateur</summary>
@@ -342,6 +346,11 @@
             <summary>Renvoyer une liste de DataNodeDynamoTypes à partir d'une ArrayList d'objets</summary>
             <param name="list">ArrayList des objets à reformater</param>
             <returns/>
+        </member>
+        <member name="M:DSCore.Data.IsUnusedDefineDataInput(System.Object)">
+            <summary>Vérifie si l'entrée de Define Data est inutilisée (valeur nulle ou liste vide).</summary>
+            <param name="inputValue">Valeur d'entrée du graphique.</param>
+            <returns>True lorsque l'entrée doit être traitée comme non connectée ou inutilisée.</returns>
         </member>
         <member name="M:DSCore.Data.IsSingleValueOrSingleLevelArrayList(System.Object)">
             <summary>Vérifier si l'objet d'entrée est une valeur unique ou une ArrayList de niveau unique.</summary>
@@ -604,11 +613,13 @@ Recherchez "Chaînes de format de date et d'heure personnalisées MSDN" pour obt
             <search>read file,text,file</search>
         </member>
         <member name="M:DSCore.IO.FileSystem.MoveFile(System.String,System.String,System.Boolean)">
-            <summary>Déplace un fichier spécifié vers un nouvel emplacement</summary>
+            <summary>Déplace le fichier spécifié vers un nouvel emplacement ou le renomme. Pour renommer un fichier,
+             laissez le même dossier dans newPath et modifiez uniquement le nom du fichier.</summary>
             <param name="path">Représentation du chemin d'accès existant sous forme de chaîne</param>
-            <param name="newPath">Représentation du nouveau chemin d'accès sous forme de chaîne</param>
+            <param name="newPath">Représentation du nouveau chemin d'accès sous forme de chaîne. Pour renommer le fichier, indiquez le même dossier et un autre nom de fichier.</param>
             <param name="overwrite">Indique si les fichiers existants doivent être remplacés</param>
             <returns name="void">Le noeud effectue une tâche, aucune sortie n'est générée</returns>
+            <search>rename,rename file,move file</search>
         </member>
         <member name="M:DSCore.IO.FileSystem.DeleteFile(System.String)">
             <summary>Supprime le fichier spécifié.</summary>

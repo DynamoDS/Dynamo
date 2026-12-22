@@ -82,13 +82,13 @@
             <returns name="color">Итоговый цвет после добавления двух цветов</returns>
         </member>
         <member name="M:DSCore.Color.Multiply(DSCore.Color,System.Double)">
-            <summary>Умножение входного цвета на числовой множитель для получения более темного цвета. Альфа-значение входного цвета должно быть меньше 255.</summary>
+            <summary>Умножение входного цвета на числовой множитель для получения более яркого цвета. При этом значение альфа-компонента входного цвета должно быть меньше 255.</summary>
             <param name="color">Цвет для умножения</param>
             <param name="multiplier">Значение множителя</param>
             <returns name="color">Итоговый цвет после умножения</returns>
         </member>
         <member name="M:DSCore.Color.Divide(DSCore.Color,System.Double)">
-            <summary>Деление входного цвета на числовой делитель для получения более яркого цвета и удаления оттенка.</summary>
+            <summary>Деление входного цвета на числовой делитель для получения более темного цвета и удаления оттенка.</summary>
             <param name="color">Цвет для деления</param>
             <param name="dividend">Значение делимого</param>
             <returns name="color">Итоговый цвет после деления</returns>
@@ -277,7 +277,7 @@
         <member name="T:DSCore.Data.DataNodeDynamoType">
             <summary>Класс, представляющий элемент DataType, поддерживаемый Dynamo</summary>
         </member>
-        <member name="M:DSCore.Data.DataNodeDynamoType.#ctor(System.Type,System.String)">
+        <member name="M:DSCore.Data.DataNodeDynamoType.#ctor(System.Type,System.String,System.String)">
             <summary>Класс, представляющий элемент DataType, поддерживаемый Dynamo</summary>
         </member>
         <member name="P:DSCore.Data.DataNodeDynamoType.Type">
@@ -285,6 +285,10 @@
         </member>
         <member name="P:DSCore.Data.DataNodeDynamoType.Name">
             <summary>Необязательное имя для переопределения имени типа (`Number` вместо `long`)</summary>
+        </member>
+        <member name="P:DSCore.Data.DataNodeDynamoType.TypeId">
+            <summary>Формат провода $typeid (например, autodesk.math:point3d-1.0.0).
+            Null для типов примитивов, которые не используют сериализацию $typeid.</summary>
         </member>
         <member name="P:DSCore.Data.DataNodeDynamoType.Level">
             <summary>Иерархический уровень, который требуется отобразить в пользовательском интерфейсе</summary>
@@ -342,6 +346,11 @@
             <summary>Возврат списка DataNodeDynamoTypes из списка объектов ArrayList</summary>
             <param name="list">Список объектов ArrayList для переформатирования</param>
             <returns/>
+        </member>
+        <member name="M:DSCore.Data.IsUnusedDefineDataInput(System.Object)">
+            <summary>Проверка того, является ли входной параметр Define Data неиспользуемым (нулевым или пустым списком).</summary>
+            <param name="inputValue">Входное значение из графа.</param>
+            <returns>Принимает значение True, если входные данные следует считать неприсоединенными или неиспользуемыми.</returns>
         </member>
         <member name="M:DSCore.Data.IsSingleValueOrSingleLevelArrayList(System.Object)">
             <summary>Проверьте, является ли входной объект отдельным значением или одноуровневым списком ArrayList.</summary>
@@ -603,11 +612,13 @@
             <search>read file,text,file</search>
         </member>
         <member name="M:DSCore.IO.FileSystem.MoveFile(System.String,System.String,System.Boolean)">
-            <summary>Перемещение указанного файла в новое местоположение</summary>
+            <summary>Перемещение указанного файла в новое расположение или его переименование. Чтобы переименовать файл,
+             укажите ту же папку в newPath и измените только имя файла.</summary>
             <param name="path">Строковое представление существующего пути</param>
-            <param name="newPath">Строковое представление нового пути</param>
+            <param name="newPath">Строковое представление нового пути. Чтобы переименовать файл, используйте ту же папку, но с другим именем файла.</param>
             <param name="overwrite">Переключатель для перезаписи существующих файлов</param>
             <returns name="void">Узел выполняет задачу, но не создает выходные данные</returns>
+            <search>rename,rename file,move file</search>
         </member>
         <member name="M:DSCore.IO.FileSystem.DeleteFile(System.String)">
             <summary>Удаление указанного файла.</summary>
