@@ -8,6 +8,12 @@ jobs:
   close_stale_issues:
     name: Close stale issues
     runs-on: ubuntu-latest
+    # Least-privilege token for this scheduled job: actions/stale only needs to
+    # label, comment on, and close issues/PRs. Without an explicit block the job
+    # would run with the repository default, broadly-scoped GITHUB_TOKEN.
+    permissions:
+      issues: write
+      pull-requests: write
     steps:
       - name: Close Issues
         id: close_issues
@@ -20,6 +26,11 @@ jobs:
       - name: Summary # Print markdown list of closed issues or "No Issues" message if no issues were closed
         env:
           ISSUES_URL: ${{ format('{0}/{1}/issues', github.server_url, github.repository) }}
+          # Pass the action output through the environment instead of interpolating
+          # ${{ ... }} directly into the shell. The output embeds issue titles, which
+          # any user controls; interpolating it into an inline command allowed shell
+          # injection via a crafted title. Read as data by jq, a title cannot break out.
+          CLOSED_ISSUES: ${{ steps.close_issues.outputs.closed-issues-prs }}
         run: |
-          echo '# Closed Issues' >> $GITHUB_STEP_SUMMARY
-          echo '${{ steps.close_issues.outputs.closed-issues-prs }}' | jq --raw-output 'if (. == []) then "- No Issues." else .[] | "- \(.title) - [#\(.number)](\(env.ISSUES_URL)/\(.number))" end' >> $GITHUB_STEP_SUMMARY
+          echo '# Closed Issues' >> "$GITHUB_STEP_SUMMARY"
+          printf '%s' "${CLOSED_ISSUES:-[]}" | jq --raw-output 'if (. == []) then "- No Issues." else .[] | "- \(.title) - [#\(.number)](\(env.ISSUES_URL)/\(.number))" end' >> "$GITHUB_STEP_SUMMARY"
