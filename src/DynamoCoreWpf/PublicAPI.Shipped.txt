@@ -2074,9 +2074,6 @@ Dynamo.ViewModels.DynamoViewModel.GoHome(object _) -> void
 Dynamo.ViewModels.DynamoViewModel.GoHomeCommand.get -> Dynamo.UI.Commands.DelegateCommand
 Dynamo.ViewModels.DynamoViewModel.GoHomeCommand.set -> void
 Dynamo.ViewModels.DynamoViewModel.GoHomeView(object parameter) -> void
-Dynamo.ViewModels.DynamoViewModel.GoToDictionary(object parameter) -> void
-Dynamo.ViewModels.DynamoViewModel.GoToDictionaryCommand.get -> Dynamo.UI.Commands.DelegateCommand
-Dynamo.ViewModels.DynamoViewModel.GoToDictionaryCommand.set -> void
 Dynamo.ViewModels.DynamoViewModel.GoToWebsite(object parameter) -> void
 Dynamo.ViewModels.DynamoViewModel.GoToWebsiteCommand.get -> Dynamo.UI.Commands.DelegateCommand
 Dynamo.ViewModels.DynamoViewModel.GoToWebsiteCommand.set -> void

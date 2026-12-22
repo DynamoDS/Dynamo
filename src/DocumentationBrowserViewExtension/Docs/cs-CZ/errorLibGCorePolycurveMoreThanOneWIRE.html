@@ -26,9 +26,9 @@
 <p>Tato chybová zpráva naznačuje, že úsečky na výstupu uzlu PolyCurve neutvářejí uzavřenou křivku.</p>
 
 <h4>Jak provést opravu</h4>
-<p>K tomu může dojít, pokud výstup uzlu PolyCurve obsahuje hodnoty null. Zkontrolujte u každého seznamu uzlu PolyCurve, zda jsou křivky souvisle propojeny. To lze například provést skrytím náhledu geometrie všech uzlů (náhled skryjete kliknutím pravým tlačítkem na uzel nebo výběr uzlů) a následnou kontrolou jednotlivých seznamů pomocí uzlu <a href="https://dictionary.dynamobim.com/2/#/List/Inspect/Action/GetItemAtIndex"><code>List.GetItemAtIndex</code></a>. </p>
+<p>K tomu může dojít, pokud výstup uzlu PolyCurve obsahuje hodnoty null. Zkontrolujte u každého seznamu uzlu PolyCurve, zda jsou křivky souvisle propojeny. To lze například provést skrytím náhledu geometrie všech uzlů (náhled skryjete kliknutím pravým tlačítkem na uzel nebo výběr uzlů) a následnou kontrolou jednotlivých seznamů pomocí uzlu <code>List.GetItemAtIndex</code>. </p>
 
-<p>Tato chyba také často vzniká u hranic místnosti – zkuste místo nich získat křivky uzlem <a href="https://dictionary.dynamobim.com/2/#/Revit/Elements/Room/Query/CenterBoundary"><code>Room.CenterBoundary</code></a>.</p>
+<p>Tato chyba také často vzniká u hranic místnosti – zkuste místo nich získat křivky uzlem <code>Room.CenterBoundary</code>.</p>
 
 <h4>Další informace</h4>
 <p>Další informace naleznete v <a href="https://forum.dynamobim.com/search?q=curve%20join%20produced%20more%20than%20one%20WIRE%20in%20Polycurve"><span> příspěvcích na fóru Dynamobim na téma &quot;<strong>curve join produced more than one wire in polycurve</strong>&quot;</span></a>.</p>

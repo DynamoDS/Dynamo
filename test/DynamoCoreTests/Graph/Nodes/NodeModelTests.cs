@@ -39,16 +39,6 @@ namespace Dynamo.Tests
 
         [Test]
         [Category("UnitTests")]
-        public void DictionaryLinkTest()
-        {
-            testNodeModel.DictionaryLink = null; //Set DictionaryLink to null to cover the setter and to test the Configuration property
-            var dictLink = testNodeModel.DictionaryLink;
-
-            Assert.AreEqual("http://dictionary.dynamobim.com/2/", dictLink);
-        }
-
-        [Test]
-        [Category("UnitTests")]
         public void SelectNeighborsTest()
         {
             //Open and run the workspace

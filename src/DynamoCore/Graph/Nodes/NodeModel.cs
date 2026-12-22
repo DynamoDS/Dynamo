@@ -622,27 +622,6 @@ namespace Dynamo.Graph.Nodes
         }
 
         /// <summary>
-        ///     Link to the legacy Dynamo Dictionary. Returns the Dynamo Dictionary home page
-        ///     unless another link has been set.
-        /// </summary>
-        [JsonIgnore]
-        [Obsolete("This property will be removed in a future version of Dynamo")]
-        public string DictionaryLink
-        {
-            get
-            {
-                dictionaryLink = dictionaryLink ?? Configurations.DynamoDictionary;
-                return dictionaryLink;
-            }
-            set
-            {
-                dictionaryLink = value;
-            }
-        }
-
-        private string dictionaryLink;
-
-        /// <summary>
         /// The value of this node after the most recent computation
         ///
         /// As this property could be modified by the virtual machine, it's dangerous
