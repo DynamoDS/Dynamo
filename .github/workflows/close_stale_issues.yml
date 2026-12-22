@@ -23,3 +23,17 @@ jobs:
         run: |
           echo '# Closed Issues' >> $GITHUB_STEP_SUMMARY
           echo '${{ steps.close_issues.outputs.closed-issues-prs }}' | jq --raw-output 'if (. == []) then "- No Issues." else .[] | "- \(.title) - [#\(.number)](\(env.ISSUES_URL)/\(.number))" end' >> $GITHUB_STEP_SUMMARY
+      - name: Lock closed issues
+        # Closures made with GITHUB_TOKEN do not trigger comment_guard.yml, so
+        # lock here. comment_guard.yml removes the lock if the issue is reopened.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          CLOSED_ISSUES: ${{ steps.close_issues.outputs.closed-issues-prs }}
+        run: |
+          jq --raw-output '.[].number' <<< "${CLOSED_ISSUES:-[]}" |
+            while read -r number; do
+              gh api --method PUT "repos/$GH_REPO/issues/$number/lock" \
+                -f lock_reason=resolved
+              echo "Locked #$number."
+            done

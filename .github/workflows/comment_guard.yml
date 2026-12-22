@@ -2,8 +2,12 @@ name: Comment guard
 
 # Moderation for comments from outside accounts, to reduce spam and malicious
 # links. Removes issue and PR comments from accounts that are neither on the
-# team nor the author of that issue or PR, then alerts the team. Also locks issues when
-# they close, so closed issues stop accepting outside comments.
+# team nor the author of that issue or PR, then alerts the team. Also locks
+# issues when they close, so closed issues stop accepting outside comments,
+# and removes that lock again when an issue is reopened.
+#
+# Closures made with GITHUB_TOKEN do not trigger workflows, so issues closed by
+# close_stale_issues.yml are locked in that workflow instead.
 #
 # This is cleanup and detection, not prevention. GitHub sends the notification
 # email before this workflow runs, so keep an interaction limit in place too.
@@ -15,7 +19,7 @@ on:
   issue_comment:
     types: [created, edited]
   issues:
-    types: [closed]
+    types: [closed, reopened]
 
 permissions:
   issues: write
@@ -73,7 +77,7 @@ jobs:
   lock_closed_issue:
     name: Lock closed issue
     runs-on: ubuntu-latest
-    if: github.event_name == 'issues'
+    if: github.event_name == 'issues' && github.event.action == 'closed'
     steps:
       - name: Lock the issue
         env:
@@ -83,3 +87,31 @@ jobs:
         run: |
           gh api --method PUT "repos/$GH_REPO/issues/$ISSUE_NUMBER/lock" \
             -f lock_reason=resolved
+
+  unlock_reopened_issue:
+    name: Unlock reopened issue
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'issues' &&
+      github.event.action == 'reopened' &&
+      github.event.issue.locked
+    steps:
+      - name: Remove the lock if a workflow applied it
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          WORKFLOW_ACTOR: 'github-actions[bot]'
+        run: |
+          # Only undo locks applied by this workflow or close_stale_issues.yml.
+          # A lock a maintainer applied by hand is a moderation decision and stays.
+          locked_by=$(gh api --paginate "repos/$GH_REPO/issues/$ISSUE_NUMBER/events" \
+            --jq '.[] | select(.event == "locked") | .actor.login' | tail -n 1)
+
+          if [[ "$locked_by" != "$WORKFLOW_ACTOR" ]]; then
+            echo "#$ISSUE_NUMBER was locked by '$locked_by'; leaving the lock in place."
+            exit 0
+          fi
+
+          gh api --method DELETE "repos/$GH_REPO/issues/$ISSUE_NUMBER/lock"
+          echo "Unlocked #$ISSUE_NUMBER."
