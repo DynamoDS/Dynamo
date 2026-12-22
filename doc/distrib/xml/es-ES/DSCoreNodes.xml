@@ -82,13 +82,13 @@
             <returns name="color">Resultado de color de la adición de dos colores.</returns>
         </member>
         <member name="M:DSCore.Color.Multiply(DSCore.Color,System.Double)">
-            <summary>Multiplica un color de entrada con un multiplicador de número para producir un color más oscuro. El color de entrada debe tener un valor alfa menor que 255.</summary>
+            <summary>Multiplique un color de entrada por un multiplicador numérico para obtener un color más brillante; para ello, el color de entrada debe tener un valor alfa inferior a 255.</summary>
             <param name="color">Color que multiplicar.</param>
             <param name="multiplier">Valor del multiplicador.</param>
             <returns name="color">Resultado de color de la multiplicación.</returns>
         </member>
         <member name="M:DSCore.Color.Divide(DSCore.Color,System.Double)">
-            <summary>Divide un color de entrada con un divisor de número para producir un color más claro y eliminar matiz de color</summary>
+            <summary>Divida un color de entrada con un divisor numérico para obtener un color más oscuro y eliminar el matiz de color.</summary>
             <param name="color">Color que dividir.</param>
             <param name="dividend">Valor de dividendo.</param>
             <returns name="color">Resultado de color de la división.</returns>
@@ -613,11 +613,13 @@ Busque "Cadenas de formato de fecha y hora personalizadas de MSDN" para obtener 
             <search>read file,text,file</search>
         </member>
         <member name="M:DSCore.IO.FileSystem.MoveFile(System.String,System.String,System.Boolean)">
-            <summary>Desplaza el archivo especificado a una nueva ubicación.</summary>
+            <summary>Desplaza el archivo especificado a una nueva ubicación o cambia su nombre. Para renombrar un archivo,
+             mantenga la misma carpeta en newPath y cambie solo el nombre de archivo.</summary>
             <param name="path">Representación de cadena de la ruta existente.</param>
-            <param name="newPath">Representación de cadena de la nueva ruta.</param>
+            <param name="newPath">Representación de cadena de la nueva ruta. Para cambiar el nombre del archivo, utilice la misma carpeta con un nombre de archivo diferente.</param>
             <param name="overwrite">Active o desactive esta opción para sobrescribir los archivos existentes.</param>
             <returns name="void">El nodo realiza una tarea; no genera un resultado.</returns>
+            <search>rename,rename file,move file</search>
         </member>
         <member name="M:DSCore.IO.FileSystem.DeleteFile(System.String)">
             <summary>Suprime el archivo especificado.</summary>

@@ -1,0 +1,61 @@
+name: First-time contributor PR cap
+
+# Labels and comments on a PR when a first-time contributor has more open PRs
+# than CONTRIBUTING.md allows. It never closes anything; that is a maintainer
+# decision.
+#
+# pull_request_target gives fork PRs a write-capable token. This workflow must
+# never check out or run PR code; it only reads the event payload.
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  pull-requests: write
+  issues: write
+
+env:
+  MAX_OPEN_PRS: 2
+
+jobs:
+  check_open_pr_count:
+    runs-on: ubuntu-latest
+    if: >-
+      github.event.pull_request.user.type != 'Bot' &&
+      contains(fromJSON('["FIRST_TIME_CONTRIBUTOR", "FIRST_TIMER", "NONE"]'),
+      github.event.pull_request.author_association)
+    steps:
+      - name: Count the author's open PRs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          LABEL: too-many-open-prs
+          NOTICE_MARKER: '<!-- pr-cap-notice -->'
+        run: |
+          # The PR that triggered this run is already included in the count.
+          open_count=$(gh pr list --state open --author "$PR_AUTHOR" --limit 100 \
+            --json number --jq 'length')
+          echo "$PR_AUTHOR has $open_count open PR(s); the cap is $MAX_OPEN_PRS."
+
+          if (( open_count <= MAX_OPEN_PRS )); then
+            exit 0
+          fi
+
+          # Fails harmlessly when the label already exists.
+          gh label create "$LABEL" --color "D93F0B" \
+            --description "First-time contributor is over the open PR cap" || true
+          gh pr edit "$PR_NUMBER" --add-label "$LABEL"
+
+          already=$(gh pr view "$PR_NUMBER" --json comments \
+            --jq "[.comments[].body | select(contains(\"$NOTICE_MARKER\"))] | length")
+          if [[ "$already" == "0" ]]; then
+            {
+              echo "$NOTICE_MARKER"
+              echo "Thanks for contributing to Dynamo. You currently have $open_count open PRs here, and first-time contributors are limited to $MAX_OPEN_PRS at a time."
+              echo
+              echo "This PR has been labeled \`$LABEL\` and may be closed until your earlier PRs are resolved. See [CONTRIBUTING](https://github.com/$GH_REPO/blob/master/CONTRIBUTING.md) for details."
+            } > notice.md
+            gh pr comment "$PR_NUMBER" --body-file notice.md
+          fi

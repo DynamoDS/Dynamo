@@ -1280,7 +1280,7 @@
     <value>Является выводом</value>
   </data>
   <data name="NodeContextMenuPreview" xml:space="preserve">
-    <value>Предварительный просмотр геометрии</value>
+    <value>Предпросмотр геометрии</value>
   </data>
   <data name="NodeContextMenuRenameNode" xml:space="preserve">
     <value>Переименовать</value>
@@ -2064,6 +2064,12 @@
   </data>
   <data name="ExtensionAlreadyPresent" xml:space="preserve">
     <value>Новая вкладка не добавляется, т. к. расширение уже присутствует на боковой панели расширений.</value>
+  </data>
+  <data name="ExtensionNotOfferedAdpWrapperMissing" xml:space="preserve">
+    <value>Пакет/расширение {0} не предлагается, так как комплект Autodesk ADP Desktop SDK не установлен (не удалось найти {1}), поэтому маркеры MCP не могут быть проверены; каждый запрос будет отклонен с кодом HTTP 401.</value>
+  </data>
+  <data name="ExtensionNotOfferedMcpTokenValidationUnavailable" xml:space="preserve">
+    <value>Пакет/расширение {0} не предоставляется, так как Autodesk Identity (IDSDK) в этом процессе не может проверить маркеры MCP ({1} не экспортирует {2}); каждый запрос будет отклонен с кодом HTTP 401.</value>
   </data>
   <data name="MessageUninstallCustomNodeToContinue" xml:space="preserve">
     <value>Невозможно загрузить {1}.
@@ -3144,6 +3150,21 @@
   <data name="FileTrustWarningPopupYes" xml:space="preserve">
     <value>Да</value>
   </data>
+  <data name="FileTrustPreviewCaption" xml:space="preserve">
+    <value>Предварительный просмотр только для чтения. Узлы, сценарии и пакеты загружаются только после выбора варианта «Да».</value>
+  </data>
+  <data name="FileTrustPreviewFileChanged" xml:space="preserve">
+    <value>Файл был изменен во время открытия, и поэтому открыть его не получилось. Откройте его еще раз, чтобы просмотреть последнюю версию.</value>
+  </data>
+  <data name="FileTrustPreviewDecline" xml:space="preserve">
+    <value>Нет, не открывать</value>
+  </data>
+  <data name="FileTrustPreviewLoading" xml:space="preserve">
+    <value>Загрузка предварительного просмотра…</value>
+  </data>
+  <data name="FileTrustPreviewUnavailable" xml:space="preserve">
+    <value>Для этого файла не поддерживается предварительный просмотр.</value>
+  </data>
   <data name="DynamoViewRunButtonToolTipDisabledFileTrust" xml:space="preserve">
     <value>Выполнение графика приостановлено до устранения предупреждения</value>
   </data>
@@ -3441,6 +3462,9 @@
   <data name="ExportSettingsFailedMessage" xml:space="preserve">
     <value>Ошибка экспорта</value>
   </data>
+  <data name="ExportSettingsUnreadableFileMessage" xml:space="preserve">
+    <value>Профиль {0} не был экспортирован, так как программе Dynamo не удалось его прочитать.</value>
+  </data>
   <data name="PreferencesWindowHardwareAccelerationTooltip" xml:space="preserve">
     <value>Если этот параметр включен, то в Dynamo используется аппаратное ускорение для более плавного отображения графики и повышения производительности в целом, так как работа переносится с центральных процессоров на графические.</value>
   </data>
@@ -3466,7 +3490,7 @@
     <value>Масштабирование геометрии рабочего пространства</value>
   </data>
   <data name="GroupContextMenuPreview" xml:space="preserve">
-    <value>Предварительный просмотр геометрии</value>
+    <value>Предпросмотр геометрии</value>
   </data>
   <data name="LibraryZoomScaleTooltipText" xml:space="preserve">
     <value>Перетащите бегунок между значениями 25 и 300 %, чтобы настроить масштаб в библиотеке. Это также можно сделать, нажав клавишу CTRL и прокрутив колесико мыши.</value>
@@ -3572,6 +3596,9 @@
   </data>
   <data name="CantExportWorkspaceAsImageNotValidMessage" xml:space="preserve">
     <value>Рабочее пространство нельзя экспортировать как изображение, так как в нем содержатся узлы, расположенные слишком далеко друг от друга.</value>
+  </data>
+  <data name="CantExportWorkspaceAsImageSaveFailedMessage" xml:space="preserve">
+    <value>Рабочее пространство нельзя экспортировать как изображение. Дополнительные сведения см. в консоли Dynamo.</value>
   </data>
   <data name="PreferencesViewSettingIncludeTimestampExportPath" xml:space="preserve">
     <value>Включить метку времени в путь к экспорт. Изображению</value>
@@ -3818,6 +3845,9 @@
   <data name="MessageErrorOpeningInvalidPath" xml:space="preserve">
     <value>Указан неверный путь к файлу. Если файл находится в архиве, перед открытием его следует извлечь.\n{0}</value>
   </data>
+  <data name="MessageHomeFileMissing" xml:space="preserve">
+    <value>Этот файл больше не доступен. Возможно, он перемещен, переименован или удален.\n{0}</value>
+  </data>
   <data name="GroupContextMenuFreezeGroup" xml:space="preserve">
     <value>Заморозить группу</value>
   </data>
@@ -3930,17 +3960,80 @@
   <data name="DocumentationBrowserAutoSyncLabel" xml:space="preserve">
     <value>Автоматическая синхронизация с выбором узла.</value>
   </data>
-  <data name="GraphLockFileAlreadyOpenMessage" xml:space="preserve">
-    <value>Этот файл сейчас открыт в другом экземпляре Dynamo.
-Во избежание потери или повреждения данных выберите одно из следующих действий:
- • «Сохранить как» — будет открыта отдельная копия, которую можно безопасно редактировать.
- • «Отмена» — файл не будет открыт.</value>
+  <data name="AIBadgeToolTipEdited" xml:space="preserve">
+    <value>Отредактировано с помощью Autodesk Assistant</value>
   </data>
-  <data name="GraphLockFileAlreadyOpenTitle" xml:space="preserve">
-    <value>Файл уже открыт в другом экземпляре Dynamo</value>
+  <data name="AIBadgeToolTipPlaced" xml:space="preserve">
+    <value>Размещено с помощью Autodesk Assistant</value>
   </data>
-  <data name="GraphLockSaveAsButton" xml:space="preserve">
-    <value>Сохранить как</value>
+  <data name="AIChangePopoverAfter" xml:space="preserve">
+    <value>После</value>
+  </data>
+  <data name="AIChangePopoverBefore" xml:space="preserve">
+    <value>До</value>
+  </data>
+  <data name="AIChangePopoverInputName" xml:space="preserve">
+    <value>Входной параметр {0}</value>
+  </data>
+  <data name="AIChangePopoverNextChange" xml:space="preserve">
+    <value>Следующее изменение ›</value>
+  </data>
+  <data name="AIChangePopoverNoValue" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="AIChangePopoverUndo" xml:space="preserve">
+    <value>Отменить это изменение</value>
+  </data>
+  <data name="AIChangePopoverUndoToolTip" xml:space="preserve">
+    <value>Отмена всех изменений, внесенных с помощью Autodesk Assistant на этом этапе</value>
+  </data>
+  <data name="AIChangePopoverUndoUnavailable" xml:space="preserve">
+    <value>Здесь можно отменить только последнее изменение</value>
+  </data>
+  <data name="AIChangeSummaryChipAddedNodes" xml:space="preserve">
+    <value>Помощник Autodesk Assistant добавил узлы ({0})</value>
+  </data>
+  <data name="AIChangeSummaryChipAddedOneNode" xml:space="preserve">
+    <value>Помощник Autodesk Assistant добавил 1 узел</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedCount" xml:space="preserve">
+    <value>изменил {0}</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedCount" xml:space="preserve">
+    <value>удалил {0}</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedNodes" xml:space="preserve">
+    <value>Помощник Autodesk Assistant изменил узлы ({0})</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedOneNode" xml:space="preserve">
+    <value>Помощник Autodesk Assistant изменил 1 узел</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedNodes" xml:space="preserve">
+    <value>Помощник Autodesk Assistant удалил узлы ({0})</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedOneNode" xml:space="preserve">
+    <value>Помощник Autodesk Assistant удалил 1 узел</value>
+  </data>
+  <data name="AIChangeSummaryChipDismiss" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="AIChangeSummaryChipShow" xml:space="preserve">
+    <value>Показать</value>
+  </data>
+  <data name="PreferencesViewAutodeskAssistant" xml:space="preserve">
+    <value>Autodesk Assistant</value>
+  </data>
+  <data name="PreferencesViewShowAIChangeSummaryChip" xml:space="preserve">
+    <value>Показать сводку изменений, внесенных Assistant</value>
+  </data>
+  <data name="PreferencesViewShowAIChangeSummaryChipTooltip" xml:space="preserve">
+    <value>Отображение в нижней части рабочей области метки со сводкой последних изменений, внесенных помощником Autodesk Assistant. При отключении этого параметра выделение измененных узлов не отменяется.</value>
+  </data>
+  <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
+    <value>Спрашивать перед тем, как помощник изменит сценарии Python</value>
+  </data>
+  <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
+    <value>Отображение изменений, внесенных Autodesk Assistant в существующий сценарий Python, и запись изменений только после нажатия кнопки «Принять». Отключите этот параметр, чтобы помощник мог изменять сценарии Python без запроса. Если в редакторе Python имеются несохраненные изменения, по-прежнему отображается запрос.</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">

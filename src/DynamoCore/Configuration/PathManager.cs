@@ -215,7 +215,19 @@ namespace Dynamo.Core
 
         public IEnumerable<string> DefinitionDirectories
         {
-            get { return RootDirectories.Select(path => TransformPath(path, DefinitionsDirectoryName)); }
+            get
+            {
+                var definitionDirectories = RootDirectories.Select(path => TransformPath(path, DefinitionsDirectoryName)).ToList();
+                var commonDefinitionsDirectory = Path.Combine(commonDataDir, DefinitionsDirectoryName);
+
+                if (Directory.Exists(commonDefinitionsDirectory) &&
+                    !definitionDirectories.Contains(commonDefinitionsDirectory, StringComparer.OrdinalIgnoreCase))
+                {
+                    definitionDirectories.Add(commonDefinitionsDirectory);
+                }
+
+                return definitionDirectories;
+            }
         }
 
         [Obsolete("This property will be removed in a future version of Dynamo.", false)]
@@ -742,20 +754,109 @@ namespace Dynamo.Core
             exceptions.RemoveAll(x => x == null); // Remove all null entries.
         }
 
+        /// <summary>
+        /// Returns true when the directory exists and contains at least one .dyn file.
+        /// </summary>
+        /// <param name="directoryPath">The template directory path to validate.</param>
+        internal static bool IsValidTemplatesDirectory(string directoryPath)
+        {
+            if (string.IsNullOrEmpty(directoryPath) || !Directory.Exists(directoryPath))
+                return false;
+
+            try
+            {
+                return Directory.EnumerateFiles(directoryPath, "*.dyn").Any();
+            }
+            catch (IOException)
+            {
+                return false;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// True when the path looks like a Dynamo install's shipped templates folder
+        /// (…/templates/&lt;locale&gt;). User-chosen custom folders do not match this shape.
+        /// </summary>
+        internal static bool IsInstallRootedTemplatesDirectory(string directoryPath)
+        {
+            if (string.IsNullOrEmpty(directoryPath))
+                return false;
+
+            try
+            {
+                var trimmed = directoryPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                var locale = Path.GetFileName(trimmed);
+                if (!Configurations.SupportedLocaleDic.Values.Contains(locale))
+                    return false;
+
+                var templatesFolderName = Path.GetFileName(Path.GetDirectoryName(trimmed));
+                return string.Equals(templatesFolderName, Configurations.TemplatesAsString, StringComparison.OrdinalIgnoreCase);
+            }
+            catch (ArgumentException)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// True when a persisted template path should be replaced with the current install default.
+        /// Missing/empty folders and previous-install templates\&lt;locale&gt; paths are stale;
+        /// a user-chosen folder that still contains .dyn files is not.
+        /// </summary>
+        internal static bool ShouldResetPersistedTemplatesPath(string persistedPath, string currentDefaultPath)
+        {
+            if (string.IsNullOrEmpty(persistedPath))
+                return true;
+
+            if (!IsValidTemplatesDirectory(persistedPath))
+                return true;
+
+            if (!IsInstallRootedTemplatesDirectory(persistedPath))
+                return false;
+
+            return !AreTemplateDirectoriesEqual(persistedPath, currentDefaultPath);
+        }
+
+        private static bool AreTemplateDirectoriesEqual(string first, string second)
+        {
+            if (string.IsNullOrEmpty(first) || string.IsNullOrEmpty(second))
+                return false;
+
+            try
+            {
+                return PathHelper.AreDirectoryPathsEqual(first, second);
+            }
+            catch (Exception)
+            {
+                return string.Equals(first, second, StringComparison.OrdinalIgnoreCase);
+            }
+        }
+
         internal bool UpdatePreferenceItemPath(PreferenceItem item, string newLocation)
         {
-            bool isValidFolder = PathHelper.CreateFolderIfNotExist(newLocation) == null;
-            if (!isValidFolder)
+            if (string.IsNullOrEmpty(newLocation))
                 return false;
 
             switch (item)
             {
                 case PreferenceItem.Backup:
+                    if (PathHelper.CreateFolderIfNotExist(newLocation) != null)
+                        return false;
                     backupDirectory = newLocation;
                     break;
                 case PreferenceItem.Templates:
+                    // Do not create this folder. A stale persisted path must stay invalid
+                    // so startup can fall back to the current install's shipped templates.
+                    if (!Directory.Exists(newLocation))
+                        return false;
                     templatesDirectory = newLocation;
                     break;
+                default:
+                    return false;
             }
             return true;
         }
@@ -857,6 +958,13 @@ namespace Dynamo.Core
             commonDataDir = GetCommonDataFolder();
 
             defaultTemplatesDirectory = GetTemplateFolder(commonDataDir);
+
+            // Seed the active templates directory with the default so it is never null.
+            // A preferred location supplied later through UpdatePreferenceItemPath may be
+            // rejected (unwritable %ProgramData%, unavailable network share, invalid path),
+            // and callers must still get a usable path rather than null. See DYN-10661.
+            templatesDirectory = defaultTemplatesDirectory;
+
             rootDirectories = new List<string> { userDataDir };
 
             nodeDirectories = new HashSet<string>
@@ -1031,21 +1139,94 @@ namespace Dynamo.Core
             var uiCulture = CultureInfo.CurrentUICulture.Name;
             var templateDirectory = Path.Combine(dataRootDirectory, Configurations.TemplatesAsString, uiCulture);
 
-            // If the localized template directory does not exist then fall back 
-            // to using the en-US template folder. Do an additional check to see 
-            // if the localized folder is available but is empty.
-            // 
-            var di = new DirectoryInfo(templateDirectory);
-            if (!Directory.Exists(templateDirectory) ||
-                !di.GetDirectories().Any() ||
-                !di.GetFiles("*.dyn", SearchOption.AllDirectories).Any())
+            // Shipped templates are flat *.dyn files in the locale folder. Fall back to
+            // en-US only when that folder is missing or contains no graphs. Requiring
+            // subdirectories (as samples do) made every localized folder look empty.
+            if (!TemplateDirectoryContainsGraphs(templateDirectory))
             {
-                var neturalCommonTemplates = Path.Combine(dataRootDirectory, Configurations.TemplatesAsString, "en-US");
-                if (Directory.Exists(neturalCommonTemplates))
-                    templateDirectory = neturalCommonTemplates;
+                var neutralCommonTemplates = Path.Combine(dataRootDirectory, Configurations.TemplatesAsString, Configurations.FallbackUiCulture);
+                if (TemplateDirectoryContainsGraphs(neutralCommonTemplates))
+                    templateDirectory = neutralCommonTemplates;
             }
 
             return templateDirectory;
+        }
+
+        /// <summary>
+        /// If <paramref name="filePath"/> is a shipped template under templates\&lt;locale&gt;,
+        /// returns the same file name in the active templates directory when that file exists.
+        /// Recent files keep the path from the language in use when they were opened; this
+        /// maps them onto the current language so Recent shows and opens the localized graph.
+        /// </summary>
+        /// <param name="filePath">A graph path, possibly under another templates locale folder.</param>
+        /// <returns>The localized path, or <paramref name="filePath"/> when it is not a shipped template.</returns>
+        internal string LocalizeTemplateFilePath(string filePath)
+        {
+            if (string.IsNullOrEmpty(filePath) || string.IsNullOrEmpty(templatesDirectory))
+                return filePath;
+
+            string directory;
+            try
+            {
+                directory = Path.GetDirectoryName(filePath);
+            }
+            catch (ArgumentException)
+            {
+                return filePath;
+            }
+
+            if (string.IsNullOrEmpty(directory) || !IsInstallRootedTemplatesDirectory(directory))
+                return filePath;
+
+            if (AreTemplateDirectoriesEqual(directory, templatesDirectory))
+                return filePath;
+
+            var localizedPath = Path.Combine(templatesDirectory, Path.GetFileName(filePath));
+            return File.Exists(localizedPath) ? localizedPath : filePath;
+        }
+
+        /// <summary>
+        /// Recomputes the shipped templates directory from the current UI culture.
+        /// PathManager is constructed before the saved Dynamo language is applied, so the
+        /// first resolution can still follow the process culture. Call after
+        /// <see cref="DynamoModel.SetUICulture"/>. A templates directory the user chose
+        /// (anything other than the previous shipped default) is left unchanged.
+        /// </summary>
+        internal void RefreshDefaultTemplatesDirectory()
+        {
+            if (string.IsNullOrEmpty(commonDataDir))
+                return;
+
+            var previousDefault = defaultTemplatesDirectory;
+            defaultTemplatesDirectory = GetTemplateFolder(commonDataDir);
+
+            if (string.IsNullOrEmpty(templatesDirectory) ||
+                AreTemplateDirectoriesEqual(templatesDirectory, previousDefault))
+            {
+                templatesDirectory = defaultTemplatesDirectory;
+            }
+        }
+
+        /// <summary>
+        /// True when the directory exists and contains at least one .dyn file at any depth.
+        /// </summary>
+        private static bool TemplateDirectoryContainsGraphs(string directoryPath)
+        {
+            if (string.IsNullOrEmpty(directoryPath) || !Directory.Exists(directoryPath))
+                return false;
+
+            try
+            {
+                return Directory.EnumerateFiles(directoryPath, "*.dyn", SearchOption.AllDirectories).Any();
+            }
+            catch (IOException)
+            {
+                return false;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return false;
+            }
         }
 
         private IEnumerable<string> LibrarySearchPaths(string library)

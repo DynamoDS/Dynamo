@@ -2064,6 +2064,12 @@ Voulez-vous installer la dernière mise à jour de Dynamo?</value>
   <data name="ExtensionAlreadyPresent" xml:space="preserve">
     <value>Aucun nouvel onglet n'a été ajouté, car l'extension figure déjà dans la barre latérale des extensions.</value>
   </data>
+  <data name="ExtensionNotOfferedAdpWrapperMissing" xml:space="preserve">
+    <value>Package/Extension: {0} non proposé car Autodesk ADP Desktop SDK n'est pas installé ({1} est introuvable), il est donc impossible de valider les jetons MCP; toutes les requêtes seraient rejetées avec le code HTTP 401.</value>
+  </data>
+  <data name="ExtensionNotOfferedMcpTokenValidationUnavailable" xml:space="preserve">
+    <value>Package/extension {0} non proposé, car Autodesk Identity (IDSDK) ne peut pas valider les jetons MCP dans ce processus ({1} n'exporte pas {2}); toutes les requêtes seraient rejetées avec un code HTTP 401.</value>
+  </data>
   <data name="MessageUninstallCustomNodeToContinue" xml:space="preserve">
     <value>Impossible de charger {1}.
 Son installation entrera en conflit avec une ou plusieurs définitions de noeud qui existent déjà dans {0}, qui est actuellement chargé. 
@@ -2298,7 +2304,7 @@ Voulez-vous désinstaller {1}? Redémarrez {2} pour terminer la désinstallation
     <value>Aj. style</value>
   </data>
   <data name="ResetStylesButton" xml:space="preserve">
-    <value>Réinitialiser les styles</value>
+    <value>Réinit. styles</value>
   </data>
   <data name="ResetStylesButtonToolTip" xml:space="preserve">
     <value>Rétablit les styles de groupe par défaut et supprime les styles créés par l'utilisateur. Cette opération n'affecte pas les groupes des graphiques existants et elle ne peut pas être annulée.</value>
@@ -3142,6 +3148,21 @@ Vous pouvez gérer ce paramètre dans Préférences -&gt; Sécurité.</value>
   <data name="FileTrustWarningPopupYes" xml:space="preserve">
     <value>Oui</value>
   </data>
+  <data name="FileTrustPreviewCaption" xml:space="preserve">
+    <value>Aperçu en lecture seule. Les noeuds, les scripts et les packages ne se chargent qu'après avoir choisi Oui.</value>
+  </data>
+  <data name="FileTrustPreviewFileChanged" xml:space="preserve">
+    <value>Le fichier n'a pas été ouvert, car il a été modifié alors qu'il était en cours d'ouverture. Rouvrez-le pour examiner la dernière version.</value>
+  </data>
+  <data name="FileTrustPreviewDecline" xml:space="preserve">
+    <value>Non, ne pas ouvrir</value>
+  </data>
+  <data name="FileTrustPreviewLoading" xml:space="preserve">
+    <value>Chargement de l'aperçu…</value>
+  </data>
+  <data name="FileTrustPreviewUnavailable" xml:space="preserve">
+    <value>Aucun aperçu n'est disponible pour ce fichier.</value>
+  </data>
   <data name="DynamoViewRunButtonToolTipDisabledFileTrust" xml:space="preserve">
     <value>L'exécution du graphique est suspendue jusqu'à la résolution de l'avertissement</value>
   </data>
@@ -3435,6 +3456,9 @@ Vous pouvez gérer ce paramètre dans Préférences -&gt; Sécurité.</value>
   <data name="ExportSettingsFailedMessage" xml:space="preserve">
     <value>Échec de l'exportation</value>
   </data>
+  <data name="ExportSettingsUnreadableFileMessage" xml:space="preserve">
+    <value>Le profil {0} n'a pas été exporté, car Dynamo n'a pas pu le lire.</value>
+  </data>
   <data name="PreferencesWindowHardwareAccelerationTooltip" xml:space="preserve">
     <value>Lorsque cette option est activée, Dynamo bénéficie de l'accélération matérielle pour améliorer la fluidité des graphiques et les performances globales, car le travail est déchargé des unités centrales de traitement (CPU) vers les unités de traitement graphiques (GPU).</value>
   </data>
@@ -3566,6 +3590,9 @@ Vous pouvez gérer ce paramètre dans Préférences -&gt; Sécurité.</value>
   </data>
   <data name="CantExportWorkspaceAsImageNotValidMessage" xml:space="preserve">
     <value>L'espace de travail ne peut pas être exporté en tant qu'image, car il contient des noeuds trop éloignés les uns des autres.</value>
+  </data>
+  <data name="CantExportWorkspaceAsImageSaveFailedMessage" xml:space="preserve">
+    <value>Impossible d'exporter l'espace de travail en tant qu'image. Consultez la console Dynamo pour obtenir plus de détails.</value>
   </data>
   <data name="PreferencesViewSettingIncludeTimestampExportPath" xml:space="preserve">
     <value>Inclure l'horodatage dans le chemin d'accès de l'image exp.</value>
@@ -3812,6 +3839,9 @@ Pour transformer ce fichier en nouveau gabarit, enregistrez-le dans un autre dos
   <data name="MessageErrorOpeningInvalidPath" xml:space="preserve">
     <value>Le chemin d'accès fourni est incorrect. Si le fichier est archivé, assurez-vous de l'extraire avant de l'ouvrir.\n{0}</value>
   </data>
+  <data name="MessageHomeFileMissing" xml:space="preserve">
+    <value>Ce fichier n'est plus disponible. Il a peut-être été déplacé, renommé ou supprimé.\n{0}</value>
+  </data>
   <data name="GroupContextMenuFreezeGroup" xml:space="preserve">
     <value>Geler le groupe</value>
   </data>
@@ -3924,17 +3954,80 @@ Pour ouvrir ce graphique dans Dynamo 3.3–3.6.x: installez le package PythonNet
   <data name="DocumentationBrowserAutoSyncLabel" xml:space="preserve">
     <value>Synchronisation automatique avec la sélection de nœuds.</value>
   </data>
-  <data name="GraphLockFileAlreadyOpenMessage" xml:space="preserve">
-    <value>Ce fichier est actuellement ouvert dans une autre instance de Dynamo.
-Pour éviter la perte ou la corruption de données, effectuez l'une des opérations suivantes:
- • Enregistrer sous: ouvre une copie indépendante que vous pouvez modifier en toute sécurité.
- • Annuler: n'ouvre pas le fichier.</value>
+  <data name="AIBadgeToolTipEdited" xml:space="preserve">
+    <value>Modifié par Autodesk Assistant</value>
   </data>
-  <data name="GraphLockFileAlreadyOpenTitle" xml:space="preserve">
-    <value>Fichier déjà ouvert dans une autre instance de Dynamo</value>
+  <data name="AIBadgeToolTipPlaced" xml:space="preserve">
+    <value>Placé par Autodesk Assistant</value>
   </data>
-  <data name="GraphLockSaveAsButton" xml:space="preserve">
-    <value>Enregistrer sous</value>
+  <data name="AIChangePopoverAfter" xml:space="preserve">
+    <value>Après</value>
+  </data>
+  <data name="AIChangePopoverBefore" xml:space="preserve">
+    <value>Avant</value>
+  </data>
+  <data name="AIChangePopoverInputName" xml:space="preserve">
+    <value>Entrée {0}</value>
+  </data>
+  <data name="AIChangePopoverNextChange" xml:space="preserve">
+    <value>Modification suivante ›</value>
+  </data>
+  <data name="AIChangePopoverNoValue" xml:space="preserve">
+    <value>Aucune valeur</value>
+  </data>
+  <data name="AIChangePopoverUndo" xml:space="preserve">
+    <value>Annuler cette modification</value>
+  </data>
+  <data name="AIChangePopoverUndoToolTip" xml:space="preserve">
+    <value>Annule toutes les modifications apportées par Autodesk Assistant en réponse à cette demande</value>
+  </data>
+  <data name="AIChangePopoverUndoUnavailable" xml:space="preserve">
+    <value>Seule la modification la plus récente peut être annulée ici</value>
+  </data>
+  <data name="AIChangeSummaryChipAddedNodes" xml:space="preserve">
+    <value>Autodesk Assistant a ajouté {0} noeuds</value>
+  </data>
+  <data name="AIChangeSummaryChipAddedOneNode" xml:space="preserve">
+    <value>Autodesk Assistant a ajouté 1 noeud</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedCount" xml:space="preserve">
+    <value>modifié {0}</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedCount" xml:space="preserve">
+    <value>supprimé {0}</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedNodes" xml:space="preserve">
+    <value>Autodesk Assistant a modifié {0} noeuds</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedOneNode" xml:space="preserve">
+    <value>Autodesk Assistant a modifié 1 noeud</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedNodes" xml:space="preserve">
+    <value>Autodesk Assistant a supprimé {0} noeuds</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedOneNode" xml:space="preserve">
+    <value>Autodesk Assistant a supprimé 1 noeud</value>
+  </data>
+  <data name="AIChangeSummaryChipDismiss" xml:space="preserve">
+    <value>Ignorer</value>
+  </data>
+  <data name="AIChangeSummaryChipShow" xml:space="preserve">
+    <value>Afficher</value>
+  </data>
+  <data name="PreferencesViewAutodeskAssistant" xml:space="preserve">
+    <value>Assistant Autodesk</value>
+  </data>
+  <data name="PreferencesViewShowAIChangeSummaryChip" xml:space="preserve">
+    <value>Afficher le résumé des modifications de l'Assistant</value>
+  </data>
+  <data name="PreferencesViewShowAIChangeSummaryChipTooltip" xml:space="preserve">
+    <value>Affiche au bas de la zone de dessin une pastille qui récapitule les dernières modifications apportées par Autodesk Assistant. La désactivation de cette option ne supprime pas la mise en surbrillance des noeuds modifiés.</value>
+  </data>
+  <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
+    <value>Demander avant que l’Assistant ne modifie les scripts Python</value>
+  </data>
+  <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
+    <value>Affiche les modifications apportées par l’Autodesk Assistant à un script Python existant et les écrit uniquement après avoir cliqué sur Accepter. Désactivez cette option pour permettre à l’Assistant de modifier les scripts Python sans demander confirmation. Vous êtes toujours invité à indiquer qu’un éditeur Python comporte des modifications non enregistrées.</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">

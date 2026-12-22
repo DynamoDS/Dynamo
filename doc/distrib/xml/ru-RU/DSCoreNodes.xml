@@ -82,13 +82,13 @@
             <returns name="color">Итоговый цвет после добавления двух цветов</returns>
         </member>
         <member name="M:DSCore.Color.Multiply(DSCore.Color,System.Double)">
-            <summary>Умножение входного цвета на числовой множитель для получения более темного цвета. Альфа-значение входного цвета должно быть меньше 255.</summary>
+            <summary>Умножение входного цвета на числовой множитель для получения более яркого цвета. При этом значение альфа-компонента входного цвета должно быть меньше 255.</summary>
             <param name="color">Цвет для умножения</param>
             <param name="multiplier">Значение множителя</param>
             <returns name="color">Итоговый цвет после умножения</returns>
         </member>
         <member name="M:DSCore.Color.Divide(DSCore.Color,System.Double)">
-            <summary>Деление входного цвета на числовой делитель для получения более яркого цвета и удаления оттенка.</summary>
+            <summary>Деление входного цвета на числовой делитель для получения более темного цвета и удаления оттенка.</summary>
             <param name="color">Цвет для деления</param>
             <param name="dividend">Значение делимого</param>
             <returns name="color">Итоговый цвет после деления</returns>
@@ -612,11 +612,13 @@
             <search>read file,text,file</search>
         </member>
         <member name="M:DSCore.IO.FileSystem.MoveFile(System.String,System.String,System.Boolean)">
-            <summary>Перемещение указанного файла в новое местоположение</summary>
+            <summary>Перемещение указанного файла в новое расположение или его переименование. Чтобы переименовать файл,
+             укажите ту же папку в newPath и измените только имя файла.</summary>
             <param name="path">Строковое представление существующего пути</param>
-            <param name="newPath">Строковое представление нового пути</param>
+            <param name="newPath">Строковое представление нового пути. Чтобы переименовать файл, используйте ту же папку, но с другим именем файла.</param>
             <param name="overwrite">Переключатель для перезаписи существующих файлов</param>
             <returns name="void">Узел выполняет задачу, но не создает выходные данные</returns>
+            <search>rename,rename file,move file</search>
         </member>
         <member name="M:DSCore.IO.FileSystem.DeleteFile(System.String)">
             <summary>Удаление указанного файла.</summary>

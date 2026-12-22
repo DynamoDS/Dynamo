@@ -169,6 +169,186 @@ namespace Dynamo.Wpf.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Edited by Autodesk Assistant.
+        /// </summary>
+        public static string AIBadgeToolTipEdited {
+            get {
+                return ResourceManager.GetString("AIBadgeToolTipEdited", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Placed by Autodesk Assistant.
+        /// </summary>
+        public static string AIBadgeToolTipPlaced {
+            get {
+                return ResourceManager.GetString("AIBadgeToolTipPlaced", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to After.
+        /// </summary>
+        public static string AIChangePopoverAfter {
+            get {
+                return ResourceManager.GetString("AIChangePopoverAfter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Before.
+        /// </summary>
+        public static string AIChangePopoverBefore {
+            get {
+                return ResourceManager.GetString("AIChangePopoverBefore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Input {0}.
+        /// </summary>
+        public static string AIChangePopoverInputName {
+            get {
+                return ResourceManager.GetString("AIChangePopoverInputName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Next change ›.
+        /// </summary>
+        public static string AIChangePopoverNextChange {
+            get {
+                return ResourceManager.GetString("AIChangePopoverNextChange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to None.
+        /// </summary>
+        public static string AIChangePopoverNoValue {
+            get {
+                return ResourceManager.GetString("AIChangePopoverNoValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Undo this change.
+        /// </summary>
+        public static string AIChangePopoverUndo {
+            get {
+                return ResourceManager.GetString("AIChangePopoverUndo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Undoes everything Autodesk Assistant changed in this turn.
+        /// </summary>
+        public static string AIChangePopoverUndoToolTip {
+            get {
+                return ResourceManager.GetString("AIChangePopoverUndoToolTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only the latest change can be undone from here.
+        /// </summary>
+        public static string AIChangePopoverUndoUnavailable {
+            get {
+                return ResourceManager.GetString("AIChangePopoverUndoUnavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Autodesk Assistant added {0} nodes.
+        /// </summary>
+        public static string AIChangeSummaryChipAddedNodes {
+            get {
+                return ResourceManager.GetString("AIChangeSummaryChipAddedNodes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Autodesk Assistant added 1 node.
+        /// </summary>
+        public static string AIChangeSummaryChipAddedOneNode {
+            get {
+                return ResourceManager.GetString("AIChangeSummaryChipAddedOneNode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to changed {0}.
+        /// </summary>
+        public static string AIChangeSummaryChipChangedCount {
+            get {
+                return ResourceManager.GetString("AIChangeSummaryChipChangedCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Autodesk Assistant changed {0} nodes.
+        /// </summary>
+        public static string AIChangeSummaryChipChangedNodes {
+            get {
+                return ResourceManager.GetString("AIChangeSummaryChipChangedNodes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Autodesk Assistant changed 1 node.
+        /// </summary>
+        public static string AIChangeSummaryChipChangedOneNode {
+            get {
+                return ResourceManager.GetString("AIChangeSummaryChipChangedOneNode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to deleted {0}.
+        /// </summary>
+        public static string AIChangeSummaryChipDeletedCount {
+            get {
+                return ResourceManager.GetString("AIChangeSummaryChipDeletedCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Autodesk Assistant deleted {0} nodes.
+        /// </summary>
+        public static string AIChangeSummaryChipDeletedNodes {
+            get {
+                return ResourceManager.GetString("AIChangeSummaryChipDeletedNodes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Autodesk Assistant deleted 1 node.
+        /// </summary>
+        public static string AIChangeSummaryChipDeletedOneNode {
+            get {
+                return ResourceManager.GetString("AIChangeSummaryChipDeletedOneNode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dismiss.
+        /// </summary>
+        public static string AIChangeSummaryChipDismiss {
+            get {
+                return ResourceManager.GetString("AIChangeSummaryChipDismiss", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show.
+        /// </summary>
+        public static string AIChangeSummaryChipShow {
+            get {
+                return ResourceManager.GetString("AIChangeSummaryChipShow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Autodesk A360.
         /// </summary>
         public static string Autodesk360SignInButtonTitleToolTip {
@@ -372,6 +552,15 @@ namespace Dynamo.Wpf.Properties {
         public static string CantExportWorkspaceAsImageNotValidMessage {
             get {
                 return ResourceManager.GetString("CantExportWorkspaceAsImageNotValidMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The workspace could not be exported as an image. See the Dynamo console for details..
+        /// </summary>
+        public static string CantExportWorkspaceAsImageSaveFailedMessage {
+            get {
+                return ResourceManager.GetString("CantExportWorkspaceAsImageSaveFailedMessage", resourceCulture);
             }
         }
         
@@ -3034,6 +3223,15 @@ namespace Dynamo.Wpf.Properties {
                 return ResourceManager.GetString("ExportSettingsFailedMessage", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The profile {0} was not exported because Dynamo could not read it.
+        /// </summary>
+        public static string ExportSettingsUnreadableFileMessage {
+            get {
+                return ResourceManager.GetString("ExportSettingsUnreadableFileMessage", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Workspace has been exported as a 3D image to .
@@ -3070,7 +3268,25 @@ namespace Dynamo.Wpf.Properties {
                 return ResourceManager.GetString("ExtensionAlreadyPresent", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Package/Extension {0} not offered because the Autodesk ADP Desktop SDK is not installed ({1} could not be found), so MCP tokens cannot be validated; every request would be rejected with HTTP 401..
+        /// </summary>
+        public static string ExtensionNotOfferedAdpWrapperMissing {
+            get {
+                return ResourceManager.GetString("ExtensionNotOfferedAdpWrapperMissing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Package/Extension {0} not {1} because Autodesk Identity (IDSDK) in this process cannot validate MCP tokens ({2} does not export {3}); every request would be rejected with HTTP 401..
+        /// </summary>
+        public static string ExtensionNotOfferedMcpTokenValidationUnavailable {
+            get {
+                return ResourceManager.GetString("ExtensionNotOfferedMcpTokenValidationUnavailable", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to All Files ({0})|{0}.
         /// </summary>
@@ -3224,6 +3440,51 @@ namespace Dynamo.Wpf.Properties {
         public static string FilePathConverterNoFileSelected {
             get {
                 return ResourceManager.GetString("FilePathConverterNoFileSelected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Read-only preview. Nodes, scripts, and packages load only after you choose Yes..
+        /// </summary>
+        public static string FileTrustPreviewCaption {
+            get {
+                return ResourceManager.GetString("FileTrustPreviewCaption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The file changed while it was being opened, so it wasn&apos;t opened. Open it again to review the latest version..
+        /// </summary>
+        public static string FileTrustPreviewFileChanged {
+            get {
+                return ResourceManager.GetString("FileTrustPreviewFileChanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No, don&apos;t open.
+        /// </summary>
+        public static string FileTrustPreviewDecline {
+            get {
+                return ResourceManager.GetString("FileTrustPreviewDecline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading preview....
+        /// </summary>
+        public static string FileTrustPreviewLoading {
+            get {
+                return ResourceManager.GetString("FileTrustPreviewLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No preview available for this file..
+        /// </summary>
+        public static string FileTrustPreviewUnavailable {
+            get {
+                return ResourceManager.GetString("FileTrustPreviewUnavailable", resourceCulture);
             }
         }
         
@@ -3738,36 +3999,6 @@ namespace Dynamo.Wpf.Properties {
         public static string GraphIssuesOnSavePath_Title {
             get {
                 return ResourceManager.GetString("GraphIssuesOnSavePath_Title", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This file is currently open in another instance of Dynamo.
-        ///To avoid data loss or corruption, please choose one of the following actions:
-        /// • Save As — opens an independent copy you can edit safely.
-        /// • Cancel — does not open the file..
-        /// </summary>
-        public static string GraphLockFileAlreadyOpenMessage {
-            get {
-                return ResourceManager.GetString("GraphLockFileAlreadyOpenMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to File already open in another Dynamo instance.
-        /// </summary>
-        public static string GraphLockFileAlreadyOpenTitle {
-            get {
-                return ResourceManager.GetString("GraphLockFileAlreadyOpenTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Save As.
-        /// </summary>
-        public static string GraphLockSaveAsButton {
-            get {
-                return ResourceManager.GetString("GraphLockSaveAsButton", resourceCulture);
             }
         }
         
@@ -4689,6 +4920,15 @@ namespace Dynamo.Wpf.Properties {
         public static string MessageErrorOpeningInvalidPath {
             get {
                 return ResourceManager.GetString("MessageErrorOpeningInvalidPath", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localised string similar to This file is no longer available. It may have been moved, renamed, or deleted.\n{0}.
+        /// </summary>
+        public static string MessageHomeFileMissing {
+            get {
+                return ResourceManager.GetString("MessageHomeFileMissing", resourceCulture);
             }
         }
         
@@ -6605,7 +6845,7 @@ namespace Dynamo.Wpf.Properties {
                 return ResourceManager.GetString("PackageManagerNoNetworkModeToolTip", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to No validation errors.
         /// </summary>
@@ -8271,6 +8511,33 @@ namespace Dynamo.Wpf.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Ask before the Assistant changes Python scripts.
+        /// </summary>
+        public static string PreferencesViewAskBeforeAIPythonChanges {
+            get {
+                return ResourceManager.GetString("PreferencesViewAskBeforeAIPythonChanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shows the Autodesk Assistant's changes to an existing Python script and writes them only after you click Accept. Turn this off to let the Assistant change Python scripts without asking. You are still asked when a Python editor has unsaved edits..
+        /// </summary>
+        public static string PreferencesViewAskBeforeAIPythonChangesTooltip {
+            get {
+                return ResourceManager.GetString("PreferencesViewAskBeforeAIPythonChangesTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Autodesk Assistant.
+        /// </summary>
+        public static string PreferencesViewAutodeskAssistant {
+            get {
+                return ResourceManager.GetString("PreferencesViewAutodeskAssistant", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Collapsed Group.
         /// </summary>
         public static string PreferencesViewCollapsedGroupHeader {
@@ -8649,6 +8916,24 @@ namespace Dynamo.Wpf.Properties {
         public static string PreferencesViewSettingIncludeTimestampExportPath {
             get {
                 return ResourceManager.GetString("PreferencesViewSettingIncludeTimestampExportPath", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show summary of Assistant changes.
+        /// </summary>
+        public static string PreferencesViewShowAIChangeSummaryChip {
+            get {
+                return ResourceManager.GetString("PreferencesViewShowAIChangeSummaryChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shows a chip at the bottom of the canvas that summarizes the latest Autodesk Assistant changes. Turning this off does not remove the highlight on changed nodes..
+        /// </summary>
+        public static string PreferencesViewShowAIChangeSummaryChipTooltip {
+            get {
+                return ResourceManager.GetString("PreferencesViewShowAIChangeSummaryChipTooltip", resourceCulture);
             }
         }
         
@@ -10361,33 +10646,6 @@ namespace Dynamo.Wpf.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Reset imported settings.
-        /// </summary>
-        public static string SplashScreenResetSettingsTooltip {
-            get {
-                return ResourceManager.GetString("SplashScreenResetSettingsTooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Settings imported. To apply the settings, launch Dynamo, then close it and restart it..
-        /// </summary>
-        public static string SplashScreenSettingsImportedRestartMessage {
-            get {
-                return ResourceManager.GetString("SplashScreenSettingsImportedRestartMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Imported settings have been reset..
-        /// </summary>
-        public static string SplashScreenSettingsResetSuccess {
-            get {
-                return ResourceManager.GetString("SplashScreenSettingsResetSuccess", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Don&apos;t show this again.
         /// </summary>
         public static string SplashScreenShowScreenAgainLabel {
@@ -11363,6 +11621,37 @@ namespace Dynamo.Wpf.Properties {
         public static string ZoomLevel {
             get {
                 return ResourceManager.GetString("ZoomLevel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Settings imported. To apply the settings, launch Dynamo, then close it and restart it.
+        /// </summary>
+        public static string SplashScreenSettingsImportedRestartMessage
+        {
+            get
+            {
+                return ResourceManager.GetString("SplashScreenSettingsImportedRestartMessage", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Reset imported settings.
+        /// </summary>
+        public static string SplashScreenResetSettingsTooltip
+        {
+            get
+            {
+                return ResourceManager.GetString("SplashScreenResetSettingsTooltip", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Imported settings have been reset.
+        /// </summary>
+        public static string SplashScreenSettingsResetSuccess
+        {
+            get
+            {
+                return ResourceManager.GetString("SplashScreenSettingsResetSuccess", resourceCulture);
             }
         }
     }

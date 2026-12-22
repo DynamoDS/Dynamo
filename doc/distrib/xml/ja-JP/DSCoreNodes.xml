@@ -82,13 +82,13 @@
             <returns name="color">2 つの色の追加による色の結果</returns>
         </member>
         <member name="M:DSCore.Color.Multiply(DSCore.Color,System.Double)">
-            <summary>入力された色を数値の乗数で乗算し、より暗い色を作成します。入力される色のアルファ成分の値は 255 未満でなければなりません。</summary>
+            <summary>入力された色を数値の乗数で乗算し、より明るい色を作成します。入力される色のアルファ成分の値は 255 未満でなければなりません。</summary>
             <param name="color">乗算する色</param>
             <param name="multiplier">乗数の値</param>
             <returns name="color">乗算による色の結果</returns>
         </member>
         <member name="M:DSCore.Color.Divide(DSCore.Color,System.Double)">
-            <summary>入力された色を数値の除数で除算し、より明るい色を作成して、色の彩度を下げます</summary>
+            <summary>入力された色を数値の除数で除算し、より暗い色を作成して、色の彩度を下げます</summary>
             <param name="color">除算する色</param>
             <param name="dividend">除数の値</param>
             <returns name="color">除算による色の結果</returns>
@@ -612,11 +612,12 @@
             <search>read file,text,file</search>
         </member>
         <member name="M:DSCore.IO.FileSystem.MoveFile(System.String,System.String,System.Boolean)">
-            <summary>新しい場所に指定したファイルを移動します</summary>
+            <summary>指定したファイルを新しい場所に移動するか、名前を変更します。名前を変更する場合、             newPath で同じフォルダを指定し、ファイル名のみを変更してください。</summary>
             <param name="path">既存のパスの文字列表現</param>
-            <param name="newPath">新しいパスの文字列表現</param>
+            <param name="newPath">新しいパスの文字列表現。ファイル名を変更するには、同じフォルダを指定したうえで名前を変更してください。</param>
             <param name="overwrite">既存のファイルを上書きするかどうかを切り替え</param>
             <returns name="void">ノードはタスクを実行しますが、出力は生成しません</returns>
+            <search>rename,rename file,move file</search>
         </member>
         <member name="M:DSCore.IO.FileSystem.DeleteFile(System.String)">
             <summary>指定したファイルを削除します。</summary>

@@ -2065,6 +2065,12 @@ Para instalar la actualización más reciente, hay que cerrar Dynamo y todas las
   <data name="ExtensionAlreadyPresent" xml:space="preserve">
     <value>No se ha añadido ninguna ficha nueva, ya que la extensión ya está presente en la barra lateral de extensiones.</value>
   </data>
+  <data name="ExtensionNotOfferedAdpWrapperMissing" xml:space="preserve">
+    <value>El paquete/extensión {0} no está disponible porque no se ha instalado el SDK de escritorio de ADP de Autodesk (no se ha podido encontrar {1}), por lo que no es posible validar los tokens MCP; se rechazarán todas las solicitudes con HTTP 401.</value>
+  </data>
+  <data name="ExtensionNotOfferedMcpTokenValidationUnavailable" xml:space="preserve">
+    <value>El paquete o la extensión {0} no se ofrecen porque Autodesk Identity (IDSDK) no puede validar tokens MCP en este proceso ({1} no exporta {2}). Toda solicitud se rechazaría y mostraría el error HTTP 401.</value>
+  </data>
   <data name="MessageUninstallCustomNodeToContinue" xml:space="preserve">
     <value>{1} no se puede cargar.
 Su instalación entrará en conflicto con una o varias definiciones de nodo que ya existen en {0}, que ya se ha cargado. 
@@ -2299,7 +2305,7 @@ Puede intentar desactivar la carga de paquetes desde las rutas de paquetes integ
     <value>Añadir estilo</value>
   </data>
   <data name="ResetStylesButton" xml:space="preserve">
-    <value>Restablecer estilos</value>
+    <value>Rest. estilos</value>
   </data>
   <data name="ResetStylesButtonToolTip" xml:space="preserve">
     <value>Restablece los estilos de grupo por defecto y elimina los estilos creados por el usuario. Esta acción no afecta a los grupos de los gráficos existentes y no se puede deshacer.</value>
@@ -3144,6 +3150,21 @@ Puede administrar esto en Preferencias - &gt; Seguridad.</value>
   <data name="FileTrustWarningPopupYes" xml:space="preserve">
     <value>Sí</value>
   </data>
+  <data name="FileTrustPreviewCaption" xml:space="preserve">
+    <value>Vista preliminar de solo lectura. Los nodos, las secuencias de comandos y los paquetes solo se cargan después de seleccionar Sí.</value>
+  </data>
+  <data name="FileTrustPreviewFileChanged" xml:space="preserve">
+    <value>El archivo se ha modificado mientras se estaba abriendo, por lo que no se ha podido abrir. Ábralo de nuevo para consultar la última versión.</value>
+  </data>
+  <data name="FileTrustPreviewDecline" xml:space="preserve">
+    <value>No, no abrir</value>
+  </data>
+  <data name="FileTrustPreviewLoading" xml:space="preserve">
+    <value>Cargando vista preliminar...</value>
+  </data>
+  <data name="FileTrustPreviewUnavailable" xml:space="preserve">
+    <value>No hay ninguna vista preliminar disponible para este archivo.</value>
+  </data>
   <data name="DynamoViewRunButtonToolTipDisabledFileTrust" xml:space="preserve">
     <value>La ejecución del gráfico se suspenderá hasta que se resuelva la advertencia.</value>
   </data>
@@ -3441,6 +3462,9 @@ En determinados gráficos complejos o al usar programas anfitriones, el modo Aut
   <data name="ExportSettingsFailedMessage" xml:space="preserve">
     <value>Error de exportación</value>
   </data>
+  <data name="ExportSettingsUnreadableFileMessage" xml:space="preserve">
+    <value>El perfil {0} no se ha exportado porque Dynamo no ha podido leerlo.</value>
+  </data>
   <data name="PreferencesWindowHardwareAccelerationTooltip" xml:space="preserve">
     <value>Si se ha activado, Dynamo se beneficia de la aceleración de hardware para mejorar la uniformidad de los gráficos y el rendimiento general, ya que el trabajo se descarga de las unidades de procesamiento central (CPU) a las unidades de procesamiento de gráficos (GPU).</value>
   </data>
@@ -3572,6 +3596,9 @@ En determinados gráficos complejos o al usar programas anfitriones, el modo Aut
   </data>
   <data name="CantExportWorkspaceAsImageNotValidMessage" xml:space="preserve">
     <value>El espacio de trabajo no se puede exportar como una imagen porque contiene nodos que están demasiado alejados entre sí.</value>
+  </data>
+  <data name="CantExportWorkspaceAsImageSaveFailedMessage" xml:space="preserve">
+    <value>No se ha podido exportar el área de trabajo como una imagen. Consulte la consola de Dynamo para obtener más información.</value>
   </data>
   <data name="PreferencesViewSettingIncludeTimestampExportPath" xml:space="preserve">
     <value>Incluir marca de tiempo en la ruta de exportación de imagen</value>
@@ -3818,6 +3845,9 @@ Para convertir este archivo en una nueva plantilla, guárdelo en una carpeta dif
   <data name="MessageErrorOpeningInvalidPath" xml:space="preserve">
     <value>Se ha especificado una ruta de archivo no válida. En caso de que se haya guardado el archivo, asegúrese de extraerlo antes de abrirlo.\n{0}</value>
   </data>
+  <data name="MessageHomeFileMissing" xml:space="preserve">
+    <value>Este archivo ya no está disponible. Es posible que se haya desplazado, renombrado o suprimido.\n{0}</value>
+  </data>
   <data name="GroupContextMenuFreezeGroup" xml:space="preserve">
     <value>Inmovilizar grupo</value>
   </data>
@@ -3930,17 +3960,80 @@ Para abrir este gráfico en Dynamo 3.3–3.6.x, instale el paquete PythonNet des
   <data name="DocumentationBrowserAutoSyncLabel" xml:space="preserve">
     <value>Sincronización automática con selección de nodos.</value>
   </data>
-  <data name="GraphLockFileAlreadyOpenMessage" xml:space="preserve">
-    <value>Este archivo está abierto en otra instancia de Dynamo.
-Para evitar la pérdida o el deterioro de los datos, elija una de las siguientes opciones:
- • Guardar como: abre una copia independiente que puede editar de forma segura.
- • Cancelar: no se abre el archivo.</value>
+  <data name="AIBadgeToolTipEdited" xml:space="preserve">
+    <value>Editado por Autodesk Assistant</value>
   </data>
-  <data name="GraphLockFileAlreadyOpenTitle" xml:space="preserve">
-    <value>El archivo ya está abierto en otra instancia de Dynamo</value>
+  <data name="AIBadgeToolTipPlaced" xml:space="preserve">
+    <value>Añadido por Autodesk Assistant</value>
   </data>
-  <data name="GraphLockSaveAsButton" xml:space="preserve">
-    <value>Guardar como</value>
+  <data name="AIChangePopoverAfter" xml:space="preserve">
+    <value>Después</value>
+  </data>
+  <data name="AIChangePopoverBefore" xml:space="preserve">
+    <value>Antes</value>
+  </data>
+  <data name="AIChangePopoverInputName" xml:space="preserve">
+    <value>Entrada {0}</value>
+  </data>
+  <data name="AIChangePopoverNextChange" xml:space="preserve">
+    <value>Siguiente cambio ›</value>
+  </data>
+  <data name="AIChangePopoverNoValue" xml:space="preserve">
+    <value>Ninguno</value>
+  </data>
+  <data name="AIChangePopoverUndo" xml:space="preserve">
+    <value>Deshacer este cambio</value>
+  </data>
+  <data name="AIChangePopoverUndoToolTip" xml:space="preserve">
+    <value>Deshace todos los cambios que Autodesk Assistant ha realizado en esta sesión.</value>
+  </data>
+  <data name="AIChangePopoverUndoUnavailable" xml:space="preserve">
+    <value>Aquí solo se puede deshacer el último cambio.</value>
+  </data>
+  <data name="AIChangeSummaryChipAddedNodes" xml:space="preserve">
+    <value>Autodesk Assistant ha añadido {0} nodos</value>
+  </data>
+  <data name="AIChangeSummaryChipAddedOneNode" xml:space="preserve">
+    <value>Autodesk Assistant ha añadido 1 nodo.</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedCount" xml:space="preserve">
+    <value>{0} modificado(s)</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedCount" xml:space="preserve">
+    <value>{0} suprimido(s)</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedNodes" xml:space="preserve">
+    <value>Autodesk Assistant ha modificado {0} nodos</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedOneNode" xml:space="preserve">
+    <value>Autodesk Assistant ha modificado 1 nodo</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedNodes" xml:space="preserve">
+    <value>Autodesk Assistant ha suprimido {0} nodos</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedOneNode" xml:space="preserve">
+    <value>Autodesk Assistant ha suprimido 1 nodo</value>
+  </data>
+  <data name="AIChangeSummaryChipDismiss" xml:space="preserve">
+    <value>Descartar</value>
+  </data>
+  <data name="AIChangeSummaryChipShow" xml:space="preserve">
+    <value>Mostrar</value>
+  </data>
+  <data name="PreferencesViewAutodeskAssistant" xml:space="preserve">
+    <value>Autodesk Assistant</value>
+  </data>
+  <data name="PreferencesViewShowAIChangeSummaryChip" xml:space="preserve">
+    <value>Mostrar resumen de los cambios en Autodesk Assistant</value>
+  </data>
+  <data name="PreferencesViewShowAIChangeSummaryChipTooltip" xml:space="preserve">
+    <value>Muestra un recuadro en la parte inferior del lienzo que resume los últimos cambios de Autodesk Assistant. Al desactivar esta opción, no desaparece el resaltado de los nodos modificados.</value>
+  </data>
+  <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
+    <value>Preguntar antes de que el asistente cambie las secuencias de comandos de Python</value>
+  </data>
+  <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
+    <value>Muestra los cambios de Autodesk Assistant en una secuencia de comandos de Python existente y los escribe solo después de hacer clic en Aceptar. Desactive esta opción para permitir que Assistant cambie las secuencias de comandos de Python sin preguntar. Se le sigue preguntando cuándo un editor de Python tiene ediciones sin guardar.</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">

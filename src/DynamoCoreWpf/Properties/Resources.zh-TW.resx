@@ -241,7 +241,7 @@
     <value>幾何圖形工作範圍</value>
   </data>
   <data name="CompactLayoutTitle" xml:space="preserve">
-    <value>精簡</value>
+    <value>緊湊</value>
   </data>
   <data name="ConsentFormADPAnalyticsCheckBoxContent" xml:space="preserve">
     <value>我同意桌面產品收集資料供 Autodesk 分析程式使用。</value>
@@ -2064,6 +2064,12 @@
   <data name="ExtensionAlreadyPresent" xml:space="preserve">
     <value>未加入新頁籤，因為該延伸已經位於延伸側邊列中。</value>
   </data>
+  <data name="ExtensionNotOfferedAdpWrapperMissing" xml:space="preserve">
+    <value>未提供套件/延伸 {0}，因為未安裝 Autodesk ADP Desktop SDK (找不到 {1})，所以無法驗證 MCP 權杖；每個請求都會被拒絕並出現 HTTP 401。</value>
+  </data>
+  <data name="ExtensionNotOfferedMcpTokenValidationUnavailable" xml:space="preserve">
+    <value>未提供套件/延伸 {0}，因為此程序中的 Autodesk Identity (IDSDK) 無法驗證 MCP 權杖 ({1} 沒有匯出 {2})；每個請求都會被拒絕並出現 HTTP 401。</value>
+  </data>
   <data name="MessageUninstallCustomNodeToContinue" xml:space="preserve">
     <value>無法載入 {1}。
 安裝它將會與 {0} (目前已載入) 已存在的一個或多個節點定義發生衝突。
@@ -3143,6 +3149,21 @@
   <data name="FileTrustWarningPopupYes" xml:space="preserve">
     <value>是</value>
   </data>
+  <data name="FileTrustPreviewCaption" xml:space="preserve">
+    <value>這是唯讀預覽。在您選擇「是」之後，才會載入節點、腳本和套件。</value>
+  </data>
+  <data name="FileTrustPreviewFileChanged" xml:space="preserve">
+    <value>檔案在開啟的同時發生變更，因此未開啟。請再次開啟以檢閱最新版本。</value>
+  </data>
+  <data name="FileTrustPreviewDecline" xml:space="preserve">
+    <value>否，不要開啟</value>
+  </data>
+  <data name="FileTrustPreviewLoading" xml:space="preserve">
+    <value>正在載入預覽...</value>
+  </data>
+  <data name="FileTrustPreviewUnavailable" xml:space="preserve">
+    <value>沒有可用於此檔案的預覽。</value>
+  </data>
   <data name="DynamoViewRunButtonToolTipDisabledFileTrust" xml:space="preserve">
     <value>在解決警告之前，圖表會暫停執行</value>
   </data>
@@ -3440,6 +3461,9 @@
   <data name="ExportSettingsFailedMessage" xml:space="preserve">
     <value>匯出失敗</value>
   </data>
+  <data name="ExportSettingsUnreadableFileMessage" xml:space="preserve">
+    <value>紀要 {0} 未匯出，因為 Dynamo 無法讀取。</value>
+  </data>
   <data name="PreferencesWindowHardwareAccelerationTooltip" xml:space="preserve">
     <value>開啟時，Dynamo 可受益於硬體加速，提升圖形的平滑度和整體效能，因為工作會從中央處理器 (CPU) 卸載到圖形處理器 (GPU)。</value>
   </data>
@@ -3571,6 +3595,9 @@
   </data>
   <data name="CantExportWorkspaceAsImageNotValidMessage" xml:space="preserve">
     <value>工作區無法匯出為影像，因為包含彼此距離太遠的節點。</value>
+  </data>
+  <data name="CantExportWorkspaceAsImageSaveFailedMessage" xml:space="preserve">
+    <value>工作區無法匯出為影像。請參閱 Dynamo 主控台取得詳細資料。</value>
   </data>
   <data name="PreferencesViewSettingIncludeTimestampExportPath" xml:space="preserve">
     <value>在匯出影像路徑中包括時間戳記</value>
@@ -3817,6 +3844,9 @@
   <data name="MessageErrorOpeningInvalidPath" xml:space="preserve">
     <value>提供的檔案路徑無效。如果檔案已歸檔，開啟之前請務必先解壓縮。\n{0}</value>
   </data>
+  <data name="MessageHomeFileMissing" xml:space="preserve">
+    <value>此檔案無法再使用。可能已移動、更名或刪除。\n{0}</value>
+  </data>
   <data name="GroupContextMenuFreezeGroup" xml:space="preserve">
     <value>凍結群組</value>
   </data>
@@ -3929,17 +3959,80 @@
   <data name="DocumentationBrowserAutoSyncLabel" xml:space="preserve">
     <value>與節點選取自動同步。</value>
   </data>
-  <data name="GraphLockFileAlreadyOpenMessage" xml:space="preserve">
-    <value>此檔案目前在另一個 Dynamo 例證中開啟。
-為避免資料遺失或損毀，請選擇下列其中一項動作:
- • 另存新檔 - 開啟一個獨立的複本，您就可以安全地編輯。
- • 取消 - 不開啟檔案。</value>
+  <data name="AIBadgeToolTipEdited" xml:space="preserve">
+    <value>由 Autodesk Assistant 編輯</value>
   </data>
-  <data name="GraphLockFileAlreadyOpenTitle" xml:space="preserve">
-    <value>檔案已在另一個 Dynamo 例證中開啟</value>
+  <data name="AIBadgeToolTipPlaced" xml:space="preserve">
+    <value>由 Autodesk Assistant 放置</value>
   </data>
-  <data name="GraphLockSaveAsButton" xml:space="preserve">
-    <value>另存新檔</value>
+  <data name="AIChangePopoverAfter" xml:space="preserve">
+    <value>之後</value>
+  </data>
+  <data name="AIChangePopoverBefore" xml:space="preserve">
+    <value>之前</value>
+  </data>
+  <data name="AIChangePopoverInputName" xml:space="preserve">
+    <value>輸入 {0}</value>
+  </data>
+  <data name="AIChangePopoverNextChange" xml:space="preserve">
+    <value>下一個變更 ›</value>
+  </data>
+  <data name="AIChangePopoverNoValue" xml:space="preserve">
+    <value>無</value>
+  </data>
+  <data name="AIChangePopoverUndo" xml:space="preserve">
+    <value>退回此變更</value>
+  </data>
+  <data name="AIChangePopoverUndoToolTip" xml:space="preserve">
+    <value>退回 Autodesk Assistant 在這一輪變更的所有內容</value>
+  </data>
+  <data name="AIChangePopoverUndoUnavailable" xml:space="preserve">
+    <value>從這裡只能退回最新的變更</value>
+  </data>
+  <data name="AIChangeSummaryChipAddedNodes" xml:space="preserve">
+    <value>Autodesk Assistant 新增了 {0} 個節點</value>
+  </data>
+  <data name="AIChangeSummaryChipAddedOneNode" xml:space="preserve">
+    <value>Autodesk Assistant 新增了 1 個節點</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedCount" xml:space="preserve">
+    <value>變更了 {0} 個</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedCount" xml:space="preserve">
+    <value>刪除了 {0} 個</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedNodes" xml:space="preserve">
+    <value>Autodesk Assistant 變更了 {0} 個節點</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedOneNode" xml:space="preserve">
+    <value>Autodesk Assistant 變更了 1 個節點</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedNodes" xml:space="preserve">
+    <value>Autodesk Assistant 刪除了 {0} 個節點</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedOneNode" xml:space="preserve">
+    <value>Autodesk Assistant 刪除了 1 個節點</value>
+  </data>
+  <data name="AIChangeSummaryChipDismiss" xml:space="preserve">
+    <value>關閉</value>
+  </data>
+  <data name="AIChangeSummaryChipShow" xml:space="preserve">
+    <value>顯示</value>
+  </data>
+  <data name="PreferencesViewAutodeskAssistant" xml:space="preserve">
+    <value>Autodesk Assistant</value>
+  </data>
+  <data name="PreferencesViewShowAIChangeSummaryChip" xml:space="preserve">
+    <value>顯示 Assistant 變更摘要</value>
+  </data>
+  <data name="PreferencesViewShowAIChangeSummaryChipTooltip" xml:space="preserve">
+    <value>在圖元區底部顯示一段 Autodesk Assistant 最新變更的摘要。關閉此選項不會移除已變更節點上的亮顯部分。</value>
+  </data>
+  <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
+    <value>Assistant 變更 Python 指令碼前先詢問</value>
+  </data>
+  <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
+    <value>顯示 Autodesk Assistant 對既有 Python 指令碼所做的變更，只有在您按一下「接受」後才會寫入這些變更。關閉此選項可讓 Assistant 變更 Python 指令碼而不詢問。當 Python 編輯器有未儲存的編輯時，系統仍會詢問您。</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">

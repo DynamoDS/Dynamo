@@ -6,6 +6,7 @@ using Dynamo.Logging;
 using Dynamo.Models;
 using Dynamo.Models.Migration.Python;
 using Dynamo.PythonMigration.Controls;
+using Dynamo.PythonMigration.Differ;
 using Dynamo.PythonMigration.MigrationAssistant;
 using Dynamo.PythonMigration.Properties;
 using Dynamo.PythonServices;
@@ -16,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
+using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
 
@@ -39,6 +41,9 @@ namespace Dynamo.PythonMigration
         private Dispatcher Dispatcher { get; set; }
 
         internal Dictionary<Guid, NotificationMessage> NotificationTracker = new Dictionary<Guid, NotificationMessage>();
+        private readonly Dictionary<Guid, BaseDiffViewer> pythonReviewWindows = new Dictionary<Guid, BaseDiffViewer>();
+
+        private readonly Dictionary<Guid, string> acceptedNodes = new Dictionary<Guid, string>();
 
         /// <summary>
         /// Extension GUID
@@ -129,20 +134,7 @@ namespace Dynamo.PythonMigration
 
             var node = sender as PythonNode;
             var viewModel = new PythonMigrationAssistantViewModel(node, LoadedParams.CurrentWorkspaceModel as WorkspaceModel, LoadedParams.StartupParams.PathManager, LoadedParams.ViewStartupParams.DynamoVersion);
-            var assistantWindow = new BaseDiffViewer(viewModel)
-            {
-                Owner = parentWindow
-            };
-
-            // show modal window so user cant interact with dynamo while migration assistant is open
-            // if running in test mode, show modeless window show the test doesn't hang when opening the assistant window.
-            if (Models.DynamoModel.IsTestMode)
-            {
-                assistantWindow.Show();
-                return;
-            }
-                
-            assistantWindow.ShowDialog();
+            ShowDiffWindow(viewModel, parentWindow);
         }
 
         private void OnNotificationLogged(NotificationMessage obj)
@@ -394,11 +386,164 @@ namespace Dynamo.PythonMigration
         private void SubscribeToPythonNodeEvents(PythonNodeBase node)
         {
             node.MigrationAssistantRequested += OnMigrationAssistantRequested;
+            if (node is PythonNode pythonNode)
+            {
+                pythonNode.ScriptConflictReviewRequested += OnScriptConflictReviewRequested;
+            }
         }
 
         private void UnSubscribePythonNodeEvents(PythonNodeBase node)
         {
             node.MigrationAssistantRequested -= OnMigrationAssistantRequested;
+            if (node is PythonNode pythonNode)
+            {
+                pythonNode.ScriptConflictReviewRequested -= OnScriptConflictReviewRequested;
+                ClosePythonReviewWindow(pythonNode.GUID);
+                acceptedNodes.Remove(pythonNode.GUID);
+            }
+        }
+
+        private void OnScriptConflictReviewRequested(object sender, PythonScriptConflictEventArgs e)
+        {
+            var node = sender as PythonNode;
+            if (node == null)
+            {
+                e.Approval?.TrySetResult(false);
+                return;
+            }
+
+            var askPreference = DynamoViewModel?.Model?.PreferenceSettings?.AskBeforeAIPythonChanges != false;
+            acceptedNodes.TryGetValue(node.GUID, out var acceptedFor);
+            if (PythonScriptConflictViewModel.IsAssistantChange(e.Kind) && !ShouldAsk(askPreference, acceptedFor, e.TurnId))
+            {
+                e.Approval?.TrySetResult(true);
+                return;
+            }
+
+            ClosePythonReviewWindow(node.GUID);
+
+            Action acceptAll = null;
+            if (e.Kind == PythonScriptReviewKind.AssistantProposal && !string.IsNullOrEmpty(e.TurnId))
+            {
+                acceptAll = () => acceptedNodes[node.GUID] = e.TurnId;
+            }
+            BaseDiffViewer window = null;
+            try
+            {
+                var viewModel = PythonScriptConflictViewModel.Create(node, e, DynamoViewModel, acceptAll);
+
+                window = new BaseDiffViewer(viewModel);
+                window.Owner = LoadedParams.DynamoWindow;
+
+                pythonReviewWindows[node.GUID] = window;
+                window.Closed += (_, _) =>
+                {
+                    viewModel.OnWindowClosed();
+                    ForgetReviewWindow(node.GUID, window);
+                };
+
+                if (e.Approval != null)
+                {
+                    CloseWhenCancelled(window, e.CancellationToken);
+                }
+
+                // Non-blocking: the user may keep working.
+                window.Show();
+            }
+            catch (Exception ex)
+            {
+                // Complete the approval so nothing waits on it, and rethrow so the caller reports that
+                // the window could not be shown rather than a Reject.
+                DynamoViewModel?.Model?.Logger?.Log($"Could not show the Python review window: {ex.Message}");
+                DiscardReviewWindow(node.GUID, window);
+                e.Approval?.TrySetResult(false);
+                throw;
+            }
+        }
+
+        private void ForgetReviewWindow(Guid nodeId, BaseDiffViewer window)
+        {
+            if (pythonReviewWindows.TryGetValue(nodeId, out var current) && ReferenceEquals(current, window))
+            {
+                pythonReviewWindows.Remove(nodeId);
+            }
+        }
+
+        private static void CloseWhenCancelled(BaseDiffViewer window, CancellationToken token)
+        {
+            if (!token.CanBeCanceled)
+            {
+                return;
+            }
+
+            var closed = false;
+            var registration = token.Register(() => window.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (!closed)
+                {
+                    window.Close();
+                }
+            })));
+            window.Closed += (_, _) =>
+            {
+                closed = true;
+                registration.Dispose();
+            };
+        }
+
+        private void DiscardReviewWindow(Guid nodeId, BaseDiffViewer window)
+        {
+            if (window == null)
+            {
+                return;
+            }
+
+            ForgetReviewWindow(nodeId, window);
+            try
+            {
+                window.Close();
+            }
+            catch (Exception ex)
+            {
+                DynamoViewModel?.Model?.Logger?.Log($"Could not close the Python review window: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Whether an assistant change needs a window.
+        /// </summary>
+        /// <param name="askPreference">The "Ask before the Assistant changes Python scripts" preference.</param>
+        /// <param name="acceptedFor">The request Accept All covers on this node, or null.</param>
+        /// <param name="turnId">The request this change belongs to, or null when unknown.</param>
+        internal static bool ShouldAsk(bool askPreference, string acceptedFor, string turnId)
+            => askPreference &&
+               (acceptedFor == null || !string.Equals(acceptedFor, turnId, StringComparison.Ordinal));
+
+        private void ClosePythonReviewWindow(Guid nodeId)
+        {
+            if (!pythonReviewWindows.TryGetValue(nodeId, out var existing))
+            {
+                return;
+            }
+
+            pythonReviewWindows.Remove(nodeId);
+            existing.Close();
+        }
+
+        private static void ShowDiffWindow(ICodeDiffHost viewModel, Window owner)
+        {
+            var window = new BaseDiffViewer(viewModel)
+            {
+                Owner = owner
+            };
+
+            if (Models.DynamoModel.IsTestMode)
+            {
+                window.Show();
+                return;
+            }
+
+            window.ShowDialog();
         }
 
         private void UnSubscribeWorkspaceEvents()
@@ -534,7 +679,7 @@ namespace Dynamo.PythonMigration
             if (node is PythonNodeBase pyNode && pyNode.EngineName == PythonEngineManager.CPython3EngineName)
             {
                 pyNode.EngineName = PythonEngineManager.PythonNet3EngineName;
-                pyNode.OnNodeModified();
+                pyNode.MarkNodeAsModified();
 
                 if (pyNode is PythonNode py)
                 {

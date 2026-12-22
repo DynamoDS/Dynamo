@@ -110,7 +110,7 @@
         </member>
         <member name="M:DSCore.Color.Multiply(DSCore.Color,System.Double)">
             <summary>
-            Multiply an input color with a number multiplier to produce a darker color. Input color must have an alpha less than 255.
+            Multiply an input color with a number multiplier to produce a brighter color, where the input color must have an alpha less than 255.
             </summary>
             <param name="color">Color to multiply</param>
             <param name="multiplier">Multiplier value</param>
@@ -118,7 +118,7 @@
         </member>
         <member name="M:DSCore.Color.Divide(DSCore.Color,System.Double)">
             <summary>
-            Divide an input color with a number divider to produce a brighter color and remove color tint
+            Divide an input color with a number divider to produce a darker color and remove color tint
             </summary>
             <param name="color">Color to divide</param>
             <param name="dividend">Dividend value</param>
@@ -353,7 +353,7 @@
         </member>
         <member name="M:DSCore.Data.DynamoJObjectToNative(Newtonsoft.Json.Linq.JObject)">
             <summary>
-            Parse implementation for converting JObject types to specific Dynamo objects (ie Geometry, Color, Images, etc) 
+            Parse implementation for converting JObject types to specific Dynamo objects (ie Geometry, Color, Images, etc)
             </summary>
             <param name="jObject"></param>
             <returns></returns>
@@ -378,7 +378,7 @@
         </member>
         <member name="M:DSCore.Data.CanObjectBeCached(System.Object)">
             <summary>
-            Helper function to determine if object can be cached or if it is null, "null" string, or empty list.  
+            Helper function to determine if object can be cached or if it is null, "null" string, or empty list.
             </summary>
             <param name="inputObject">Object to check</param>
             <returns></returns>
@@ -485,7 +485,7 @@
         <member name="M:DSCore.Data.FindCommonAncestorBetweenTwoNodes(DSCore.Data.DataNodeDynamoType,DSCore.Data.DataNodeDynamoType)">
             <summary>
             Recursive function to try and find a common ancestor between two dynamo types
-            Climbs up the hierarchical tree of the likelyAncestor until it 
+            Climbs up the hierarchical tree of the likelyAncestor until it
             </summary>
             <param name="node">Check if this node is derived from the likely ancestor</param>
             <param name="likelyAncestor">The likely ancestor that the node should be deriving from</param>
@@ -860,12 +860,14 @@
         </member>
         <member name="M:DSCore.IO.FileSystem.MoveFile(System.String,System.String,System.Boolean)">
             <summary>
-             Moves a specified file to a new location
+             Moves a specified file to a new location, or renames it. To rename a file,
+             keep the same folder in newPath and change only the file name.
             </summary>
             <param name="path">String representation of existing path</param>
-            <param name="newPath">String representation of new path</param>
+            <param name="newPath">String representation of new path. To rename the file, use the same folder with a different file name.</param>
             <param name="overwrite">Toggle to overwrite existing files</param>
             <returns name="void">Node performs a task, doesn’t produce an output </returns>
+            <search>rename,rename file,move file</search>
         </member>
         <member name="M:DSCore.IO.FileSystem.DeleteFile(System.String)">
             <summary>

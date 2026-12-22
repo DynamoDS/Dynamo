@@ -387,6 +387,7 @@ namespace Dynamo.ViewModels
                 {
                     isHidden = value;
                     RaisePropertyChanged(nameof(IsHidden));
+                    if (!value) RequestAIHaloCheckIfWaiting();
                 }
             }
         }
@@ -612,6 +613,7 @@ namespace Dynamo.ViewModels
         private static readonly string previewClusterGlyph = "/DynamoCoreWpf;component/UI/Images/NodeStates/transient-light-64px.png";
         private static readonly string frozenGlyph = "/DynamoCoreWpf;component/UI/Images/NodeStates/frozen-64px.png";
         private static readonly string packageGlyph = "/DynamoCoreWpf;component/UI/Images/NodeStates/package-64px.png";
+        private static readonly string aiGlyph = "/DynamoCoreWpf;component/UI/Images/ai-badge-96px.png";
 
         [JsonIgnore]
         public bool IsNodeAddedRecently
@@ -660,6 +662,401 @@ namespace Dynamo.ViewModels
             }
             get { return NodeModel.IsTransient; }
         }
+
+        /// <summary>
+        /// Halo opacity for a node the AI Assistant placed or modified.
+        /// </summary>
+        internal const double AIHaloFullOpacity = 1.0;
+
+        /// <summary>
+        /// Halo opacity for a node the AI Assistant only moved. Moved nodes are deliberately the
+        /// quietest: position changes are rarely what a reviewer needs to catch.
+        /// </summary>
+        internal const double AIHaloMovedOpacity = 0.4;
+
+        /// <summary>
+        /// Halo opacity for an error, warning, or info message on a placed or modified node.
+        /// </summary>
+        internal const double AIHaloAlertOpacity = 0.6;
+
+        /// <summary>
+        /// Peak strength of the AI-touched halo behind this node, from 0 (no halo) to 1: full
+        /// strength when the AI Assistant placed or modified the node, 40% when it only moved it,
+        /// 60% when a placed or modified node shows an error, warning, or info message, and
+        /// 0 when the node has no AI change record (<see cref="NodeModel.AIChange"/>). The halo
+        /// glows up to this strength and then fades out (<see cref="Dynamo.ViewModels.AIHaloGlow"/>).
+        /// </summary>
+        internal double AIHaloOpacity
+        {
+            get
+            {
+                var change = NodeModel?.AIChange;
+                if (change == null) return 0;
+
+                var opacity = change.Kind == AIChangeKind.Moved ? AIHaloMovedOpacity : AIHaloFullOpacity;
+                if (opacity > AIHaloAlertOpacity && ShowsAlert)
+                {
+                    return AIHaloAlertOpacity;
+                }
+
+                return opacity;
+            }
+        }
+
+        private AIHaloGlow aiHaloGlow;
+        private volatile bool isAIHaloHovered;
+        private bool wasSelected;
+        private bool aiClearPending;
+
+        // Guards glow replacement and hover state: an AI edit can replace the glow off the UI thread.
+        private readonly object aiHaloSync = new object();
+
+        /// <summary>
+        /// The halo's current glow (DYN-11004), or null when the node has no AI change record. A glow
+        /// is created when the AI Assistant touches a node that is not glowing, and its clock starts
+        /// when the node comes on screen (DYN-11005). Once it has faded out
+        /// (<see cref="Dynamo.ViewModels.AIHaloGlow.IsFinished"/>) only the badge remains, until the
+        /// record is cleared or the node is touched again. The glow changes in place (hover,
+        /// restart); each change is announced under this property's name.
+        /// </summary>
+        internal AIHaloGlow AIHaloGlow => aiHaloGlow;
+
+        /// <summary>
+        /// True while the mouse is over the node. Esc then clears this node's AI highlight (DYN-11005).
+        /// </summary>
+        internal bool IsAIHaloHovered => isAIHaloHovered;
+
+        /// <summary>
+        /// Starts a glow when the AI Assistant touches the node. A node touched again while its glow
+        /// is waiting or running restarts it (DYN-11005); see <see cref="Dynamo.ViewModels.AIHaloGlow.Retouch"/>.
+        /// </summary>
+        private void UpdateAIHaloGlow()
+        {
+            var change = NodeModel?.AIChange;
+            var strength = AIHaloOpacity;
+            var breathes = change != null && change.Kind != AIChangeKind.Moved;
+            var dispatcher = DynamoViewModel?.UIDispatcher;
+            bool changed;
+            AIHaloGlow dropLater = null;
+
+            lock (aiHaloSync)
+            {
+                var current = aiHaloGlow;
+                if (change == null)
+                {
+                    // A new turn clears the record inside an AI edit, then records the node again if
+                    // the turn touches it. Keep a running glow until that edit is done, so it restarts
+                    // instead of blinking off.
+                    if (current != null && !current.IsFinished && dispatcher != null
+                        && WorkspaceViewModel?.Model?.IsAIEditInProgress == true)
+                    {
+                        dropLater = current;
+                        changed = false;
+                    }
+                    else
+                    {
+                        changed = current != null;
+                        aiHaloGlow = null;
+                    }
+                }
+                else if (current != null && !current.IsFinished)
+                {
+                    // Waiting, or a restart pending: the on-screen check decides what happens next.
+                    current.Retouch(strength, breathes);
+                    changed = true;
+                }
+                else
+                {
+                    // A new glow, including for a node touched again after its glow faded out
+                    var glow = AIHaloGlow.Create(strength, breathes);
+                    if (isAIHaloHovered)
+                    {
+                        glow.Hold();
+                    }
+                    aiHaloGlow = glow;
+                    changed = true;
+                }
+            }
+
+            if (dropLater != null)
+            {
+                dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background,
+                    new Action(() => DropAIHaloGlowIfStillCleared(dropLater)));
+            }
+
+            if (!changed) return;
+
+            RaisePropertyChanged(nameof(AIHaloGlow));
+            if (change != null)
+            {
+                WorkspaceViewModel?.OnAIHaloGlowWaiting();
+            }
+        }
+
+        private void DropAIHaloGlowIfStillCleared(AIHaloGlow glow)
+        {
+            lock (aiHaloSync)
+            {
+                if (NodeModel?.AIChange != null || !ReferenceEquals(aiHaloGlow, glow)) return;
+                aiHaloGlow = null;
+            }
+
+            RaisePropertyChanged(nameof(AIHaloGlow));
+        }
+
+        /// <summary>
+        /// Starts the glow's clock because the node has come on screen. Called by the workspace's
+        /// on-screen check; see <see cref="Dynamo.ViewModels.WorkspaceViewModel.StartAIHaloGlowsInView"/>.
+        /// </summary>
+        /// <returns>True if the clock started.</returns>
+        internal bool BeginAIHaloGlow(TimeSpan staggerDelay)
+        {
+            var glow = AIHaloGlow;
+            if (glow == null || !glow.Begin(staggerDelay)) return false;
+
+            RaisePropertyChanged(nameof(AIHaloGlow));
+            return true;
+        }
+
+        /// <summary>
+        /// The mouse entered or left the node. Hovering holds the glow at its current value; leaving
+        /// lets it run on.
+        /// </summary>
+        internal void SetAIHaloHovered(bool hovered)
+        {
+            bool changed;
+            lock (aiHaloSync)
+            {
+                if (isAIHaloHovered == hovered) return;
+                isAIHaloHovered = hovered;
+
+                var glow = aiHaloGlow;
+                changed = glow != null && (hovered ? glow.Hold() : glow.Release());
+            }
+
+            if (changed)
+            {
+                RaisePropertyChanged(nameof(AIHaloGlow));
+            }
+        }
+
+        /// <summary>
+        /// True while the node shows an AI highlight: its halo is on screen, or it has the badge.
+        /// </summary>
+        internal bool HasVisibleAIHighlight => ShowAIBadge || AIHaloGlow?.IsGlowing == true;
+
+        /// <summary>
+        /// Clears the node's AI change record (Esc while hovering it), which removes its halo and
+        /// badge. Never marks the workspace as unsaved, and the turn history is kept.
+        /// </summary>
+        /// <returns>True if the node showed an AI highlight.</returns>
+        internal bool ClearAIHighlight()
+        {
+            if (!HasVisibleAIHighlight) return false;
+
+            NodeModel.ClearAIChange();
+            return true;
+        }
+
+        /// <summary>
+        /// Clears the AI change record when a person selects the node. Selections inside an AI edit keep it.
+        /// </summary>
+        internal void ClearAIChangeOnSelect()
+        {
+            var node = NodeModel;
+            if (node?.AIChange == null) return;
+            if (WorkspaceViewModel?.Model?.IsAIEditInProgress == true) return;
+
+            node.ClearAIChange();
+        }
+
+        /// <summary>
+        /// Clears the AI change record if a box selection selected the node and it is still selected.
+        /// </summary>
+        internal void ApplyPendingAIClear()
+        {
+            if (!aiClearPending) return;
+            aiClearPending = false;
+            if (IsSelected) ClearAIChangeOnSelect();
+        }
+
+        private void RequestAIHaloCheckIfWaiting()
+        {
+            var glow = AIHaloGlow;
+            if (glow != null && (glow.IsWaiting || glow.IsRestartPending))
+            {
+                WorkspaceViewModel?.OnAIHaloGlowWaiting();
+            }
+        }
+
+        /// <summary>
+        /// Restarts the glow of a node touched again while glowing, because it is on screen. Called by
+        /// the workspace's on-screen check.
+        /// </summary>
+        /// <returns>True if the glow restarted.</returns>
+        internal bool RestartAIHaloGlow()
+        {
+            var glow = AIHaloGlow;
+            if (glow == null || !glow.Restart()) return false;
+
+            RaisePropertyChanged(nameof(AIHaloGlow));
+            return true;
+        }
+
+        /// <summary>
+        /// Sends the glow of a node touched again while glowing back to waiting, because the node has
+        /// left the screen. Called by the workspace's on-screen check.
+        /// </summary>
+        /// <returns>True if the glow is waiting again.</returns>
+        internal bool WaitAIHaloGlowAgain()
+        {
+            var glow = AIHaloGlow;
+            if (glow == null || !glow.WaitAgain()) return false;
+
+            RaisePropertyChanged(nameof(AIHaloGlow));
+            return true;
+        }
+
+        /// <summary>
+        /// Plays the halo's glow again from the start, even if it faded out or was dismissed (DYN-11011).
+        /// The new glow waits until the node is on screen, like any new glow, so nodes that come on screen
+        /// together are staggered. No-op without an AI change record.
+        /// </summary>
+        internal void ReplayAIHaloGlow()
+        {
+            var change = NodeModel?.AIChange;
+            if (change == null) return;
+
+            lock (aiHaloSync)
+            {
+                var glow = AIHaloGlow.Create(AIHaloOpacity, change.Kind != AIChangeKind.Moved);
+                if (isAIHaloHovered)
+                {
+                    glow.Hold();
+                }
+                aiHaloGlow = glow;
+            }
+
+            RaisePropertyChanged(nameof(AIHaloGlow));
+            WorkspaceViewModel?.OnAIHaloGlowWaiting();
+        }
+
+        /// <summary>
+        /// True when the AI Assistant badge should be drawn on this node: the node was placed or
+        /// modified by the Assistant. Nodes it only moved get no badge, so they stay the quietest
+        /// (<see cref="NodeModel.AIChange"/>).
+        /// </summary>
+        internal bool ShowAIBadge
+        {
+            get
+            {
+                var change = NodeModel?.AIChange;
+                return change != null && change.Kind != AIChangeKind.Moved;
+            }
+        }
+
+        /// <summary>
+        /// The AI Assistant badge's tooltip: "Placed by" or "Edited by Autodesk Assistant", or null
+        /// when the node shows no badge (<see cref="ShowAIBadge"/>).
+        /// </summary>
+        internal string AIBadgeToolTip
+        {
+            get
+            {
+                switch (NodeModel?.AIChange?.Kind)
+                {
+                    case AIChangeKind.Placed:
+                        return Wpf.Properties.Resources.AIBadgeToolTipPlaced;
+                    case AIChangeKind.Modified:
+                        return Wpf.Properties.Resources.AIBadgeToolTipEdited;
+                    default:
+                        return null;
+                }
+            }
+        }
+
+        /// <summary>
+        /// True if undo would revert the AI Assistant turn that changed this node, and only that turn
+        /// (<see cref="WorkspaceModel.CanUndoAITurn"/>).
+        /// </summary>
+        internal bool CanUndoAIChange
+        {
+            get
+            {
+                var change = NodeModel?.AIChange;
+                return change != null && WorkspaceViewModel.Model.CanUndoAITurn(change.TurnId);
+            }
+        }
+
+        /// <summary>
+        /// Undoes the AI Assistant turn that changed this node, if it is the latest undo step. The
+        /// turn's whole undo step is reverted, so every node it touched goes back.
+        /// </summary>
+        internal void UndoAIChange()
+        {
+            if (!CanUndoAIChange) return;
+
+            DynamoViewModel.UndoCommand.Execute(null);
+        }
+
+        /// <summary>
+        /// The changed input to review after the given one: the next input the same AI Assistant turn
+        /// changed on this node, then on the turn's other nodes in the order it first touched them,
+        /// wrapping around. Null if the given input is the turn's only changed input.
+        /// </summary>
+        /// <param name="current">The changed input being reviewed, on this node.</param>
+        internal InPortViewModel GetNextAIChangedInput(InPortViewModel current)
+        {
+            var turnId = NodeModel?.AIChange?.TurnId;
+            var turn = turnId == null ? null : WorkspaceViewModel.Model.GetAITurnSummary(turnId);
+            if (turn == null) return null;
+
+            var changedInputs = new List<InPortViewModel>();
+            foreach (var nodeId in turn.NodeIds)
+            {
+                var nodeViewModel = WorkspaceViewModel.Nodes.FirstOrDefault(n => n.NodeModel.GUID == nodeId);
+
+                // Skip nodes a person or a later turn has since taken over
+                var change = nodeViewModel?.NodeModel.AIChange;
+                if (change == null || !string.Equals(change.TurnId, turnId, StringComparison.Ordinal)) continue;
+
+                changedInputs.AddRange(nodeViewModel.InPorts.OfType<InPortViewModel>().Where(p => p.AIInputChange != null));
+            }
+
+            var index = changedInputs.IndexOf(current);
+            if (index < 0 || changedInputs.Count < 2) return null;
+
+            return changedInputs[(index + 1) % changedInputs.Count];
+        }
+
+        /// <summary>
+        /// Moves the review on to the next changed input (<see cref="GetNextAIChangedInput"/>):
+        /// selects and centres its node and opens that input's change popover.
+        /// </summary>
+        /// <param name="current">The changed input being reviewed, on this node.</param>
+        internal void ShowNextAIChange(InPortViewModel current)
+        {
+            var next = GetNextAIChangedInput(current);
+            if (next == null) return;
+
+            if (next.NodeViewModel != this)
+            {
+                // Moving the review along is not a person picking the node, so selecting it must not
+                // clear the AI change being reviewed (see ClearAIChangeOnSelect)
+                using (WorkspaceViewModel.Model.BeginAIEdit())
+                {
+                    WorkspaceViewModel.FocusNodeCommand.Execute(next.NodeViewModel.NodeModel.GUID.ToString());
+                }
+            }
+
+            next.ShowAIChange();
+        }
+
+        /// <summary>
+        /// True when the node shows an error, warning, or info message.
+        /// Preview off does not count, and it does not dim the halo.
+        /// </summary>
+        private bool ShowsAlert => ErrorBubble != null && ErrorBubble.DoesNodeDisplayMessages;
 
         /// <summary>
         /// A flag indicating whether the node is set to freeze by the user.
@@ -797,6 +1194,7 @@ namespace Dynamo.ViewModels
             set
             {
                 base.IsCollapsed = value;
+                if (!value) RequestAIHaloCheckIfWaiting();
                 if (ErrorBubble == null) return;
                 ErrorBubble.IsCollapsed = value;
                 RaisePropertyChanged(nameof(NodeWarningBarVisible));
@@ -912,6 +1310,7 @@ namespace Dynamo.ViewModels
 
             nodeLogic = logic;
             previewPinned = logic.PreviewPinned;
+            wasSelected = logic.IsSelected;
 
             //respond to collection changed events to add
             //and remove port model views
@@ -951,6 +1350,7 @@ namespace Dynamo.ViewModels
 
             logic_PropertyChanged(this, new PropertyChangedEventArgs(nameof(IsVisible)));
             UpdateBubbleContent();
+            UpdateAIHaloGlow();
         }
 
         private void Infos_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
@@ -1246,10 +1646,12 @@ namespace Dynamo.ViewModels
                 case "X":
                     RaisePropertyChanged("Left");
                     UpdateErrorBubblePosition();
+                    RequestAIHaloCheckIfWaiting();
                     break;
                 case "Y":
                     RaisePropertyChanged("Top");
                     UpdateErrorBubblePosition();
+                    RequestAIHaloCheckIfWaiting();
                     break;
                 case "InteractionEnabled":
                     RaisePropertyChanged("IsInteractionEnabled");
@@ -1258,14 +1660,29 @@ namespace Dynamo.ViewModels
                     RaisePropertyChanged("IsSelected");
                     RaisePropertyChanged("PreviewState");
                     if (IsSelected)
+                    {
                         delayDocumentBrowserRefresh?.Debounce(delayDocumentBrowserRefreshTime, HandleDocumentationBrowserRefresh);
+                        // IsSelected notifies even when unchanged, e.g. Arrange reselecting the selection
+                        if (!wasSelected)
+                        {
+                            // The box can still move off the node, so wait until it is released
+                            if (WorkspaceViewModel?.IsBoxSelecting == true) aiClearPending = true;
+                            else ClearAIChangeOnSelect();
+                        }
+                    }
                     else
+                    {
                         delayDocumentBrowserRefresh?.Cancel();
+                        aiClearPending = false;
+                    }
+                    wasSelected = IsSelected;
                     break;
                 case "State":
                     RaisePropertyChanged("State");
                     HandleColorOverlayChange();
                     RaisePropertyChanged(nameof(NodeWarningBarVisible));
+                    UpdateAIHaloGlow();
+                    RaisePropertyChanged(nameof(AIHaloOpacity));
                     break;
                 case "ArgumentLacing":
                     RaisePropertyChanged("ArgumentLacing");
@@ -1279,10 +1696,12 @@ namespace Dynamo.ViewModels
                     RaisePropertyChanged("Width");
                     UpdateErrorBubbleWidth();
                     UpdateErrorBubblePosition();
+                    RequestAIHaloCheckIfWaiting();
                     break;
                 case "Height":
                     RaisePropertyChanged("Height");
                     UpdateErrorBubblePosition();
+                    RequestAIHaloCheckIfWaiting();
                     break;
                 case nameof(NodeModel.DisplayLabels):
                     RaisePropertyChanged(nameof(IsDisplayingLabels));
@@ -1295,6 +1714,7 @@ namespace Dynamo.ViewModels
                     break;
                 case "Position":
                     UpdateErrorBubblePosition();
+                    RequestAIHaloCheckIfWaiting();
                     break;
                 case "ForceReExecuteOfNode":
                     RaisePropertyChanged("WillForceReExecuteOfNode");
@@ -1309,6 +1729,12 @@ namespace Dynamo.ViewModels
                     RaisePropertyChanged(nameof(NodeOverlayVisible));
                     break;
                 case "IsTransient":
+                    HandleColorOverlayChange();
+                    break;
+                case nameof(NodeModel.AIChange):
+                    UpdateAIHaloGlow();
+                    RaisePropertyChanged(nameof(ShowAIBadge));
+                    RaisePropertyChanged(nameof(AIBadgeToolTip));
                     HandleColorOverlayChange();
                     break;
             }
@@ -1326,6 +1752,8 @@ namespace Dynamo.ViewModels
                 case nameof(ErrorBubble.DoesNodeDisplayMessages):
                     HandleColorOverlayChange();
                     RaisePropertyChanged(nameof(NodeWarningBarVisible));
+                    UpdateAIHaloGlow();
+                    RaisePropertyChanged(nameof(AIHaloOpacity));
                     break;
             }
         }
@@ -1565,6 +1993,19 @@ namespace Dynamo.ViewModels
                 else
                 {
                     ImgGlyphThreeSource = errorGlyph;
+                }
+            }
+
+            // AI marker (DYN-11010): last in priority, bottom row only, dropped when the row is full
+            if (ShowAIBadge)
+            {
+                if (ImgGlyphOneSource == null)
+                {
+                    ImgGlyphOneSource = aiGlyph;
+                }
+                else if (ImgGlyphTwoSource == null)
+                {
+                    ImgGlyphTwoSource = aiGlyph;
                 }
             }
 

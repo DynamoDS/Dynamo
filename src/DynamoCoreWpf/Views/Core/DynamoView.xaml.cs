@@ -38,6 +38,7 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -74,6 +75,7 @@ namespace Dynamo.Controls
         internal const string McpViewExtensionId = "FAB268A8-6C83-4389-8AB8-F9AE92D6091E";
         // This is used to determine whether ESC key is being held down
         private bool IsEscKeyPressed = false;
+        private bool escClearedAIHighlight = false;
         // internal for testing.
         internal readonly NodeViewCustomizationLibrary nodeViewCustomizationLibrary;
         private double restoreWidth = 0;
@@ -181,37 +183,26 @@ namespace Dynamo.Controls
             // Apply appropriate expand/collapse library button state depending on initial width
             UpdateLibraryCollapseIcon();
 
-            // Check that preference bounds are actually within one
-            // of the available monitors.
-            if (CheckVirtualScreenSize())
-            {
-                System.Windows.Forms.Screen[] screens = System.Windows.Forms.Screen.AllScreens;
-                int leftLimit = 0;
-                int topLimit = 0;
-                foreach (var screen in screens)
-                {
-                    leftLimit += screen.Bounds.Width;
-                    topLimit += screen.Bounds.Height;
-                }
+            // Restore the saved window bounds, but only when they still land on a
+            // currently-connected display. When the monitor Dynamo was last shown
+            // on is no longer available (undocking, disconnected displays, remote
+            // sessions, changed multi-monitor layouts), the saved position can
+            // place the window entirely off-screen with no reliable way to recover
+            // it. In that case, recenter on the primary monitor's working area.
+            var savedBounds = new Rect(
+                dynamoViewModel.Model.PreferenceSettings.WindowX,
+                dynamoViewModel.Model.PreferenceSettings.WindowY,
+                Math.Max(0, dynamoViewModel.Model.PreferenceSettings.WindowW),
+                Math.Max(0, dynamoViewModel.Model.PreferenceSettings.WindowH));
 
-                Left = dynamoViewModel.Model.PreferenceSettings.WindowX;
-                Top = dynamoViewModel.Model.PreferenceSettings.WindowY;
-                Width = dynamoViewModel.Model.PreferenceSettings.WindowW;
-                Height = dynamoViewModel.Model.PreferenceSettings.WindowH;
-
-                //When the previous location was in a secondary screen then the next time Dynamo is launched will try to use the same location, then we need to added this validations to show Dynamo in the right place
-                if (Left > leftLimit)
-                    Left = 0;
-                if (Top > topLimit)
-                    Top = 0;
-            }
-            else
-            {
-                Left = 0;
-                Top = 0;
-                Width = 1024;
-                Height = 768;
-            }
+            // SystemParameters.WorkArea is already in device-independent units,
+            // so it can be used as the fallback without conversion.
+            var restoredBounds = GetRestoredWindowBounds(
+                savedBounds, GetScreenWorkAreas(), SystemParameters.WorkArea);
+            Left = restoredBounds.Left;
+            Top = restoredBounds.Top;
+            Width = restoredBounds.Width;
+            Height = restoredBounds.Height;
 
             _workspaceResizeTimer.Tick += _resizeTimer_Tick;
 
@@ -409,7 +400,7 @@ namespace Dynamo.Controls
         private void OnRequestExportWorkSpaceAsImage(object parameter)
         {
             var workspace = this.ChildOfType<WorkspaceView>();
-            WorkspaceView.ExportImageResult isCurrentWorkSpaceValidForImage = workspace.IsWorkSpaceRenderValidAsImage(true);
+            WorkspaceView.ExportImageResult isCurrentWorkSpaceValidForImage = workspace.ValidateWorkspaceForExport();
 
             if (isCurrentWorkSpaceValidForImage == WorkspaceView.ExportImageResult.IsValidAsImage)
             {
@@ -435,11 +426,6 @@ namespace Dynamo.Controls
 
         private void DynamoViewModel_RequestEnableShortcutBarItems(bool enable)
         {
-            if (!(saveThisButton is null))
-            {
-                saveThisButton.IsEnabled = enable;
-                saveButton.IsEnabled = enable;
-            }
             if (!(exportMenu is null))
             {
                 exportMenu.IsEnabled = enable;
@@ -449,7 +435,6 @@ namespace Dynamo.Controls
             {
                 shortcutBar.IsNewButtonEnabled = enable;
                 shortcutBar.IsOpenButtonEnabled = enable;
-                shortcutBar.IsSaveButtonEnabled = enable;
                 shortcutBar.IsLoginMenuEnabled = enable;
                 shortcutBar.IsExportMenuEnabled = enable;
                 shortcutBar.IsNotificationCenterEnabled = enable;
@@ -471,19 +456,12 @@ namespace Dynamo.Controls
 
         private void OnWorkspaceOpened(WorkspaceModel workspace)
         {
-            if (!(saveThisButton is null))
-            {
-                saveThisButton.IsEnabled = true;
-                saveButton.IsEnabled = true;
-            }
-
             if (!(exportMenu is null))
             {
                 exportMenu.IsEnabled = true;
             }
             if (!(shortcutBar is null))
             {
-                ShortcutBar.IsSaveButtonEnabled = true;
                 shortcutBar.IsExportMenuEnabled = true;
             }
 
@@ -529,70 +507,108 @@ namespace Dynamo.Controls
         }
 
         /// <summary>
+        /// Result of <see cref="AddOrFocusExtensionControl"/>, distinguishing a genuinely blocked
+        /// extension (NoNetworkMode/IDSDK) from one that was simply already open.
+        /// </summary>
+        internal enum ExtensionControlResult
+        {
+            Added,
+            AlreadyPresent,
+            Blocked
+        }
+
+        /// <summary>
         /// Adds an extension control or if it already exists it makes sure it is focused.
         /// The control may be added as a window or a tab in the extension bar depending on settings.
         /// </summary>
         /// <param name="viewExtension">View extension adding the content</param>
         /// <param name="content">Control being added</param>
-        /// <returns>True if the control was added, false if it already existed</returns>
-        internal bool AddOrFocusExtensionControl(IViewExtension viewExtension, UIElement content)
+        internal ExtensionControlResult AddOrFocusExtensionControl(IViewExtension viewExtension, UIElement content)
         {
+            // Order matters. DisableExtensionWhenIDSDKNotInitialized reads
+            // IDSDKManager.IsIDSDKInitialized, whose getter calls Initialize() as a side effect —
+            // and that is what maps AdskIdentitySDK.dll into the process. The MCP probe can only
+            // return a definitive answer once the module is mapped, so it must run after it;
+            // otherwise it reports Unknown and fails open. Same reasoning as the comment in
+            // DynamoLoadedViewExtensionHandler.
+            if (DisableExtensionWhenNoNetworkMode(viewExtension.UniqueId, viewExtension.Name, "opened") ||
+                DisableExtensionWhenIDSDKNotInitialized(viewExtension.UniqueId, viewExtension.Name, "opened") ||
+                DisableExtensionWhenMcpTokenValidationUnavailable(viewExtension.UniqueId, viewExtension.Name))
+                return ExtensionControlResult.Blocked;
+
             var window = ExtensionWindows.ContainsKey(viewExtension.Name) ? ExtensionWindows[viewExtension.Name] : null;
             var tab = FindExtensionTab(viewExtension);
             var addExtensionControl = window == null && tab == null;
 
             if (addExtensionControl)
             {
-                var settings = this.dynamoViewModel.PreferenceSettings.ViewExtensionSettings.Find(s => s.UniqueId == viewExtension.UniqueId);
-                // Create default settings if they do not currently exist
-                if (settings == null)
-                {
-                    settings = new ViewExtensionSettings()
-                    {
-                        Name = viewExtension.Name,
-                        UniqueId = viewExtension.UniqueId,
-                        DisplayMode = ViewExtensionDisplayMode.DockRight
-                    };
-                    this.dynamoViewModel.PreferenceSettings.ViewExtensionSettings.Add(settings);
-                }
-
-                if (this.dynamoViewModel.PreferenceSettings.EnablePersistExtensions)
-                {
-                    settings.IsOpen = true;
-                }
-
-                if (settings.DisplayMode == ViewExtensionDisplayMode.FloatingWindow)
-                {
-                    window = AddExtensionWindow(viewExtension, content, settings.WindowSettings);
-                }
-                else
-                {
-                    tab = AddExtensionTab(viewExtension, content);
-                }
+                CreateExtensionControl(viewExtension, content);
             }
             else
             {
-                // Set focus on the existing control
-                if (window != null)
-                {
-                    window.Focus();
-                }
-                else if (tab != null)
-                {
-                    // Make sure the extension bar is visible
-                    if (ExtensionsCollapsed)
-                    {
-                        ToggleExtensionBarCollapseStatus();
-                    }
-
-                    tabDynamic.SelectedItem = tab;
-                }
+                FocusExtensionControl(window, tab);
             }
 
-            return addExtensionControl;
+            return addExtensionControl ? ExtensionControlResult.Added : ExtensionControlResult.AlreadyPresent;
         }
 
-        private ExtensionWindow AddExtensionWindow(IViewExtension viewExtension, UIElement content, WindowSettings windowSettings)
+        /// <summary>
+        /// Creates a new extension control (as a floating window or a tab, per its settings)
+        /// for a view extension that isn't currently open.
+        /// </summary>
+        private void CreateExtensionControl(IViewExtension viewExtension, UIElement content)
+        {
+            var settings = this.dynamoViewModel.PreferenceSettings.ViewExtensionSettings.Find(s => s.UniqueId == viewExtension.UniqueId);
+            // Create default settings if they do not currently exist
+            if (settings == null)
+            {
+                settings = new ViewExtensionSettings()
+                {
+                    Name = viewExtension.Name,
+                    UniqueId = viewExtension.UniqueId,
+                    DisplayMode = ViewExtensionDisplayMode.DockRight
+                };
+                this.dynamoViewModel.PreferenceSettings.ViewExtensionSettings.Add(settings);
+            }
+
+            if (this.dynamoViewModel.PreferenceSettings.EnablePersistExtensions)
+            {
+                settings.IsOpen = true;
+            }
+
+            if (settings.DisplayMode == ViewExtensionDisplayMode.FloatingWindow)
+            {
+                AddExtensionWindow(viewExtension, content, settings.WindowSettings);
+            }
+            else
+            {
+                AddExtensionTab(viewExtension, content);
+            }
+        }
+
+        /// <summary>
+        /// Sets focus on an already-open extension control, whether it's a floating window
+        /// or a tab (making sure the extension bar is visible first, for the tab case).
+        /// </summary>
+        private void FocusExtensionControl(ExtensionWindow window, TabItem tab)
+        {
+            if (window != null)
+            {
+                window.Focus();
+            }
+            else if (tab != null)
+            {
+                // Make sure the extension bar is visible
+                if (ExtensionsCollapsed)
+                {
+                    ToggleExtensionBarCollapseStatus();
+                }
+
+                tabDynamic.SelectedItem = tab;
+            }
+        }
+
+        private void AddExtensionWindow(IViewExtension viewExtension, UIElement content, WindowSettings windowSettings)
         {
             ExtensionWindow window;
             if (windowSettings == null)
@@ -637,8 +653,6 @@ namespace Dynamo.Controls
             window.Show();
 
             ExtensionWindows.Add(viewExtension.Name, window);
-
-            return window;
         }
 
         private void ExtensionWindow_Closing(object sender, CancelEventArgs e)
@@ -665,7 +679,7 @@ namespace Dynamo.Controls
             }
         }
 
-        private TabItem AddExtensionTab(IViewExtension viewExtension, UIElement content)
+        private void AddExtensionTab(IViewExtension viewExtension, UIElement content)
         {
             // creates a new tab item
             var tab = new TabItem();
@@ -688,8 +702,6 @@ namespace Dynamo.Controls
             dynamoViewModel.SideBarTabItems.Insert(dynamoViewModel.SideBarTabItems.Count, tab);
 
             tabDynamic.SelectedItem = tab;
-
-            return tab;
         }
         private void UpdateNodeIcons_Click(object sender, RoutedEventArgs e)
         {
@@ -1165,31 +1177,132 @@ namespace Dynamo.Controls
 
         #endregion
 
-        private bool CheckVirtualScreenSize()
+        // Minimum overlap (in device-independent units) that the saved window must
+        // share with a connected display's working area to be considered
+        // recoverable by the user. Anything less is treated as off-screen.
+        private const double MinVisibleWindowExtent = 100;
+
+        // Size of the window used when the saved bounds cannot be restored.
+        private const double DefaultWindowWidth = 1024;
+        private const double DefaultWindowHeight = 768;
+
+        /// <summary>
+        /// Computes the bounds the main window should be restored to on startup.
+        /// When the saved bounds still overlap a connected display, they are kept,
+        /// but shrunk to fit the connected displays and shifted so the title bar
+        /// lies inside the display the window mostly overlaps; this keeps the
+        /// caption buttons, menu and resize grip reachable after a monitor is
+        /// removed or replaced with a smaller one. Otherwise the window is centered
+        /// in the fallback work area.
+        /// </summary>
+        /// <param name="savedBounds">Saved window bounds in device-independent units.</param>
+        /// <param name="screenWorkAreas">Working areas of the connected displays in device-independent units.</param>
+        /// <param name="fallbackWorkArea">Work area to center the window in when the saved bounds are not visible.</param>
+        internal static Rect GetRestoredWindowBounds(Rect savedBounds, IEnumerable<Rect> screenWorkAreas, Rect fallbackWorkArea)
         {
-            var w = SystemParameters.VirtualScreenWidth;
-            var h = SystemParameters.VirtualScreenHeight;
-            var ox = SystemParameters.VirtualScreenLeft;
-            var oy = SystemParameters.VirtualScreenTop;
+            var workAreas = screenWorkAreas.ToList();
+            if (!TryGetHostWorkArea(savedBounds, workAreas, out var hostWorkArea))
+            {
+                var width = Math.Min(DefaultWindowWidth, fallbackWorkArea.Width);
+                var height = Math.Min(DefaultWindowHeight, fallbackWorkArea.Height);
+                return new Rect(
+                    fallbackWorkArea.Left + (fallbackWorkArea.Width - width) / 2,
+                    fallbackWorkArea.Top + (fallbackWorkArea.Height - height) / 2,
+                    width,
+                    height);
+            }
 
-            // TODO: Remove 10 pixel check if others can't reproduce
-            // On Ian's Windows 8 setup, when Dynamo is maximized, the origin
-            // saves at -8,-8. There doesn't seem to be any documentation on this
-            // so we'll put in a 10 pixel check to still allow the window to maximize.
-            if (dynamoViewModel.Model.PreferenceSettings.WindowX < ox - 10 ||
-                dynamoViewModel.Model.PreferenceSettings.WindowY < oy - 10)
+            // A window may legitimately span several displays, so the size and the
+            // horizontal position are limited by the union of all displays, while the
+            // title bar must lie inside the display that hosts most of the window.
+            var desktop = Rect.Empty;
+            foreach (var workArea in workAreas)
+            {
+                desktop.Union(workArea);
+            }
+
+            var restoredWidth = Math.Min(savedBounds.Width, desktop.Width);
+            var restoredHeight = Math.Min(savedBounds.Height, desktop.Height);
+            var restoredLeft = Math.Clamp(savedBounds.Left, desktop.Left, desktop.Right - restoredWidth);
+            // The host overlap check already keeps the top at least
+            // MinVisibleWindowExtent above the host's bottom edge.
+            var restoredTop = Math.Max(savedBounds.Top, hostWorkArea.Top);
+
+            return new Rect(restoredLeft, restoredTop, restoredWidth, restoredHeight);
+        }
+
+        /// <summary>
+        /// Finds the working area that shares the largest overlap with the given
+        /// bounds, provided that overlap is at least <see cref="MinVisibleWindowExtent"/>
+        /// in both dimensions. A window without such an overlap is treated as
+        /// off-screen, e.g. because the monitor it was saved on is no longer available.
+        /// </summary>
+        private static bool TryGetHostWorkArea(Rect bounds, IEnumerable<Rect> screenWorkAreas, out Rect hostWorkArea)
+        {
+            hostWorkArea = Rect.Empty;
+            if (bounds.IsEmpty || bounds.Width <= 0 || bounds.Height <= 0)
             {
                 return false;
             }
 
-            // Check that the window is smaller than the available area.
-            if (dynamoViewModel.Model.PreferenceSettings.WindowW > w ||
-                dynamoViewModel.Model.PreferenceSettings.WindowH > h)
+            var largestOverlapArea = 0.0;
+            foreach (var workArea in screenWorkAreas)
             {
-                return false;
+                var overlap = Rect.Intersect(workArea, bounds);
+                if (overlap.IsEmpty ||
+                    overlap.Width < MinVisibleWindowExtent ||
+                    overlap.Height < MinVisibleWindowExtent)
+                {
+                    continue;
+                }
+
+                var overlapArea = overlap.Width * overlap.Height;
+                if (overlapArea > largestOverlapArea)
+                {
+                    largestOverlapArea = overlapArea;
+                    hostWorkArea = workArea;
+                }
             }
 
-            return true;
+            return !hostWorkArea.IsEmpty;
+        }
+
+        /// <summary>
+        /// Returns the working areas of the connected displays, converted from the
+        /// device pixels reported by <see cref="System.Windows.Forms.Screen"/> to the
+        /// device-independent units used by WPF window bounds.
+        /// </summary>
+        private static List<Rect> GetScreenWorkAreas()
+        {
+            var scale = GetDeviceToDipScale();
+            return System.Windows.Forms.Screen.AllScreens
+                .Select(screen => new Rect(
+                    screen.WorkingArea.Left * scale,
+                    screen.WorkingArea.Top * scale,
+                    screen.WorkingArea.Width * scale,
+                    screen.WorkingArea.Height * scale))
+                .ToList();
+        }
+
+        /// <summary>
+        /// Returns the factor that converts the device pixels reported by
+        /// <see cref="System.Windows.Forms.Screen"/> into the device-independent
+        /// units used by WPF window bounds, derived from the primary monitor.
+        /// Dynamo is System-DPI-aware, so Windows virtualizes every monitor's
+        /// coordinates to this single system scale; the factor is therefore correct
+        /// for all displays, not just the primary one. If Dynamo ever adopts
+        /// Per-Monitor V2 awareness (where each display can have its own scale),
+        /// this must be replaced with a per-monitor GetDpiForMonitor lookup.
+        /// </summary>
+        private static double GetDeviceToDipScale()
+        {
+            var primaryScreen = System.Windows.Forms.Screen.PrimaryScreen;
+            if (primaryScreen == null || primaryScreen.Bounds.Width <= 0)
+            {
+                return 1.0;
+            }
+
+            return SystemParameters.PrimaryScreenWidth / primaryScreen.Bounds.Width;
         }
 
         private void DynamoView_LocationChanged(object sender, EventArgs e)
@@ -1414,8 +1527,24 @@ namespace Dynamo.Controls
                         continue;
                     }
 
+                    // The extension is still allowed to run Loaded() below, so any UI it registers
+                    // (menu items, toolbar buttons) stays visible; only the automatic re-open of a
+                    // previously-open panel is skipped. Extensions that depend on IDSDK are expected to
+                    // gate their own entry points via ViewLoadedParams.IsIDSDKInitialized.
+                    //
+                    // The IDSDK check runs first and, as a side effect, forces IDSDK initialization —
+                    // so it must run before Loaded(). The MCP token-validation check is re-evaluated
+                    // immediately before the re-open decision instead, since its Unknown state is
+                    // deliberately re-probed on each call: if Loaded() is what causes the ADP wrapper
+                    // to finish mapping, that must be reflected before deciding whether to re-open.
+                    var idsdkNotInitialized = DisableExtensionWhenIDSDKNotInitialized(ext.UniqueId, ext.Name, "re-opened");
+
                     ext.Loaded(loadedParams);
-                    ReOpenSavedExtensionOnDynamoStartup(ext);
+
+                    if (!idsdkNotInitialized && !DisableExtensionWhenMcpTokenValidationUnavailable(ext.UniqueId, ext.Name))
+                    {
+                        ReOpenSavedExtensionOnDynamoStartup(ext);
+                    }
                 }
                 catch (Exception exc)
                 {
@@ -1878,7 +2007,10 @@ namespace Dynamo.Controls
         private void DynamoViewModelRequestSaveImage(object sender, ImageSaveEventArgs e)
         {
             var workspace = this.ChildOfType<WorkspaceView>();
-            workspace.IsWorkSpaceRenderValidAsImage(false, e.Path);
+
+            // No messages here: DynamoViewModel.SaveImage shows them, and callers that raise this event directly expect none
+            e.ExportResult = workspace.SaveWorkspaceImage(e.Path);
+            e.Success = e.ExportResult == WorkspaceView.ExportImageResult.IsValidAsImage;
         }
 
         private void DynamoViewModelRequestSave3DImage(object sender, ImageSaveEventArgs e)
@@ -2336,7 +2468,33 @@ namespace Dynamo.Controls
         {
             Analytics.TrackActivityStatus(HeartBeatType.User.ToString());
 
-            if (e.Key != Key.Escape || !IsMouseOver) return;
+            if (e.Key == Key.Enter && TryFocusSelectedNodeAIReview())
+            {
+                e.Handled = true;
+                return;
+            }
+
+            if (e.Key != Key.Escape) return;
+
+            // A new press starts fresh, even if the last release never reached the window
+            if (!e.IsRepeat) escClearedAIHighlight = false;
+
+            // Escape-hold starts geometry preview (nodes fade). Never do that while typing
+            // in a code block / AvalonEdit / text box — PreviewKeyDown Handled alone is not
+            // reliable here because this handler does not go through KeyBindings.
+            if (IsKeyboardFocusInTextEditor(e.OriginalSource as DependencyObject))
+                return;
+
+            // Esc while hovering a node with a halo or badge clears its AI highlight (and the rest of the
+            // selection's, if the node is selected), but only when Esc has no other job. Controls that use
+            // Esc themselves (combo boxes, menus, text boxes) handle it before it gets here.
+            if (escClearedAIHighlight || TryClearHoveredAIHighlight())
+            {
+                e.Handled = true;
+                return;
+            }
+
+            if (!IsMouseOver) return;
 
             var vm = dynamoViewModel.BackgroundPreviewViewModel;
 
@@ -2350,7 +2508,8 @@ namespace Dynamo.Controls
                 IsEscKeyPressed = true;
                 dynamoViewModel.UIDispatcher.DelayInvoke(navigationInterval, () =>
                 {
-                    if (IsEscKeyPressed)
+                    // Re-check focus: editor may still be focused after the delay.
+                    if (IsEscKeyPressed && !IsKeyboardFocusInTextEditor(null))
                     {
                         vm.NavigationKeyIsDown = true;
                     }
@@ -2365,9 +2524,118 @@ namespace Dynamo.Controls
             e.Handled = true;
         }
 
+        /// <summary>
+        /// Enter on the canvas with a node the AI Assistant placed or modified selected: moves
+        /// keyboard focus to that node's AI badge, the way into its review by keyboard (see
+        /// <see cref="NodeView.FocusAIReview"/>). Does nothing while a text box or other control has
+        /// focus, so Enter keeps its meaning there.
+        /// </summary>
+        /// <returns>True if focus moved to a badge.</returns>
+        internal bool TryFocusSelectedNodeAIReview()
+        {
+            if (Keyboard.Modifiers != System.Windows.Input.ModifierKeys.None) return false;
+
+            // The canvas has focus when the window or one of its focus-holding grids has it
+            var focused = Keyboard.FocusedElement;
+            if (!ReferenceEquals(focused, this) && !ReferenceEquals(focused, FocusableGrid)
+                && !ReferenceEquals(focused, mainGrid))
+            {
+                return false;
+            }
+
+            // Skip walking the canvas unless a selected node has an AI change to review
+            if (!Dynamo.Selection.DynamoSelection.Instance.Selection
+                .OfType<Dynamo.Graph.Nodes.NodeModel>().Any(node => node.AIChange != null))
+            {
+                return false;
+            }
+
+            var nodeView = this.ChildrenOfType<NodeView>()
+                .FirstOrDefault(view => view.ViewModel?.IsSelected == true && view.ViewModel.ShowAIBadge);
+
+            return nodeView?.FocusAIReview() == true;
+        }
+
+        /// <summary>
+        /// True when keyboard focus is inside a code/text editor so Escape must not
+        /// start background geometry navigation.
+        /// </summary>
+        private bool IsKeyboardFocusInTextEditor(DependencyObject originalSource)
+        {
+            if (IsDependencyObjectInTextEditor(originalSource))
+                return true;
+
+            if (IsDependencyObjectInTextEditor(Keyboard.FocusedElement as DependencyObject))
+                return true;
+
+            // Fallback when FocusedElement is an unexpected host inside the editor chrome
+            return this.ChildrenOfType<CodeCompletionEditor>().Any(editor => editor.IsKeyboardFocusWithin);
+        }
+
+        private static bool IsDependencyObjectInTextEditor(DependencyObject current)
+        {
+            while (current != null)
+            {
+                if (current is CodeCompletionEditor ||
+                    current is ICSharpCode.AvalonEdit.Editing.TextArea ||
+                    current is TextEditor ||
+                    current is TextBoxBase)
+                {
+                    return true;
+                }
+
+                DependencyObject parent = null;
+                if (current is Visual || current is System.Windows.Media.Media3D.Visual3D)
+                {
+                    parent = VisualTreeHelper.GetParent(current);
+                }
+                if (parent == null)
+                {
+                    parent = LogicalTreeHelper.GetParent(current);
+                }
+                current = parent;
+            }
+
+            return false;
+        }
+
+        private bool TryClearHoveredAIHighlight()
+        {
+            var workspace = dynamoViewModel.CurrentSpaceViewModel;
+
+            // Esc first cancels a wire drag, pan or orbit, and drives 3D navigation
+            if (workspace == null || !workspace.IsInIdleState || IsEscKeyPressed
+                || dynamoViewModel.BackgroundPreviewViewModel?.CanNavigateBackground == true)
+            {
+                return false;
+            }
+
+            var focused = Keyboard.FocusedElement;
+            if (focused is TextBoxBase || focused is ICSharpCode.AvalonEdit.Editing.TextArea)
+            {
+                return false;
+            }
+
+            if (!workspace.ClearHoveredAIHighlight())
+            {
+                return false;
+            }
+
+            escClearedAIHighlight = true;
+            return true;
+        }
+
         private void DynamoView_KeyUp(object sender, KeyEventArgs e)
         {
             if (e.Key != Key.Escape) return;
+
+            if (escClearedAIHighlight)
+            {
+                escClearedAIHighlight = false;
+                IsEscKeyPressed = false;
+                e.Handled = true;
+                return;
+            }
 
             IsEscKeyPressed = false;
             if (dynamoViewModel.BackgroundPreviewViewModel.CanNavigateBackground)
@@ -2505,7 +2773,13 @@ namespace Dynamo.Controls
                                 sampleFiles.Add(path);
                             }
                         }
-                        SamplesMenu.Items.Add(dirItem);
+
+                        // Skip folders with no sample graphs directly under them so the Samples
+                        // menu does not show empty, unopenable submenus (DYN-10736).
+                        if (dirItem.Items.Count > 0)
+                        {
+                            SamplesMenu.Items.Add(dirItem);
+                        }
                     }
                 }
 
@@ -3408,6 +3682,90 @@ namespace Dynamo.Controls
                  string.Equals(extensionId, McpViewExtensionId, StringComparison.OrdinalIgnoreCase)))
             {
                 Log($"Package/Extension {extensionName} not {action} because NoNetworkMode flag is active");
+
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Prevents the Autodesk Assistant and MCP View extensions from being (re-)opened when
+        /// Autodesk Identity (IDSDK) is not initialized, so the native "Create Assistant" call chain
+        /// that requires Identity never fires and cannot cascade into a series of error dialogs.
+        /// Loaded() itself still runs regardless, so the extension can register its own UI.
+        /// </summary>
+        internal bool DisableExtensionWhenIDSDKNotInitialized(string extensionId, string extensionName, string action)
+        {
+            if ((string.Equals(extensionId, AutodeskAssistantExtensionId, StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(extensionId, McpViewExtensionId, StringComparison.OrdinalIgnoreCase)) &&
+                !dynamoViewModel.IsIDSDKInitialized(showWarning: false))
+            {
+                Log($"Package/Extension {extensionName} not {action} because Autodesk Identity (IDSDK) is not initialized");
+
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Prevents the Autodesk Assistant and MCP View extensions from being (re-)opened when
+        /// Autodesk Identity (IDSDK) in this process cannot validate MCP bearer tokens, so the user
+        /// is not led into a panel where every MCP tool call is rejected with HTTP 401 (DYN-10773).
+        /// <para>
+        /// Deliberately shaped like <see cref="DisableExtensionWhenIDSDKNotInitialized"/> rather than
+        /// <see cref="DisableExtensionWhenNoNetworkMode"/>: <c>Startup()</c> and <c>Loaded()</c> still
+        /// run, so an extension keeps whatever UI it registers and can present its own disabled state.
+        /// Only opening the panel — and the automatic re-open of a previously-open one — is blocked.
+        /// </para>
+        /// <para>
+        /// Blocks only on a definitive <see cref="McpTokenValidationAvailability.Unavailable"/>.
+        /// <see cref="McpTokenValidationAvailability.Unknown"/> — IDSDK not mapped into the process,
+        /// so nothing can be concluded — deliberately fails open.
+        /// </para>
+        /// <para>
+        /// Two distinct causes reach the blocking branch, and they are logged differently
+        /// (DYN-10778): an IDSDK that does not export the MCP validation entry point, and an ADP
+        /// Desktop SDK that is not installed at all, so <c>AdpSDKIdentityWrapper.dll</c> — the
+        /// library DynamoMCP actually P/Invokes — never resolves. The second is invisible to the
+        /// export probe, because IDSDK itself is healthy in that case.
+        /// </para>
+        /// </summary>
+        /// <param name="extensionId">Unique id of the extension being considered.</param>
+        /// <param name="extensionName">Display name, used only for the log line.</param>
+        /// <returns>True when the extension's panel must not be opened.</returns>
+        internal bool DisableExtensionWhenMcpTokenValidationUnavailable(string extensionId, string extensionName)
+        {
+            if (!string.Equals(extensionId, AutodeskAssistantExtensionId, StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(extensionId, McpViewExtensionId, StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            // Read the verdict and its cause in one evaluation. Asking for them separately would
+            // run two probes, and the states that matter here are deliberately not cached, so the
+            // second could disagree with the first — logging a cause that no longer applies, or
+            // withholding an extension on a verdict a re-check would have failed open on.
+            var (availability, reason) = IdsdkMcpTokenValidation.GetStatus();
+
+            if (availability == McpTokenValidationAvailability.Unavailable)
+            {
+                // The two causes need different guidance: one is an out-of-date Identity Manager,
+                // the other a missing ADP Desktop SDK install. Reporting the export message for a
+                // wrapper that is not on disk at all would send the reader after the wrong thing.
+                Log(reason == McpTokenValidationUnavailableReason.AdpWrapperMissing
+                    ? string.Format(
+                        CultureInfo.CurrentCulture,
+                        Res.ExtensionNotOfferedAdpWrapperMissing,
+                        extensionName,
+                        IdsdkMcpTokenValidation.AdpWrapperModuleName)
+                    : string.Format(
+                        CultureInfo.CurrentCulture,
+                        Res.ExtensionNotOfferedMcpTokenValidationUnavailable,
+                        extensionName,
+                        IdsdkMcpTokenValidation.IdsdkModuleName,
+                        IdsdkMcpTokenValidation.McpValidateTokenExport));
 
                 return true;
             }

@@ -103,6 +103,26 @@ namespace Dynamo.Engine
             }
         }
 
+        /// <summary>
+        /// Asks the engine to stop the evaluation that is currently running.
+        /// Returns immediately: it raises a flag, it does not wait for the
+        /// evaluation to actually stop. Safe to call when nothing is running
+        /// and safe to call more than once.
+        /// </summary>
+        internal void RequestCancellation()
+        {
+            if (IsDisposed) return;
+            LiveRunnerRuntimeCore?.RequestCancellation();
+        }
+
+        /// <summary>
+        /// Clears any pending cancellation so a later evaluation is unaffected.
+        /// </summary>
+        internal void ResetCancellation()
+        {
+            if (IsDisposed) return;
+            LiveRunnerRuntimeCore?.ResetCancellation();
+        }
 
         /// <summary>
         /// Returns library service instance.
@@ -123,11 +143,29 @@ namespace Dynamo.Engine
         }
 
         /// <summary>
-        /// Returns information about time spent compiling and executing nodes.                                                 
+        /// Returns information about time spent compiling and executing nodes.
         /// </summary>
+        /// <remarks>
+        /// Profiling must be enabled (see <see cref="IsProfilingEnabled"/>) before this is read;
+        /// there is no timing data to return otherwise.
+        /// </remarks>
         public IProfilingExecutionTimeData ExecutionTimeData
         {
             get { return ProfilingSession.ProfilingData; }
+        }
+
+        /// <summary>
+        /// Returns true when execution profiling is enabled, that is, when a profiling session exists.
+        /// </summary>
+        /// <remarks>
+        /// There is a single profiling session per engine, shared by everything that profiles (for example
+        /// TuneUp). Check this before calling <see cref="EnableProfiling"/> with <c>false</c>, so a caller that
+        /// did not turn profiling on does not turn it off for others, and before reading
+        /// <see cref="ExecutionTimeData"/>. Unlike those, reading this never throws when profiling is off.
+        /// </remarks>
+        public bool IsProfilingEnabled
+        {
+            get { return ProfilingSession != null; }
         }
 
         /// <summary>

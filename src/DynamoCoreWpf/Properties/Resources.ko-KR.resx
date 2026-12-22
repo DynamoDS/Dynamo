@@ -151,7 +151,7 @@
     <value>로그인하려면 네트워크 모드를 활성화합니다.</value>
   </data>
   <data name="PackageManagerNoNetworkModeToolTip" xml:space="preserve">
-    <value>패키지 관리자를 사용하려면 네트워크 모드를 활성화합니다.</value>
+    <value>Package Manager를 사용하려면 네트워크 모드를 활성화합니다.</value>
   </data>
   <data name="Autodesk360SignInButtonTitleToolTip" xml:space="preserve">
     <value>Autodesk A360</value>
@@ -2063,6 +2063,12 @@
   <data name="ExtensionAlreadyPresent" xml:space="preserve">
     <value>확장이 이미 확장 사이트바에 있어 새 탭이 추가되지 않습니다.</value>
   </data>
+  <data name="ExtensionNotOfferedAdpWrapperMissing" xml:space="preserve">
+    <value>Autodesk ADP Desktop SDK가 설치되어 있지 않아({1}을(를) 찾을 수 없음) MCP 토큰을 검증할 수 없습니다. 따라서 모든 요청이 HTTP 401 오류로 거부되므로 패키지/확장 {0}은(는) 제공되지 않습니다.</value>
+  </data>
+  <data name="ExtensionNotOfferedMcpTokenValidationUnavailable" xml:space="preserve">
+    <value>이 프로세스의 Autodesk Identity(IDSDK)에서 MCP 토큰을 검증할 수 없으므로 Package/Extension {0}이(가) 제공되지 않습니다({1}에서 {2}을(를) 내보내지 않음). 모든 요청이 HTTP 401 오류로 거부됩니다.</value>
+  </data>
   <data name="MessageUninstallCustomNodeToContinue" xml:space="preserve">
     <value>{1}을(를) 로드할 수 없습니다.
 이것을 설치하면 현재 로드되어 있고 {0}에 이미 존재하는 하나 이상의 노드 정의와 충돌하게 됩니다. 
@@ -3142,6 +3148,21 @@
   <data name="FileTrustWarningPopupYes" xml:space="preserve">
     <value>예</value>
   </data>
+  <data name="FileTrustPreviewCaption" xml:space="preserve">
+    <value>읽기 전용 미리보기입니다. 예를 선택해야 노드, 스크립트 및 패키지가 로드됩니다.</value>
+  </data>
+  <data name="FileTrustPreviewFileChanged" xml:space="preserve">
+    <value>파일을 여는 동안 파일이 변경되어 열리지 않았습니다. 최신 버전을 확인하려면 파일을 다시 여십시오.</value>
+  </data>
+  <data name="FileTrustPreviewDecline" xml:space="preserve">
+    <value>아니요, 열지 않음</value>
+  </data>
+  <data name="FileTrustPreviewLoading" xml:space="preserve">
+    <value>미리보기를 로드하는 중...</value>
+  </data>
+  <data name="FileTrustPreviewUnavailable" xml:space="preserve">
+    <value>이 파일의 미리보기를 사용할 수 없습니다.</value>
+  </data>
   <data name="DynamoViewRunButtonToolTipDisabledFileTrust" xml:space="preserve">
     <value>경고가 해결될 때까지 그래프 실행이 일시 중단됩니다.</value>
   </data>
@@ -3439,6 +3460,9 @@
   <data name="ExportSettingsFailedMessage" xml:space="preserve">
     <value>내보내기 실패</value>
   </data>
+  <data name="ExportSettingsUnreadableFileMessage" xml:space="preserve">
+    <value>Dynamo에서 프로파일 {0}을(를) 읽을 수 없어 해당 프로파일을 내보내지 못했습니다.</value>
+  </data>
   <data name="PreferencesWindowHardwareAccelerationTooltip" xml:space="preserve">
     <value>이 옵션을 켜면 작업이 CPU(중앙 처리 장치)에서 GPU(그래픽 처리 장치)로 오프로드되므로 Dynamo는 하드웨어 가속을 통해 그래픽의 부드러움과 전체 성능을 향상시킬 수 있습니다.</value>
   </data>
@@ -3570,6 +3594,9 @@
   </data>
   <data name="CantExportWorkspaceAsImageNotValidMessage" xml:space="preserve">
     <value>작업공간에 서로 너무 멀리 떨어진 노드가 포함되어 있기 때문에 작업공간을 이미지로 내보낼 수 없습니다.</value>
+  </data>
+  <data name="CantExportWorkspaceAsImageSaveFailedMessage" xml:space="preserve">
+    <value>작업 공간은 이미지로 내보낼 수 없습니다. 자세한 내용은 Dynamo 콘솔을 참조하십시오.</value>
   </data>
   <data name="PreferencesViewSettingIncludeTimestampExportPath" xml:space="preserve">
     <value>이미지 내보내기 경로에 시간 스탬프 포함</value>
@@ -3815,6 +3842,9 @@
   <data name="MessageErrorOpeningInvalidPath" xml:space="preserve">
     <value>잘못된 파일 경로가 제공되었습니다. 파일이 보관된 경우 열기 전에 압축을 해제하십시오.\n{0}</value>
   </data>
+  <data name="MessageHomeFileMissing" xml:space="preserve">
+    <value>이 파일은 더 이상 사용할 수 없습니다. 이동되었거나 이름이 바뀌었거나 삭제되었을 수 있습니다.\n{0}</value>
+  </data>
   <data name="GroupContextMenuFreezeGroup" xml:space="preserve">
     <value>그룹 고정</value>
   </data>
@@ -3927,17 +3957,80 @@ Dynamo 3.3–3.6.x에서 이 그래프를 열려면 패키지 관리자에서 Py
   <data name="DocumentationBrowserAutoSyncLabel" xml:space="preserve">
     <value>노드 선택과 자동 동기화됩니다.</value>
   </data>
-  <data name="GraphLockFileAlreadyOpenMessage" xml:space="preserve">
-    <value>이 파일은 현재 다른 Dynamo 인스턴스에서 열려 있습니다.
-데이터 손실 또는 손상을 방지하려면 다음 작업 중 하나를 선택하십시오.
- • 다른 이름으로 저장 — 안전하게 편집할 수 있는 독립된 사본을 엽니다.
- • 취소 — 파일을 열지 않습니다.</value>
+  <data name="AIBadgeToolTipEdited" xml:space="preserve">
+    <value>Autodesk Assistant가 편집함</value>
   </data>
-  <data name="GraphLockFileAlreadyOpenTitle" xml:space="preserve">
-    <value>파일이 다른 Dynamo 인스턴스에서 이미 열려 있음</value>
+  <data name="AIBadgeToolTipPlaced" xml:space="preserve">
+    <value>Autodesk Assistant가 배치함</value>
   </data>
-  <data name="GraphLockSaveAsButton" xml:space="preserve">
-    <value>다른 이름으로 저장</value>
+  <data name="AIChangePopoverAfter" xml:space="preserve">
+    <value>이후</value>
+  </data>
+  <data name="AIChangePopoverBefore" xml:space="preserve">
+    <value>이전</value>
+  </data>
+  <data name="AIChangePopoverInputName" xml:space="preserve">
+    <value>입력 {0}</value>
+  </data>
+  <data name="AIChangePopoverNextChange" xml:space="preserve">
+    <value>다음 변경 사항 ›</value>
+  </data>
+  <data name="AIChangePopoverNoValue" xml:space="preserve">
+    <value>없음</value>
+  </data>
+  <data name="AIChangePopoverUndo" xml:space="preserve">
+    <value>이 변경 사항 실행 취소</value>
+  </data>
+  <data name="AIChangePopoverUndoToolTip" xml:space="preserve">
+    <value>이번 작업 중 Autodesk Assistant가 변경한 모든 사항을 실행 취소합니다.</value>
+  </data>
+  <data name="AIChangePopoverUndoUnavailable" xml:space="preserve">
+    <value>여기서는 최신 변경 사항만 취소할 수 있습니다.</value>
+  </data>
+  <data name="AIChangeSummaryChipAddedNodes" xml:space="preserve">
+    <value>Autodesk Assistant에서 {0}개의 노드를 추가했습니다.</value>
+  </data>
+  <data name="AIChangeSummaryChipAddedOneNode" xml:space="preserve">
+    <value>Autodesk Assistant에서 1개의 노드를 추가했습니다.</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedCount" xml:space="preserve">
+    <value>{0}개 변경됨</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedCount" xml:space="preserve">
+    <value>{0}개 삭제됨</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedNodes" xml:space="preserve">
+    <value>Autodesk Assistant에서 {0}개의 노드를 변경했습니다.</value>
+  </data>
+  <data name="AIChangeSummaryChipChangedOneNode" xml:space="preserve">
+    <value>Autodesk Assistant에서 1개의 노드를 변경했습니다.</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedNodes" xml:space="preserve">
+    <value>Autodesk Assistant에서 {0}개의 노드를 삭제했습니다.</value>
+  </data>
+  <data name="AIChangeSummaryChipDeletedOneNode" xml:space="preserve">
+    <value>Autodesk Assistant에서 1개의 노드를 삭제했습니다.</value>
+  </data>
+  <data name="AIChangeSummaryChipDismiss" xml:space="preserve">
+    <value>닫기</value>
+  </data>
+  <data name="AIChangeSummaryChipShow" xml:space="preserve">
+    <value>표시</value>
+  </data>
+  <data name="PreferencesViewAutodeskAssistant" xml:space="preserve">
+    <value>Autodesk Assistant</value>
+  </data>
+  <data name="PreferencesViewShowAIChangeSummaryChip" xml:space="preserve">
+    <value>Assistant 변경 사항 요약 표시</value>
+  </data>
+  <data name="PreferencesViewShowAIChangeSummaryChipTooltip" xml:space="preserve">
+    <value>캔버스 하단에 최신 Autodesk Assistant 변경 사항을 요약하는 칩을 표시합니다. 이 옵션을 끄더라도 변경된 노드의 강조 표시는 제거되지 않습니다.</value>
+  </data>
+  <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
+    <value>Assistant가 Python 스크립트를 변경하기 전에 묻기</value>
+  </data>
+  <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
+    <value>기존 Python 스크립트에 대한 Autodesk Assistant의 변경 사항을 표시하고 수락을 클릭한 후에만 기록합니다. Assistant가 묻지 않고 Python 스크립트를 변경할 수 있도록 하려면 이 옵션을 끕니다. Python 편집기에 저장되지 않은 편집 내용이 있는 경우에도 묻는 메시지가 표시됩니다.</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">
