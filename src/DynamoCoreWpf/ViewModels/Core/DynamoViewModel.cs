@@ -4187,6 +4187,21 @@ namespace Dynamo.ViewModels
             return true;
         }
 
+        /// <summary>
+        /// Opens the legacy Dynamo Dictionary website in the default browser.
+        /// </summary>
+        /// <param name="parameter">Unused command parameter.</param>
+        [Obsolete("This method will be removed in a future version of Dynamo")]
+        public void GoToDictionary(object parameter)
+        {
+            Process.Start(new ProcessStartInfo("explorer.exe", Configurations.DynamoDictionary) { UseShellExecute = true });
+        }
+
+        internal bool CanGoToDictionary(object parameter)
+        {
+            return true;
+        }
+
         private void DisplayStartPage(object parameter)
         {
             this.ShowStartPage = true;

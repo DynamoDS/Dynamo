@@ -566,9 +566,6 @@ Bez obaw, będziesz mieć możliwość zapisania pracy.</value>
   <data name="DynamoViewFileMenuSaveAs" xml:space="preserve">
     <value>Z_apisz jako...</value>
   </data>
-  <data name="DynamoViewHelpDictionary" xml:space="preserve">
-    <value>Słownik _Dynamo</value>
-  </data>
   <data name="DynamoViewHelpMenu" xml:space="preserve">
     <value>P_omoc</value>
   </data>
@@ -1849,9 +1846,6 @@ Chcesz opublikować inny pakiet?</value>
   </data>
   <data name="StartPageDiscussionForum" xml:space="preserve">
     <value>Forum dyskusyjne</value>
-  </data>
-  <data name="StartPageDynamoDictionary" xml:space="preserve">
-    <value>Słownik Dynamo</value>
   </data>
   <data name="StartPageDynamoPrimer" xml:space="preserve">
     <value>Dynamo Primer</value>
