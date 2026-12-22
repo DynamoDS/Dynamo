@@ -176,7 +176,7 @@ namespace DynamoShapeManager
             return false;
         }
 
-        private static readonly Regex libgRegex = new Regex(@"^libg_(\d\d\d)_(\d)_(\d)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex libgRegex = new Regex(@"^libg_(\d\d\d)_(\d)_(\d)$", RegexOptions.IgnoreCase);
 
         /// <summary>
         /// Get the corresponding libG preloader location for the target ASM loading version.

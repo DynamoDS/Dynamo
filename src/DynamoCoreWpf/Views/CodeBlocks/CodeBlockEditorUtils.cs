@@ -41,7 +41,9 @@ namespace Dynamo.Wpf.Views
 
         private static readonly Regex highlightRegex = new Regex(finalRegex, RegexOptions.Compiled);
 
-        private static readonly Dictionary<string, Regex> presetRegexes = new();
+        // The latest word list regexes, shared by all editors until the loaded libraries change.
+        private static Regex classRegex;
+        private static Regex methodRegex;
 
         /// <summary>
         /// Create hight lighting rule for number.
@@ -80,14 +82,7 @@ namespace Dynamo.Wpf.Views
                 }
             };
 
-            var words = string.Join("|", wordList);
-            if (!presetRegexes.TryGetValue(words, out var regex))
-            {
-                regex = new Regex(string.Format(@"\b({0})\b", words), RegexOptions.Compiled);
-                presetRegexes[words] = regex;
-            }
-
-            classHighlightRule.Regex = regex;
+            classHighlightRule.Regex = GetWordListRegex(wordList, ref classRegex);
 
             return classHighlightRule;
         }
@@ -110,16 +105,26 @@ namespace Dynamo.Wpf.Views
                 }
             };
 
-            var words = string.Join("|", wordList);
-            if (!presetRegexes.TryGetValue(words, out var regex))
-            {
-                regex = new Regex(string.Format(@"\b({0})\b", words), RegexOptions.Compiled);
-                presetRegexes[words] = regex;
-            }
-
-            methodHighlightRule.Regex = regex;
+            methodHighlightRule.Regex = GetWordListRegex(wordList, ref methodRegex);
 
             return methodHighlightRule;
+        }
+
+        /// <summary>
+        /// Returns a regex that matches any of the given words, reusing the cached one if the words are unchanged.
+        /// </summary>
+        private static Regex GetWordListRegex(IEnumerable<string> wordList, ref Regex cachedRegex)
+        {
+            var pattern = string.Format(@"\b({0})\b", string.Join("|", wordList.Distinct()));
+            var regex = cachedRegex;
+            if (regex?.ToString() != pattern)
+            {
+                // Not RegexOptions.Compiled: with over a thousand words it is slower both to build and to match.
+                regex = new Regex(pattern);
+                cachedRegex = regex;
+            }
+
+            return regex;
         }
 
 

@@ -19,7 +19,7 @@ namespace Dynamo.Engine
         /// recognize this "if" syntax.
         /// </summary>
         private const string ifCond = @"(if\s*)\(\s*(.*?)\s*\)$";
-        private static readonly Regex ifRgx = new Regex(ifCond, RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex ifRgx = new Regex(ifCond, RegexOptions.IgnoreCase);
 
 
         internal string ConvertFormulaToDS(string formula)

@@ -2784,9 +2784,9 @@ namespace Dynamo.PackageManager
         }
 
         private static readonly Regex UserIsNotAMaintainerRegex =
-            new Regex("^The user sending the new package version, ([^,]+), is not a maintainer of the package (.*)$", RegexOptions.Compiled);
+            new Regex("^The user sending the new package version, ([^,]+), is not a maintainer of the package (.*)$");
         private static readonly Regex PackageAlreadyExistsRegex =
-            new Regex("^A package with the given name and engine already exists\\.$", RegexOptions.Compiled);
+            new Regex("^A package with the given name and engine already exists\\.$");
 
         /// <summary>
         /// Inspects an error message to see if it matches a known Package Manager error message. If it does,
