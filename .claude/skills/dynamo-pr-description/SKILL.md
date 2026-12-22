@@ -39,6 +39,7 @@ A complete PR body matching the Dynamo template in `.github/PULL_REQUEST_TEMPLAT
 
 - Mirror section names and heading order from the template exactly.
 - Keep facts verifiable from the diff. Do not invent Jira keys, reviewers, or test results.
+- For security-related changes, follow dynamo-public-disclosure before writing Purpose or the AI Disclosure scenario.
 - Call out breaking changes or migration steps explicitly in Purpose.
 - If the PR changes public API, mention the affected types and whether `PublicAPI.Unshipped.txt` was updated.
 - If the PR adds new nodes, mention the node names and whether help files were included.

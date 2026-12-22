@@ -12,6 +12,8 @@ Please Note:
 
 ### Purpose
 
+<!-- This repo is public. For security-related changes, describe only what the change does here, in the AI Disclosure and in commits. Keep incident details, affected people and known gaps in a private ticket. -->
+
 (FILL ME IN) This section describes why this PR is here. Link the GitHub issue or DYN ticket it addresses (required for non-trivial changes).
 
 ### Declarations
@@ -37,6 +39,8 @@ Check exactly one. **Mandatory section**
 Tool(s) used (name and version if known, or none): (FILL ME IN)
 
 In your own words, which Dynamo issue, forum thread or scenario led to this change, and what did you see? (FILL ME IN)
+
+<!-- For security-related changes, a ticket number or a one-line neutral reason is enough. -->
 
 - [ ] I built and ran this change locally and I can answer review questions about it.
 
