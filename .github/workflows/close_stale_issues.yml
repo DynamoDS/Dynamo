@@ -34,3 +34,17 @@ jobs:
         run: |
           echo '# Closed Issues' >> "$GITHUB_STEP_SUMMARY"
           printf '%s' "${CLOSED_ISSUES:-[]}" | jq --raw-output 'if (. == []) then "- No Issues." else .[] | "- \(.title) - [#\(.number)](\(env.ISSUES_URL)/\(.number))" end' >> "$GITHUB_STEP_SUMMARY"
+      - name: Lock closed issues
+        # Closures made with GITHUB_TOKEN do not trigger lock_issues.yml, so an
+        # issue a maintainer unlocked by hand is locked again here.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          # Read as data by jq, as in the Summary step; only numbers reach the shell.
+          CLOSED_ISSUES: ${{ steps.close_issues.outputs.closed-issues-prs }}
+        run: |
+          printf '%s' "${CLOSED_ISSUES:-[]}" | jq --raw-output '.[].number' |
+            while read -r number; do
+              gh api --method PUT "repos/$GH_REPO/issues/$number/lock"
+              echo "Locked #$number."
+            done

@@ -1,0 +1,39 @@
+name: Lock issues
+
+# Moderation for comments from outside accounts, to reduce spam and malicious
+# links. Locks every issue as soon as it is opened, so only people with write
+# access (and bots) can comment on it. Anyone can still open an issue.
+#
+# The reporter cannot comment on a locked issue either. A maintainer who needs
+# a reply can unlock the issue by hand; it is locked again when it closes or
+# reopens. Community discussion belongs on https://forum.dynamobim.com/.
+#
+# Closures made with GITHUB_TOKEN do not trigger workflows, so issues closed by
+# close_stale_issues.yml are locked in that workflow instead.
+#
+# The lock lands a few seconds after the issue opens, once a runner starts.
+#
+# The issues event gives issues from outside accounts a write-capable token.
+# This workflow must never check out or run code, and must never pass the
+# issue title or body to a shell.
+on:
+  issues:
+    types: [opened, reopened, closed]
+
+permissions:
+  issues: write
+
+jobs:
+  lock_issue:
+    name: Lock issue
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lock the conversation
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          # Locking an issue that is already locked succeeds and changes nothing.
+          gh api --method PUT "repos/$GH_REPO/issues/$ISSUE_NUMBER/lock"
+          echo "Locked #$ISSUE_NUMBER."
