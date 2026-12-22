@@ -1,0 +1,85 @@
+name: Comment guard
+
+# Moderation for comments from outside accounts, to reduce spam and malicious
+# links. Removes issue and PR comments from accounts that are neither on the
+# team nor the author of that issue or PR, then alerts the team. Also locks issues when
+# they close, so closed issues stop accepting outside comments.
+#
+# This is cleanup and detection, not prevention. GitHub sends the notification
+# email before this workflow runs, so keep an interaction limit in place too.
+#
+# issue_comment gives comments from outside accounts a write-capable token.
+# This workflow must never check out or run code, and must never pass the
+# comment body to a shell or print it: the log of a public repo is public.
+on:
+  issue_comment:
+    types: [created, edited]
+  issues:
+    types: [closed]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  remove_untrusted_comment:
+    name: Remove comment from untrusted account
+    runs-on: ubuntu-latest
+    # Skip the team, bots, and the author of the issue or PR. For edits, only
+    # act when the commenter edited their own comment, so a maintainer redacting
+    # an older outside comment does not delete it.
+    if: >-
+      github.event_name == 'issue_comment' &&
+      github.event.comment.user.type != 'Bot' &&
+      !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'),
+      github.event.comment.author_association) &&
+      github.event.comment.user.id != github.event.issue.user.id &&
+      (github.event.action == 'created' ||
+      github.event.sender.id == github.event.comment.user.id)
+    steps:
+      - name: Delete the comment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
+          AUTHOR_ASSOCIATION: ${{ github.event.comment.author_association }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          # Deleted, not hidden: a hidden comment is still served by the API.
+          gh api --method DELETE "repos/$GH_REPO/issues/comments/$COMMENT_ID"
+          echo "Deleted comment $COMMENT_ID by $COMMENT_AUTHOR ($AUTHOR_ASSOCIATION) on #$ISSUE_NUMBER."
+
+      - name: Alert the team
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.COMMENT_GUARD_SLACK_WEBHOOK }}
+          COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
+          AUTHOR_ASSOCIATION: ${{ github.event.comment.author_association }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+          REPO_NAME: ${{ github.event.repository.name }}
+        run: |
+          if [[ -z "$SLACK_WEBHOOK_URL" ]]; then
+            echo "COMMENT_GUARD_SLACK_WEBHOOK is not set; skipping the alert."
+            exit 0
+          fi
+
+          # Metadata only. The comment body may hold a live malicious link.
+          text=":rotating_light: Comment guard removed a comment by *$COMMENT_AUTHOR* ($AUTHOR_ASSOCIATION) on <$ISSUE_URL|$REPO_NAME#$ISSUE_NUMBER>. Review the account and report it if malicious."
+          jq -n --arg text "$text" '{text: $text}' |
+            curl --fail --silent --show-error -X POST \
+              -H 'Content-Type: application/json' --data @- "$SLACK_WEBHOOK_URL"
+
+  lock_closed_issue:
+    name: Lock closed issue
+    runs-on: ubuntu-latest
+    if: github.event_name == 'issues'
+    steps:
+      - name: Lock the issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh api --method PUT "repos/$GH_REPO/issues/$ISSUE_NUMBER/lock" \
+            -f lock_reason=resolved
