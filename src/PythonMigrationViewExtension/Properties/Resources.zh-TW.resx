@@ -252,10 +252,10 @@
     <value>全部接受</value>
   </data>
   <data name="AcceptAllForNodeButtonTooltip" xml:space="preserve">
-    <value>接受此變更以及 Assistant 在目前請求中對此節點的其他變更，而無需詢問。若要停止系統詢問每個 Python 指令碼，請在「偏好」&gt;功能&gt; Autodesk Assistant中關閉「在 Assistant 變更 Python 指令碼前詢問」。當 Python 編輯器有未儲存的編輯時，系統仍會詢問您。</value>
+    <value>Accept this change and the Assistant's other changes to this node in the current request without asking. To stop being asked about every Python script, turn off 'Ask before the Assistant changes Python scripts' in Preferences &gt; Features &gt; Autodesk Assistant. You are still asked when a Python editor has unsaved edits.</value>
   </data>
   <data name="PythonScriptApprovalWindowTitle" xml:space="preserve">
-    <value>{0} - 核准 Assistant 變更</value>
+    <value>{0} - Approve Assistant Changes</value>
   </data>
   <data name="NextChangeButtonTooltip" xml:space="preserve">
     <value>下一個變更</value>

@@ -252,10 +252,10 @@ Kliknięcie przycisku Kontynuuj oznacza zaakceptowanie wprowadzenia zmian w skł
     <value>Akceptuj wszystko</value>
   </data>
   <data name="AcceptAllForNodeButtonTooltip" xml:space="preserve">
-    <value>Zaakceptuj tę zmianę i inne zmiany wprowadzone przez narzędzie Assistant w tym węźle w bieżącym żądaniu bez pytania. Aby nie słychać pytań o każdy skrypt w języku Python, wyłącz opcję "Pytaj, zanim narzędzie Assistant zmieni skrypty w języku Python" w preferencjach &gt; Funkcje &gt; Autodesk Assistant. Nadal jest wyświetlane pytanie, gdy edytor języka Python ma niezapisane zmiany.</value>
+    <value>Accept this change and the Assistant's other changes to this node in the current request without asking. To stop being asked about every Python script, turn off 'Ask before the Assistant changes Python scripts' in Preferences &gt; Features &gt; Autodesk Assistant. You are still asked when a Python editor has unsaved edits.</value>
   </data>
   <data name="PythonScriptApprovalWindowTitle" xml:space="preserve">
-    <value>{0} — zatwierdzanie zmian w narzędziu Assistant</value>
+    <value>{0} - Approve Assistant Changes</value>
   </data>
   <data name="NextChangeButtonTooltip" xml:space="preserve">
     <value>Następna zmiana</value>

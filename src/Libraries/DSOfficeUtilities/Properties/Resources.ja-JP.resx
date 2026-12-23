@@ -129,6 +129,9 @@
   <data name="ReadObsolete" xml:space="preserve">
     <value>File.FromPath ノードの代わりに Excel.ReadFromFile ノードを使用してください。</value>
   </data>
+  <data name="WorkbookLockedByAnotherProcess" xml:space="preserve">
+    <value>The file '{0}' is open in another program (probably Excel). Close it and run the graph again.</value>
+  </data>
   <data name="WorkbookNotFound" xml:space="preserve">
     <value>ブックが指定したパスに見つかりませんでした。</value>
   </data>

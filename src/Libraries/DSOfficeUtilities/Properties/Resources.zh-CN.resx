@@ -129,6 +129,9 @@
   <data name="ReadObsolete" xml:space="preserve">
     <value>使用 File.FromPath -&gt; Excel.ReadFromFile 节点。</value>
   </data>
+  <data name="WorkbookLockedByAnotherProcess" xml:space="preserve">
+    <value>The file '{0}' is open in another program (probably Excel). Close it and run the graph again.</value>
+  </data>
   <data name="WorkbookNotFound" xml:space="preserve">
     <value>在提供的路径中未找到工作簿。</value>
   </data>
