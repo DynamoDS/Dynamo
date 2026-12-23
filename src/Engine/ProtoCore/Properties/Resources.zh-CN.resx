@@ -127,7 +127,7 @@
     <value>检查指定列表中所有元素的类型是否相同</value>
   </data>
   <data name="ChecksIfLengthsAreSameInMultiDimentionalList" xml:space="preserve">
-    <value>检查多维列表中所有行是否都具有相同数量的元素</value>
+    <value>检查多维列表中所有行是否都具有相同数量的元素 </value>
   </data>
   <data name="ChecksIfListContainsTheElement" xml:space="preserve">
     <value>检查指定列表中是否存在指定图元</value>
@@ -862,10 +862,10 @@
     <value>复制要求超出数组可用维数。本例尚不受支持 {0}</value>
   </data>
   <data name="MultipleFunctionsFound" xml:space="preserve">
-    <value>无法确定要执行的功能。请提供更多特定类型信息。可能的功能有:</value>
+    <value>无法确定要执行的功能。请提供更多特定类型信息。可能的功能有: </value>
   </data>
   <data name="MultipleGuidesNotSupported" xml:space="preserve">
-    <value>很抱歉，不支持非升序排列的单个参数的多个导向，请改用 for 循环。</value>
+    <value>很抱歉，不支持非升序排列的单个参数的多个导向，请改用 for 循环。 </value>
   </data>
   <data name="OneDArrayExpected" xml:space="preserve">
     <value>两个参数应该是一维数组类型！</value>

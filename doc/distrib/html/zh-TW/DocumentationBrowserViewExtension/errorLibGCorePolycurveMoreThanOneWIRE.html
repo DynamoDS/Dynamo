@@ -26,7 +26,7 @@
 <p>此錯誤訊息表示由 Polycurve 節點輸出的線未形成封閉曲線。</p>
 
 <h4>如何修正</h4>
-<p>這可能是因為 Polycurve 節點的輸出包含空值。請檢查 Polycurve 節點輸出的每個清單內，曲線是否連接成一條連續的線。一種方法是隱藏所有節點的幾何圖形預覽 (在節點或節點的 selection 按右鍵可隱藏幾何圖形預覽)，然後使用 <a href="https://dictionary.dynamobim.com/2/#/List/Inspect/Action/GetItemAtIndex"><code>List.GetItemAtIndex</code></a> 一次查看一個清單。</p>
+<p>這可能是因為 Polycurve 節點的輸出包含空值。請檢查 Polycurve 節點輸出的每個清單內，曲線是否連接成一條連續的線。一種方法是隱藏所有節點的幾何圖形預覽 (在節點或節點的 selection 按右鍵可隱藏幾何圖形預覽)，然後使用 <a href="https://dictionary.dynamobim.com/2/#/List/Inspect/Action/GetItemAtIndex"><code>List.GetItemAtIndex</code></a> 一次查看一個清單。 </p>
 
 <p>此外，此錯誤通常會產生「房間邊界」- 請嘗試改用 <a href="https://dictionary.dynamobim.com/2/#/Revit/Elements/Room/Query/CenterBoundary"><code>Room.CenterBoundary</code></a> 萃取曲線。</p>
 

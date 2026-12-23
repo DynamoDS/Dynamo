@@ -3957,7 +3957,7 @@ Otevření tohoto grafu v aplikaci Dynamo 3.3–3.6.x: Ze správce balíčků na
     <value>...and {0} more</value>
   </data>
   <data name="SavedFilesToastOpenAll" xml:space="preserve">
-    <value>Otevřít vše</value>
+    <value>Open all</value>
   </data>
   <data name="SavedFilesToastFileNotFound" xml:space="preserve">
     <value>Can't find {0}. It may have been moved or deleted.</value>
@@ -4047,10 +4047,10 @@ Otevření tohoto grafu v aplikaci Dynamo 3.3–3.6.x: Ze správce balíčků na
     <value>Ve spodní části kreslicí plochy zobrazí štítek se souhrnem nejnovějších změn provedených nástrojem Autodesk Assistant. Vypnutím této možnosti nedojde k odebrání zvýraznění změněných uzlů.</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
-    <value>Ask before the Assistant changes Python scripts</value>
+    <value>Dotázat se před provedením změn skriptů v jazyce Python nástrojem Assistant</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
-    <value>Shows the Autodesk Assistant's changes to an existing Python script and writes them only after you click Accept. Turn this off to let the Assistant change Python scripts without asking. You are still asked when a Python editor has unsaved edits.</value>
+    <value>Zobrazí změny provedené nástrojem Autodesk Assistant v existujícím skriptu jazyka Python a zapíše je až po kliknutí na tlačítko Přijmout. Tuto možnost vypněte, pokud chcete, aby nástroj Assistant mohl provádět změny skriptů v jazyce Python, aniž by se ptal. Stále budete dotázáni, když má editor jazyka Python neuložené úpravy.</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">

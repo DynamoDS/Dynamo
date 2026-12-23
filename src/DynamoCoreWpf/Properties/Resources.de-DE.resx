@@ -1902,7 +1902,7 @@ Möchten Sie ein anderes Paket veröffentlichen?</value>
     <value>Bearbeiten...</value>
   </data>
   <data name="TabFileNameReadOnlyPrefix" xml:space="preserve">
-    <value>[Schreibgeschützt]</value>
+    <value>[Schreibgeschützt] </value>
   </data>
   <data name="TermsOfUseAcceptButton" xml:space="preserve">
     <value>Akzeptieren</value>
@@ -3956,7 +3956,7 @@ Installieren Sie das PythonNet-Paket aus dem Package Manager, um dieses Diagramm
     <value>...and {0} more</value>
   </data>
   <data name="SavedFilesToastOpenAll" xml:space="preserve">
-    <value>Alle öffnen</value>
+    <value>Open all</value>
   </data>
   <data name="SavedFilesToastFileNotFound" xml:space="preserve">
     <value>Can't find {0}. It may have been moved or deleted.</value>
@@ -4046,10 +4046,10 @@ Installieren Sie das PythonNet-Paket aus dem Package Manager, um dieses Diagramm
     <value>Zeigt einen Chip am unteren Rand des Ansichtsbereichs an, auf dem die neuesten Autodesk Assistant-Änderungen zusammengefasst sind. Die Hervorhebung geänderter Blöcke wird nicht entfernt, wenn Sie diese Option deaktivieren.</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
-    <value>Ask before the Assistant changes Python scripts</value>
+    <value>Vor dem Ändern von Python-Skripten durch den Assistenten fragen</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
-    <value>Shows the Autodesk Assistant's changes to an existing Python script and writes them only after you click Accept. Turn this off to let the Assistant change Python scripts without asking. You are still asked when a Python editor has unsaved edits.</value>
+    <value>Zeigt die Änderungen des Autodesk Assistant an einem vorhandenen Python-Skript an und schreibt sie erst, nachdem Sie auf Akzeptieren geklickt haben. Deaktivieren Sie diese Option, damit der Assistent Python-Skripte ändern kann, ohne zu fragen. Sie werden weiterhin gefragt, wenn ein Python-Editor nicht gespeicherte Änderungen enthält.</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">

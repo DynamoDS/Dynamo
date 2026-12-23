@@ -1,7 +1,7 @@
 {
   "Uuid": "5c68cbf9-983c-46d8-a76e-ea2a62e91ca1",
   "IsCustomNode": false,
-  "Description": "本文档将帮助您熟悉如何创建自定义节点。",
+  "Description": "本文档将帮助您熟悉如何创建自定义节点。 ",
   "Name": "生成自定义节点",
   "ElementResolver": {
     "ResolutionMap": {}
@@ -1045,7 +1045,7 @@
         {
           "Id": "d366296b5a22470692cf27c98982caf8",
           "Name": "maskValid",
-          "Description": "验证结果的布尔掩码\n true = 有效的曲线\n false = 无效曲线",
+          "Description": " 验证结果的布尔掩码\n true = 有效的曲线\n false = 无效曲线",
           "UsingDefaultValue": false,
           "Level": 2,
           "UseLevels": false,

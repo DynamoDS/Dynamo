@@ -862,7 +862,7 @@
       },
       {
         "Id": "d817e025d1e74ba782957839ecd4f50d",
-        "Title": "從點清單建立清單結構 - 結果是包含 3 個清單 ([][] - 雙陣列) 的清單，每個清單分別包含 X、Y、Z 點座標。",
+        "Title": "從點清單建立清單結構 - 結果是包含 3 個清單 ([][] - 雙陣列) 的清單，每個清單分別包含 X、Y、Z 點座標。 ",
         "DescriptionText": null,
         "IsExpanded": true,
         "WidthAdjustment": 0.0,

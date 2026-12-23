@@ -1004,7 +1004,7 @@
     "Annotations": [
       {
         "Id": "531898dc4f8c41e99cdd85689c480c52",
-        "Title": "Dane wejściowe\n",
+        "Title": "Dane wejściowe\r\n",
         "DescriptionText": "",
         "IsExpanded": true,
         "WidthAdjustment": 0.0,

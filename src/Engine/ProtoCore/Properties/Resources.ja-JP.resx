@@ -127,7 +127,7 @@
     <value>指定したリスト内のすべての要素が同じタイプかどうかを確認します</value>
   </data>
   <data name="ChecksIfLengthsAreSameInMultiDimentionalList" xml:space="preserve">
-    <value>多次元のリスト内にあるそれぞれの行の要素の数が同じかどうかを確認します</value>
+    <value>多次元のリスト内にあるそれぞれの行の要素の数が同じかどうかを確認します </value>
   </data>
   <data name="ChecksIfListContainsTheElement" xml:space="preserve">
     <value>指定した要素が指定したリストにあるかどうかを確認します</value>
@@ -862,10 +862,10 @@
     <value>必要な複製の数が配列で使用可能な寸法を超えています。このようなケースはまだサポートされていません {0}</value>
   </data>
   <data name="MultipleFunctionsFound" xml:space="preserve">
-    <value>実行する関数を決定できませんでした。より具体的なタイプ情報を指定してください。使用可能な関数:</value>
+    <value>実行する関数を決定できませんでした。より具体的なタイプ情報を指定してください。使用可能な関数: </value>
   </data>
   <data name="MultipleGuidesNotSupported" xml:space="preserve">
-    <value>1 つの引数における、昇順になっていない複数のガイドはまだサポートされていません。代わりに for ループを使用してください。</value>
+    <value>1 つの引数における、昇順になっていない複数のガイドはまだサポートされていません。代わりに for ループを使用してください。 </value>
   </data>
   <data name="OneDArrayExpected" xml:space="preserve">
     <value>両方の引数は 1 次元配列である必要があります!</value>
