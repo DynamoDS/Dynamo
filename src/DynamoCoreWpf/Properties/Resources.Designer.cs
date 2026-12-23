@@ -250,6 +250,15 @@ namespace Dynamo.Wpf.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to You edited the graph during this turn. Use Undo (Ctrl+Z) to undo it step by step..
+        /// </summary>
+        public static string AIChangePopoverUndoSplitTurn {
+            get {
+                return ResourceManager.GetString("AIChangePopoverUndoSplitTurn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Only the latest change can be undone from here.
         /// </summary>
         public static string AIChangePopoverUndoUnavailable {

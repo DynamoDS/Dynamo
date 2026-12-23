@@ -181,6 +181,8 @@ namespace Dynamo.Tests
             WasMarkedAsModified = true;
         }
 
+        public bool IsAIEditInProgress { get; set; }
+
         #endregion
     }
 
@@ -689,6 +691,8 @@ namespace Dynamo.Tests
         [Category("UnitTests")]
         public void WhenOperationsRecordedInCoalescingScopeThenOneUndoRevertsAllOfThem()
         {
+            workspace.IsAIEditInProgress = true;
+
             using (recorder.BeginCoalescingScope())
             {
                 workspace.AddModel(new DummyModel(1, 10));
@@ -714,6 +718,8 @@ namespace Dynamo.Tests
         [Category("UnitTests")]
         public void WhenModelModifiedThenDeletedInCoalescingScopeThenUndoRestoresIt()
         {
+            workspace.IsAIEditInProgress = true;
+
             workspace.AddModel(new DummyModel(1, 10));
 
             using (recorder.BeginCoalescingScope())
@@ -735,6 +741,8 @@ namespace Dynamo.Tests
         [Category("UnitTests")]
         public void WhenCoalescingScopeIsOpenThenUndoAndRedoDoNothing()
         {
+            workspace.IsAIEditInProgress = true;
+
             workspace.AddModel(new DummyModel(1, 10));
 
             var scope = recorder.BeginCoalescingScope();
@@ -755,6 +763,8 @@ namespace Dynamo.Tests
         [Category("UnitTests")]
         public void WhenCoalescingScopeIsOpenedAndDisposedThenIsCoalescingScopeOpenTracksIt()
         {
+            workspace.IsAIEditInProgress = true;
+
             Assert.AreEqual(false, recorder.IsCoalescingScopeOpen);
 
             var scope = recorder.BeginCoalescingScope();
@@ -766,14 +776,15 @@ namespace Dynamo.Tests
 
         /// <summary>
         /// A coalescing scope is meant to be held across several separate calls rather than in a
-        /// using block, so a caller can reach a second dispose on an error or teardown path.
-        /// EndCoalescingScope throws when no scope is open, so that must be absorbed rather than
-        /// surfacing as an exception or leaving the recorder unusable.
+        /// using block, so a caller can reach a second dispose on an error or teardown path. That
+        /// must neither throw nor close an enclosing scope, and must leave the recorder usable.
         /// </summary>
         [Test]
         [Category("UnitTests")]
         public void WhenCoalescingScopeIsDisposedTwiceThenSecondDisposeIsHarmless()
         {
+            workspace.IsAIEditInProgress = true;
+
             var scope = recorder.BeginCoalescingScope();
             workspace.AddModel(new DummyModel(1, 10));
             workspace.AddModel(new DummyModel(2, 20));
@@ -798,8 +809,137 @@ namespace Dynamo.Tests
 
         [Test]
         [Category("UnitTests")]
+        public void WhenPersonEditsInsideCoalescingScopeThenBatchIsSplitAroundTheEdit()
+        {
+            workspace.IsAIEditInProgress = true;
+
+            using (recorder.BeginCoalescingScope())
+            {
+                workspace.AddModel(new DummyModel(1, 10));
+                workspace.AddModel(new DummyModel(2, 20));
+
+                workspace.IsAIEditInProgress = false;
+                workspace.AddModel(new DummyModel(3, 30));
+                Assert.AreEqual(true, recorder.IsCoalescingScopeOpen);
+
+                workspace.IsAIEditInProgress = true;
+                workspace.AddModel(new DummyModel(4, 40));
+                workspace.AddModel(new DummyModel(5, 50));
+            }
+
+            recorder.Undo();
+            Assert.IsNull(workspace.GetModel(4));
+            Assert.IsNull(workspace.GetModel(5));
+            Assert.IsNotNull(workspace.GetModel(3));
+
+            recorder.Undo();
+            Assert.IsNull(workspace.GetModel(3));
+            Assert.IsNotNull(workspace.GetModel(1));
+
+            recorder.Undo();
+            Assert.IsNull(workspace.GetModel(1));
+            Assert.IsNull(workspace.GetModel(2));
+            Assert.AreEqual(false, recorder.CanUndo);
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenPersonUndoesInsideCoalescingScopeThenScopeStaysOpenAndLaterEditsAreOneStep()
+        {
+            workspace.IsAIEditInProgress = true;
+
+            using (recorder.BeginCoalescingScope())
+            {
+                workspace.AddModel(new DummyModel(1, 10));
+                workspace.AddModel(new DummyModel(2, 20));
+
+                workspace.IsAIEditInProgress = false;
+                recorder.Undo();
+
+                Assert.AreEqual(true, recorder.IsCoalescingScopeOpen);
+                Assert.IsNull(workspace.GetModel(1));
+                Assert.IsNull(workspace.GetModel(2));
+
+                workspace.IsAIEditInProgress = true;
+                workspace.AddModel(new DummyModel(3, 30));
+                workspace.AddModel(new DummyModel(4, 40));
+            }
+
+            recorder.Undo();
+            Assert.IsNull(workspace.GetModel(3));
+            Assert.IsNull(workspace.GetModel(4));
+            Assert.AreEqual(false, recorder.CanUndo);
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenPersonRedoesInsideCoalescingScopeThenRedoneStepStaysSeparate()
+        {
+            workspace.IsAIEditInProgress = true;
+
+            using (recorder.BeginCoalescingScope())
+            {
+                workspace.AddModel(new DummyModel(1, 10));
+
+                workspace.IsAIEditInProgress = false;
+                recorder.Undo();
+                recorder.Redo();
+                Assert.IsNotNull(workspace.GetModel(1));
+
+                workspace.IsAIEditInProgress = true;
+                workspace.AddModel(new DummyModel(2, 20));
+                workspace.AddModel(new DummyModel(3, 30));
+            }
+
+            recorder.Undo();
+            Assert.IsNull(workspace.GetModel(2));
+            Assert.IsNull(workspace.GetModel(3));
+            Assert.IsNotNull(workspace.GetModel(1));
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenPersonOnlyChangesSelectionInsideCoalescingScopeThenScopeStaysOpen()
+        {
+            workspace.IsAIEditInProgress = true;
+
+            workspace.AddModel(new DummyModel(1, 10));
+
+            using (recorder.BeginCoalescingScope())
+            {
+                workspace.AddModel(new DummyModel(2, 20));
+
+                workspace.IsAIEditInProgress = false;
+                using (recorder.BeginActionGroup())
+                {
+                    recorder.RecordModificationForUndo(workspace.GetModel(1), markAsModified: false);
+                }
+
+                Assert.AreEqual(true, recorder.IsCoalescingScopeOpen);
+            }
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenEditsInsideCoalescingScopeAreNotAIEditsThenEachIsItsOwnUndoStep()
+        {
+            using (recorder.BeginCoalescingScope())
+            {
+                workspace.AddModel(new DummyModel(1, 10));
+                workspace.AddModel(new DummyModel(2, 20));
+            }
+
+            recorder.Undo();
+            Assert.IsNull(workspace.GetModel(2));
+            Assert.IsNotNull(workspace.GetModel(1));
+        }
+
+        [Test]
+        [Category("UnitTests")]
         public void WhenEmptyCoalescingScopeIsClosedThenNoUndoStepIsAdded()
         {
+            workspace.IsAIEditInProgress = true;
+
             Assert.AreEqual(false, recorder.CanUndo);
 
             using (recorder.BeginCoalescingScope())
@@ -813,6 +953,8 @@ namespace Dynamo.Tests
         [Category("UnitTests")]
         public void WhenNothingRecordedInCoalescingScopeThenUndoStackIsUntouched()
         {
+            workspace.IsAIEditInProgress = true;
+
             workspace.AddModel(new DummyModel(1, 10));
 
             using (recorder.BeginCoalescingScope())
@@ -831,6 +973,8 @@ namespace Dynamo.Tests
         [Category("UnitTests")]
         public void WhenCoalescingScopesAreNestedThenOnlyTheOutermostOneMerges()
         {
+            workspace.IsAIEditInProgress = true;
+
             using (recorder.BeginCoalescingScope())
             {
                 using (recorder.BeginCoalescingScope())
@@ -855,6 +999,8 @@ namespace Dynamo.Tests
         [Category("UnitTests")]
         public void WhenCoalescedActionGroupIsUndoneThenRedoReappliesTheWholeBatch()
         {
+            workspace.IsAIEditInProgress = true;
+
             using (recorder.BeginCoalescingScope())
             {
                 workspace.AddModel(new DummyModel(1, 10));
@@ -881,6 +1027,8 @@ namespace Dynamo.Tests
         [Category("UnitTests")]
         public void WhenModelCreatedThenModifiedInCoalescingScopeThenRedoRecreatesItModified()
         {
+            workspace.IsAIEditInProgress = true;
+
             using (recorder.BeginCoalescingScope())
             {
                 workspace.AddModel(new DummyModel(1, 10));
@@ -905,6 +1053,8 @@ namespace Dynamo.Tests
         [Category("UnitTests")]
         public void WhenModelCreatedThenModifiedInCoalescingScopeThenUndoAfterRedoRemovesIt()
         {
+            workspace.IsAIEditInProgress = true;
+
             using (recorder.BeginCoalescingScope())
             {
                 workspace.AddModel(new DummyModel(1, 10));
@@ -930,6 +1080,8 @@ namespace Dynamo.Tests
         [Category("UnitTests")]
         public void WhenModelCreatedThenModifiedInCoalescingScopeThenRedoKeepsCreationOrder()
         {
+            workspace.IsAIEditInProgress = true;
+
             using (recorder.BeginCoalescingScope())
             {
                 workspace.AddModel(new DummyModel(1, 10));
@@ -951,6 +1103,8 @@ namespace Dynamo.Tests
         [Category("UnitTests")]
         public void WhenModelCreatedThenDeletedInCoalescingScopeThenRedoDoesNotRecreateIt()
         {
+            workspace.IsAIEditInProgress = true;
+
             using (recorder.BeginCoalescingScope())
             {
                 workspace.AddModel(new DummyModel(1, 10));

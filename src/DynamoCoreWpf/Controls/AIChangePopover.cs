@@ -229,7 +229,8 @@ namespace Dynamo.UI.Controls
         /// <param name="change">The change to show.</param>
         /// <param name="canUndo">Whether undo would revert just the turn that made the change.</param>
         /// <param name="hasNext">Whether the turn changed another input to move on to.</param>
-        internal void Show(string title, string inputName, AIInputChange change, bool canUndo, bool hasNext)
+        /// <param name="turnWasSplit">Whether a person's edit split the turn across undo steps.</param>
+        internal void Show(string title, string inputName, AIInputChange change, bool canUndo, bool hasNext, bool turnWasSplit = false)
         {
             closeTimer.Stop();
 
@@ -241,7 +242,7 @@ namespace Dynamo.UI.Controls
             // Only a real old value is struck through; "None" is not a value that was replaced
             BeforeText.TextDecorations = change.Before == null ? null : TextDecorations.Strikethrough;
 
-            UpdateActions(canUndo, hasNext);
+            UpdateActions(canUndo, hasNext, turnWasSplit);
 
             popup.IsOpen = true;
         }
@@ -252,10 +253,15 @@ namespace Dynamo.UI.Controls
         /// </summary>
         /// <param name="canUndo">Whether undo would revert just the turn that made the change.</param>
         /// <param name="hasNext">Whether the turn changed another input to move on to.</param>
-        internal void UpdateActions(bool canUndo, bool hasNext)
+        /// <param name="turnWasSplit">Whether a person's edit split the turn across undo steps.</param>
+        internal void UpdateActions(bool canUndo, bool hasNext, bool turnWasSplit = false)
         {
+            var unavailableReason = turnWasSplit
+                ? Resources.AIChangePopoverUndoSplitTurn
+                : Resources.AIChangePopoverUndoUnavailable;
+
             UndoButton.IsEnabled = canUndo;
-            UndoButton.ToolTip = canUndo ? Resources.AIChangePopoverUndoToolTip : Resources.AIChangePopoverUndoUnavailable;
+            UndoButton.ToolTip = canUndo ? Resources.AIChangePopoverUndoToolTip : unavailableReason;
             NextButton.IsEnabled = hasNext;
         }
 

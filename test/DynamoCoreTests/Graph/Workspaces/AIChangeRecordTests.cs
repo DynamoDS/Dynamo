@@ -1241,6 +1241,137 @@ namespace Dynamo.Tests
             Assert.IsFalse(Workspace.CanUndoAITurn(TurnA), "The undo step on top is the earlier edit.");
         }
 
+        [Test]
+        [Category("UnitTests")]
+        public void ManualEditInsideOpenUndoGroupSplitsTheAIsEditsAroundIt()
+        {
+            var node = (DoubleInput)AddNumberNode();
+            var other = (DoubleInput)AddNumberNode();
+            SetValue(node, "1");
+            SetValue(other, "1");
+
+            using (Workspace.BeginUndoActionGroup())
+            {
+                using (Workspace.BeginAIEdit())
+                {
+                    SetValue(node, "2");
+                    SetValue(node, "3");
+                    Workspace.RecordAINodeChange(node.GUID, AIChangeKind.Modified, TurnA, "Value", "1", "3");
+                }
+
+                SetValue(other, "5");
+                Assert.IsTrue(Workspace.IsUndoActionGroupOpen, "The person's edit leaves the AI group open.");
+
+                using (Workspace.BeginAIEdit())
+                {
+                    SetValue(node, "4");
+                    SetValue(node, "6");
+                    Workspace.RecordAINodeChange(node.GUID, AIChangeKind.Modified, TurnA, "Value", "3", "6");
+                }
+            }
+
+            Assert.IsFalse(Workspace.CanUndoAITurn(TurnA), "A split turn is not one undo step.");
+            Assert.IsTrue(Workspace.IsAITurnSplit(TurnA));
+
+            Undo();
+            Assert.AreEqual("3", node.Value, "The AI's edits after the person's edit are one step.");
+            Assert.AreEqual("5", other.Value);
+
+            Undo();
+            Assert.AreEqual("1", other.Value, "The person's edit is its own step.");
+            Assert.AreEqual("3", node.Value);
+
+            Undo();
+            Assert.AreEqual("1", node.Value, "The AI's edits before the person's edit are one step.");
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void NodePlacedWhileUndoGroupIsStillOpenIsUndoneOnItsOwn()
+        {
+            var node = (DoubleInput)AddNumberNode();
+            SetValue(node, "1");
+
+            var group = Workspace.BeginUndoActionGroup();
+            using (Workspace.BeginAIEdit())
+            {
+                SetValue(node, "2");
+                SetValue(node, "3");
+            }
+
+            // The Assistant is stopped without closing its group, and the person places a node
+            var placed = new DoubleInput();
+            CurrentDynamoModel.ExecuteCommand(new DynamoModel.CreateNodeCommand(placed, 0, 0, false, false));
+            Assert.IsTrue(Workspace.Nodes.Contains(placed));
+
+            Assert.IsTrue(Workspace.IsUndoActionGroupOpen);
+            Assert.IsTrue(Workspace.CanUndo);
+
+            Undo();
+
+            Assert.IsFalse(Workspace.Nodes.Contains(placed), "The placed node is undone.");
+            Assert.AreEqual("3", node.Value, "The AI's edits are not undone with it.");
+            Assert.IsTrue(Workspace.IsUndoActionGroupOpen);
+
+            Undo();
+            Assert.AreEqual("1", node.Value, "The AI's edits are one undo step.");
+
+            Assert.DoesNotThrow(() => group.Dispose());
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void TurnRecordedOnlyAfterThePersonsEditIsStillSplit()
+        {
+            var node = (DoubleInput)AddNumberNode();
+            var other = (DoubleInput)AddNumberNode();
+
+            using (Workspace.BeginUndoActionGroup())
+            {
+                using (Workspace.BeginAIEdit())
+                {
+                    SetValue(node, "2");
+                }
+
+                SetValue(other, "5");
+
+                using (Workspace.BeginAIEdit())
+                {
+                    SetValue(node, "3");
+                    Workspace.RecordAINodeChange(node.GUID, AIChangeKind.Modified, TurnA, "Value", "0", "3");
+                }
+            }
+
+            Assert.IsFalse(Workspace.CanUndoAITurn(TurnA), "Undo would revert only the part after the person's edit.");
+            Assert.IsTrue(Workspace.IsAITurnSplit(TurnA));
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void UndoIsAvailableWhileUndoGroupIsOpenOnceAIEditEnds()
+        {
+            var node = (DoubleInput)AddNumberNode();
+            SetValue(node, "1");
+
+            var group = Workspace.BeginUndoActionGroup();
+            using (Workspace.BeginAIEdit())
+            {
+                SetValue(node, "2");
+                Assert.IsFalse(Workspace.CanUndo, "Undo waits for the AI edit in progress.");
+            }
+
+            Assert.IsTrue(Workspace.CanUndo);
+
+            Undo();
+
+            Assert.AreEqual("1", node.Value);
+            Assert.IsTrue(Workspace.IsUndoActionGroupOpen);
+
+            group.Dispose();
+            Assert.IsFalse(Workspace.IsUndoActionGroupOpen);
+            Assert.DoesNotThrow(() => group.Dispose());
+        }
+
         #endregion
     }
 }
