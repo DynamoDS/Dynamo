@@ -13,7 +13,9 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Linq;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
@@ -141,7 +143,7 @@ namespace Dynamo.Controls
         private AnimationClock aiHaloClock;
         private AIHaloGlow aiHaloClockGlow;
         private int aiHaloClockVersion;
-        private Grid aiBadge;
+        private Button aiBadge;
         private TextBlock aiBadgeToolTipText;
         private ItemsControl outputPortControl;
         private Button optionsButton;
@@ -1807,6 +1809,8 @@ namespace Dynamo.Controls
             }
 
             aiBadgeToolTipText.Text = ViewModel.AIBadgeToolTip;
+            // Narrator does not read the tooltip popup. It reads this name because the badge is a button.
+            AutomationProperties.SetName(aiBadge, ViewModel.AIBadgeToolTip);
             aiBadge.Visibility = Visibility.Visible;
         }
 
@@ -1878,7 +1882,7 @@ namespace Dynamo.Controls
             e.Handled = true;
         }
 
-        private static Grid CreateAIBadge(out TextBlock toolTipText)
+        private static Button CreateAIBadge(out TextBlock toolTipText)
         {
             var image = new Image
             {
@@ -1897,7 +1901,10 @@ namespace Dynamo.Controls
                 Converter = zoomToInverseVisibilityCollapsedConverter
             });
 
-            var badge = new Grid
+            // Narrator reads buttons and skips a plain grid. The template is only the sparkle,
+            // so this does not look like a button.
+            var presenter = new FrameworkElementFactory(typeof(ContentPresenter));
+            var badge = new AIBadgeButton
             {
                 Name = "aiBadge",
                 Width = AIBadgeSize,
@@ -1905,10 +1912,22 @@ namespace Dynamo.Controls
                 HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(0, -AIBadgeOffset, -AIBadgeOffset, 0),
-                // Takes the pointer and keyboard focus for its tooltip
-                Focusable = true
+                Focusable = true,
+                IsTabStop = true,
+                FocusVisualStyle = null,
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                Padding = new Thickness(0),
+                OverridesDefaultStyle = true,
+                Template = new ControlTemplate(typeof(AIBadgeButton)) { VisualTree = presenter },
+                Content = image
             };
-            badge.Children.Add(image);
+            // The window moves a plain Tab between sparkles and then lets it leave. Ctrl+Tab and
+            // Alt+Tab are not taken. Escape leaves this sparkle for the canvas.
+            badge.PreviewKeyDown += OnAIBadgePreviewKeyDown;
+            // Narrator does not read this button's name when focus moves inside the graph.
+            // The notification is the one sentence it speaks.
+            badge.GotKeyboardFocus += OnAIBadgeGotKeyboardFocus;
 
             // Clicks bubble to the node, which selects it. Most of the badge sits outside the
             // node's bounds, so mark it as a drag handle: pressing it then drags the node instead
@@ -1958,6 +1977,60 @@ namespace Dynamo.Controls
             var template = new ControlTemplate(typeof(ToolTip)) { VisualTree = border };
             template.Seal();
             return template;
+        }
+
+        private static void OnAIBadgePreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            // Plain Tab, Ctrl+Tab, and Alt+Tab are not taken here. The window walks plain Tab
+            // across the sparkles and then lets it leave. Escape returns to the canvas.
+            if (e.Key != Key.Escape || Keyboard.Modifiers != System.Windows.Input.ModifierKeys.None)
+            {
+                return;
+            }
+
+            var workspace = WorkspaceOf(sender as DependencyObject);
+            if (workspace == null)
+            {
+                return;
+            }
+
+            Keyboard.Focus(workspace);
+            e.Handled = true;
+        }
+
+        private static void OnAIBadgeGotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+        {
+            if (!ReferenceEquals(e.OriginalSource, sender))
+            {
+                return;
+            }
+
+            var badge = (UIElement)sender;
+            AccessibleAnnouncement.Speak(badge, AutomationProperties.GetName(badge));
+        }
+
+        private static WorkspaceView WorkspaceOf(DependencyObject element)
+        {
+            for (var current = element; current != null; current = VisualTreeHelper.GetParent(current) ?? LogicalTreeHelper.GetParent(current))
+            {
+                if (current is WorkspaceView workspace)
+                {
+                    return workspace;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// The sparkle. Narrator announces a button's name and says nothing for a grid.
+        /// The press is left unhandled so the canvas can still drag the node from the badge.
+        /// </summary>
+        private sealed class AIBadgeButton : Button
+        {
+            protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+            {
+            }
         }
 
         private void NodeModel_ConnectorAdded(Graph.Connectors.ConnectorModel obj)
