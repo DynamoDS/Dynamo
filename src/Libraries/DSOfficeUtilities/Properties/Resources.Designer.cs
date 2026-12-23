@@ -97,6 +97,15 @@ namespace DSOffice.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The file &apos;{0}&apos; is open in another program (probably Excel). Close it and run the graph again..
+        /// </summary>
+        internal static string WorkbookLockedByAnotherProcess {
+            get {
+                return ResourceManager.GetString("WorkbookLockedByAnotherProcess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to A workbook was not found in the provided path..
         /// </summary>
         internal static string WorkbookNotFound {

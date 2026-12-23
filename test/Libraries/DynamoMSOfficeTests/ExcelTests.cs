@@ -3,6 +3,7 @@ using DSOffice;
 using Dynamo.Configuration;
 using Dynamo.Graph.Connectors;
 using Dynamo.Graph.Nodes;
+using Dynamo.Graph.Nodes.ZeroTouch;
 using NUnit.Framework;
 using ProtoCore.DSASM;
 using ProtoCore.Mirror;
@@ -1363,6 +1364,329 @@ namespace Dynamo.Tests
             var data2 = new object[] { new object[] { 1 }, new object[] { 2 }, new object[] { 3 }, new object[] { null }, new object[] { 6 } };
             AssertPreviewValue(watch.GUID.ToString(), data2);
         }     
+        #endregion
+
+        #region DYN-9106: friendly locked-file message and showOpenLink
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenExportFileIsLockedThenFriendlyErrorNamesTheFile()
+        {
+            // Arrange
+            var filePath = GetNewFileNameOnTempPath(".xlsx");
+            object[][] data = [[1, 2], [3, 4]];
+            Data.OpenXMLExportExcel(filePath, "Sheet1", data);
+
+            // Act - hold an exclusive lock, the same way Excel does when the file is open
+            IOException ex;
+            using (new FileStream(filePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                ex = Assert.Throws<IOException>(() => Data.OpenXMLExportExcel(filePath, "Sheet1", data));
+            }
+
+            // Assert - the message names the file; the system error is kept as inner exception
+            Assert.That(ex.Message, Does.Contain(filePath));
+            Assert.IsInstanceOf<IOException>(ex.InnerException);
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenImportFileIsLockedThenFriendlyErrorNamesTheFile()
+        {
+            // Arrange
+            var filePath = GetNewFileNameOnTempPath(".xlsx");
+            object[][] data = [[1, 2], [3, 4]];
+            Data.OpenXMLExportExcel(filePath, "Sheet1", data);
+
+            // Act - hold an exclusive lock, the same way Excel does when the file is open
+            IOException ex;
+            using (new FileStream(filePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                ex = Assert.Throws<IOException>(() => Data.OpenXMLImportExcel(filePath, "Sheet1"));
+            }
+
+            // Assert - the message names the file; the system error is kept as inner exception
+            Assert.That(ex.Message, Does.Contain(filePath));
+            Assert.IsInstanceOf<IOException>(ex.InnerException);
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenIOExceptionIsASharingViolationThenFileIsTreatedAsLocked()
+        {
+            // Arrange - Windows error 32 (sharing violation), wrapped the way a library may wrap it
+            var sharingViolation = new IOException("in use", unchecked((int)0x80070020));
+            var wrapped = new Exception("wrapper", sharingViolation);
+
+            // Act
+            var isLocked = OpenXmlHelper.IsFileLockedException(wrapped);
+
+            // Assert
+            Assert.IsTrue(isLocked);
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenIOExceptionHasAnotherCauseThenFileIsNotTreatedAsLocked()
+        {
+            // Arrange - Windows error 112 (disk full)
+            var diskFull = new IOException("disk full", unchecked((int)0x80070070));
+
+            // Act
+            var isLocked = OpenXmlHelper.IsFileLockedException(diskFull);
+
+            // Assert
+            Assert.IsFalse(isLocked);
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenShowOpenLinkIsNotSetThenItDefaultsToFalse()
+        {
+            // Arrange
+            var method = typeof(Data).GetMethods()
+                .Single(m => m.Name == nameof(Data.OpenXMLExportExcel) && m.GetParameters().Any(p => p.Name == "showOpenLink"));
+
+            // Act
+            var showOpenLinkParameter = method.GetParameters().Single(p => p.Name == "showOpenLink");
+
+            // Assert - existing graphs and scripts must never start showing notices unexpectedly
+            Assert.IsTrue(showOpenLinkParameter.HasDefaultValue);
+            Assert.AreEqual(false, showOpenLinkParameter.DefaultValue);
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenShowOpenLinkIsOnThenSavedFileIsReported()
+        {
+            // Arrange
+            var filePath = GetNewFileNameOnTempPath(".xlsx");
+            object[][] data = [[1, 2]];
+            ViewModel.Model.TakeSavedFilesFromCurrentRun();
+
+            // Act
+            Data.OpenXMLExportExcel(filePath, "Sheet1", data, showOpenLink: true);
+            var reported = ViewModel.Model.TakeSavedFilesFromCurrentRun();
+
+            // Assert
+            CollectionAssert.AreEqual(new[] { Path.GetFullPath(filePath) }, reported);
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenShowOpenLinkIsOffThenNoFileIsReported()
+        {
+            // Arrange
+            var filePath = GetNewFileNameOnTempPath(".xlsx");
+            object[][] data = [[1, 2]];
+            ViewModel.Model.TakeSavedFilesFromCurrentRun();
+
+            // Act
+            Data.OpenXMLExportExcel(filePath, "Sheet1", data, showOpenLink: false);
+            var reported = ViewModel.Model.TakeSavedFilesFromCurrentRun();
+
+            // Assert
+            Assert.AreEqual(0, reported.Count);
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenExportFileIsLockedThenNoFileIsReported()
+        {
+            // Arrange
+            var filePath = GetNewFileNameOnTempPath(".xlsx");
+            object[][] data = [[1, 2]];
+            Data.OpenXMLExportExcel(filePath, "Sheet1", data);
+            ViewModel.Model.TakeSavedFilesFromCurrentRun();
+
+            // Act - the write fails because the file is locked
+            using (new FileStream(filePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                Assert.Throws<IOException>(() => Data.OpenXMLExportExcel(filePath, "Sheet1", data, showOpenLink: true));
+            }
+            var reported = ViewModel.Model.TakeSavedFilesFromCurrentRun();
+
+            // Assert - a file that was not saved must not be offered in the notice
+            Assert.AreEqual(0, reported.Count);
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenFilePathIsRelativeThenFullPathIsReported()
+        {
+            // Arrange
+            var folder = Path.GetDirectoryName(GetNewFileNameOnTempPath(".xlsx"));
+            var fileName = Guid.NewGuid() + ".xlsx";
+            object[][] data = [[1, 2]];
+            var originalDirectory = Environment.CurrentDirectory;
+            ViewModel.Model.TakeSavedFilesFromCurrentRun();
+            IReadOnlyList<string> reported;
+
+            // Act
+            try
+            {
+                Environment.CurrentDirectory = folder;
+                Data.OpenXMLExportExcel(fileName, "Sheet1", data, showOpenLink: true);
+                reported = ViewModel.Model.TakeSavedFilesFromCurrentRun();
+            }
+            finally
+            {
+                Environment.CurrentDirectory = originalDirectory;
+            }
+
+            // Assert
+            CollectionAssert.AreEqual(new[] { Path.GetFullPath(Path.Combine(folder, fileName)) }, reported);
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenGraphWithShowOpenLinkRunsThenSavedFilesNotificationIsRaisedOnce()
+        {
+            // Arrange
+            var filePath = GetNewFileNameOnTempPath(".xlsx");
+            var notifications = new List<IReadOnlyList<string>>();
+            Action<IReadOnlyList<string>> onNotification = files => notifications.Add(files);
+            var codeBlock = new CodeBlockNodeModel(ViewModel.Model.LibraryServices);
+            ViewModel.Model.ExecuteCommand(new Dynamo.Models.DynamoModel.CreateNodeCommand(codeBlock, 0, 0, true, false));
+            var code = string.Format(
+                "DSOffice.Data.OpenXMLExportExcel(\"{0}\", \"Sheet1\", [[1, 2]], 0, 0, false, false, true);",
+                filePath.Replace("\\", "/"));
+            ViewModel.Model.RequestSavedFilesNotification += onNotification;
+
+            // Act
+            try
+            {
+                ViewModel.Model.ExecuteCommand(new Dynamo.Models.DynamoModel.UpdateModelValueCommand(Guid.Empty, codeBlock.GUID, "Code", code));
+                ViewModel.HomeSpace.Run();
+            }
+            finally
+            {
+                ViewModel.Model.RequestSavedFilesNotification -= onNotification;
+            }
+
+            // Assert - one notice for the run, listing the saved file
+            Assert.AreEqual(1, notifications.Count);
+            CollectionAssert.AreEqual(new[] { Path.GetFullPath(filePath) }, notifications[0]);
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenGraphWasSavedBeforeShowOpenLinkExistedThenNodeLoadsWithConnectionsKept()
+        {
+            // Arrange - this graph was saved when OpenXMLExportExcel had 7 inputs
+            string openPath = Path.Combine(TestDirectory, @"core\excel\WriteNonExistingSheet_OpenXml.dyn");
+
+            // Act
+            ViewModel.OpenCommand.Execute(openPath);
+            var node = ViewModel.Model.CurrentWorkspace.NodeFromWorkspace("2a3b385d-b3ea-4ac6-820c-62e06ef18fa4");
+
+            // Assert - loaded as the real node (not an unresolved placeholder) with the new input added
+            Assert.IsInstanceOf<DSFunction>(node);
+            Assert.AreEqual(8, node.InPorts.Count);
+            Assert.AreEqual("showOpenLink", node.InPorts.Last().Name);
+            // Count real wires only: IsConnected is also true for unwired inputs that use a default value
+            Assert.AreEqual(3, node.InPorts.Count(p => p.Connectors.Any()));
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenCompiledCodeUsesTheSevenParameterSignatureThenItStillExists()
+        {
+            // Arrange - the signature that packages compiled against earlier Dynamo versions call
+            var parameterTypes = new[] { typeof(string), typeof(string), typeof(object[][]), typeof(int), typeof(int), typeof(bool), typeof(bool) };
+
+            // Act
+            var method = typeof(Data).GetMethod(nameof(Data.OpenXMLExportExcel), parameterTypes);
+
+            // Assert - it exists for binary compatibility, but is kept out of Dynamo
+            Assert.IsNotNull(method);
+            Assert.IsTrue(method.IsDefined(typeof(Autodesk.DesignScript.Runtime.SupressImportIntoVMAttribute), false));
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenSevenParameterSignatureIsCalledThenDataIsWrittenWithoutReportingTheFile()
+        {
+            // Arrange
+            var filePath = GetNewFileNameOnTempPath(".xlsx");
+            object[][] data = [[1, 2]];
+            ViewModel.Model.TakeSavedFilesFromCurrentRun();
+
+            // Act - all seven arguments, so this binds to the compatibility overload
+            var result = Data.OpenXMLExportExcel(filePath, "Sheet1", data, 0, 0, false, false);
+
+            // Assert - it forwards with showOpenLink off
+            Assert.IsTrue(result);
+            Assert.AreEqual(0, ViewModel.Model.TakeSavedFilesFromCurrentRun().Count);
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenLibraryIsLoadedThenOpenXMLExportExcelIsNotTreatedAsOverloaded()
+        {
+            // Arrange - an imported second overload would change the node's icon name and library entry
+            var signature = "DSOffice.Data.OpenXMLExportExcel@string,string,var[][],int,int,bool,bool,bool";
+
+            // Act
+            var descriptor = ViewModel.Model.LibraryServices.GetFunctionDescriptor(signature);
+
+            // Assert
+            Assert.IsNotNull(descriptor);
+            Assert.IsFalse(descriptor.IsOverloaded);
+        }
+
+        [TestCase(".bat")]
+        [TestCase(".hta")]
+        [TestCase(".lnk")]
+        [TestCase(".xls")]
+        [Category("UnitTests")]
+        public void WhenSavedFileIsNotAWorkbookThenItIsNotReported(string extension)
+        {
+            // Arrange
+            var filePath = GetNewFileNameOnTempPath(extension);
+            object[][] data = [[1, 2]];
+            ViewModel.Model.TakeSavedFilesFromCurrentRun();
+
+            // Act
+            var result = Data.OpenXMLExportExcel(filePath, "Sheet1", data, showOpenLink: true);
+            var reported = ViewModel.Model.TakeSavedFilesFromCurrentRun();
+
+            // Assert - the data is written, but the file is never offered as a link
+            Assert.IsTrue(result);
+            Assert.AreEqual(0, reported.Count);
+        }
+
+        [TestCase(@"C:\Output\report.xlsx")]
+        [TestCase(@"C:\Output\report.xlsm")]
+        [TestCase(@"C:\Output\report.xltx")]
+        [TestCase(@"C:\Output\report.xltm")]
+        [TestCase(@"C:\Output\REPORT.XLSX")]
+        [Category("UnitTests")]
+        public void WhenPathIsAnExcelWorkbookThenItCanBeOffered(string fullPath)
+        {
+            // Act
+            var canBeOffered = OpenXmlHelper.IsOpenableWorkbook(fullPath);
+
+            // Assert
+            Assert.IsTrue(canBeOffered);
+        }
+
+        [TestCase(@"C:\Output\evil.bat:hidden.xlsx")]
+        [TestCase(@"C:\Output\report.xlsx.bat")]
+        [TestCase(@"C:\Output\report.xls")]
+        [TestCase(@"C:\Output\report")]
+        [Category("UnitTests")]
+        public void WhenPathOnlyLooksLikeAWorkbookThenItIsNotOffered(string fullPath)
+        {
+            // Act
+            var canBeOffered = OpenXmlHelper.IsOpenableWorkbook(fullPath);
+
+            // Assert
+            Assert.IsFalse(canBeOffered);
+        }
+
+
+
         #endregion
     }
 

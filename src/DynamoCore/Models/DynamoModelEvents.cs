@@ -358,6 +358,8 @@ namespace Dynamo.Models
         /// <param name="e">The event data</param>
         public virtual void OnEvaluationCompleted(object sender, EvaluationCompletedEventArgs e)
         {
+            var savedFilesGeneration = SavedFilesResetGeneration;
+
             if (!e.EvaluationSucceeded)
             {
                 // Record the failure before handing the dialog off to the dispatcher. When a UI
@@ -374,6 +376,18 @@ namespace Dynamo.Models
 
             if (EvaluationCompleted != null)
                 EvaluationCompleted(sender, e);
+
+            var savedFiles = TakeSavedFilesFromCurrentRun();
+            if (savedFiles.Count > 0)
+            {
+                OnRequestDispatcherBeginInvoke(() =>
+                {
+                    if (savedFilesGeneration == SavedFilesResetGeneration)
+                    {
+                        OnRequestSavedFilesNotification(savedFiles);
+                    }
+                });
+            }
         }
 
         /// <summary>
@@ -580,6 +594,17 @@ namespace Dynamo.Models
             {
                 RequestNotification(notification, stayOpen);
             }
+        }
+
+        /// <summary>
+        /// This event is used to ask the DynamoViewModel to show a notice with links
+        /// to files that nodes saved during a graph run. The argument is the list
+        /// of full file paths, in the order they were saved.
+        /// </summary>
+        internal event Action<IReadOnlyList<string>> RequestSavedFilesNotification;
+        internal void OnRequestSavedFilesNotification(IReadOnlyList<string> savedFiles)
+        {
+            RequestSavedFilesNotification?.Invoke(savedFiles);
         }
 
         #endregion

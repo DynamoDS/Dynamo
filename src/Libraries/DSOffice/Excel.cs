@@ -264,6 +264,7 @@ namespace DSOffice
         /// Data is read by row and returned in a series of lists by row.
         /// Rows and columns are zero-indexed; for example, the value in cell A1 will
         /// appear in the data list at [0,0].
+        /// The file must not be open in Excel while this node runs.
         /// </summary>
         /// <param name="filePath">File representing the Excel workbook</param>
         /// <param name="sheetName">Name of the worksheet containing data</param>
@@ -282,6 +283,7 @@ namespace DSOffice
         /// Data is written by row with sublists to be written in successive rows.
         /// Rows and columns are zero-indexed; for example, the value in the data list at [0,0] will
         /// be written to cell A1. Null values and empty lists are written as empty cells.
+        /// The file must not be open in Excel while this node runs.
         /// </summary>
         /// <param name="filePath">File representing the Excel workbook</param>
         /// <param name="sheetName">Name of the worksheet containing data</param>
@@ -290,11 +292,38 @@ namespace DSOffice
         /// <param name="data">Data to write to the spreadsheet</param>
         /// <param name="overWrite"> Toggle to clear spreadsheet before writing</param>
         /// <param name="writeAsString">Toggle to switch between writing cell values as strings</param>
+        /// <param name="showOpenLink">Toggle to show a notice with a link to open the file after the graph runs (.xlsx, .xlsm, .xltx and .xltm files only). Dynamo desktop app only. Off by default.</param>
         /// <search>office,excel,spreadsheet</search>
         /// <returns>Boolean indicating if writing to spreadsheet is successful.</returns>
-        public static bool OpenXMLExportExcel(string filePath, string sheetName, object[][] data, int startRow = 0, int startColumn = 0, bool overWrite = false, bool writeAsString = false)
+        public static bool OpenXMLExportExcel(string filePath, string sheetName, object[][] data, int startRow = 0, int startColumn = 0, bool overWrite = false, bool writeAsString = false, bool showOpenLink = false)
         {
-            return OpenXmlHelper.Write(filePath, sheetName, data, startRow, startColumn, overWrite, writeAsString);
+            var result = OpenXmlHelper.Write(filePath, sheetName, data, startRow, startColumn, overWrite, writeAsString);
+
+            if (result && showOpenLink)
+            {
+                OpenXmlHelper.ReportFileSaved(filePath);
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Write data to a Microsoft Excel spreadsheet by using the Open XML standard.
+        /// Kept so that C# code compiled against earlier versions of Dynamo keeps working.
+        /// It is not imported into Dynamo; graphs use the overload with the showOpenLink input.
+        /// </summary>
+        /// <param name="filePath">File representing the Excel workbook</param>
+        /// <param name="sheetName">Name of the worksheet containing data</param>
+        /// <param name="data">Data to write to the spreadsheet</param>
+        /// <param name="startRow">Start row for writing data. Enter 0 for Row 1, 1 for Row 2, etc.</param>
+        /// <param name="startColumn">Start column for writing data. Enter 0 for Column A, 1 for Column B, etc.</param>
+        /// <param name="overWrite"> Toggle to clear spreadsheet before writing</param>
+        /// <param name="writeAsString">Toggle to switch between writing cell values as strings</param>
+        /// <returns>Boolean indicating if writing to spreadsheet is successful.</returns>
+        [SupressImportIntoVM]
+        public static bool OpenXMLExportExcel(string filePath, string sheetName, object[][] data, int startRow, int startColumn, bool overWrite, bool writeAsString)
+        {
+            return OpenXMLExportExcel(filePath, sheetName, data, startRow, startColumn, overWrite, writeAsString, false);
         }
     }
 }

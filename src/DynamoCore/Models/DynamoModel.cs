@@ -164,6 +164,10 @@ namespace Dynamo.Models
         // Get ProgramData folder path (usually C:\ProgramData)
         static readonly string programDataPath = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
 
+        private readonly System.Threading.Lock savedFilesLock = new System.Threading.Lock();
+        private readonly List<string> savedFilesInCurrentRun = new List<string>();
+        private int savedFilesResetGeneration;
+
         #endregion
 
         #region static properties
@@ -1043,6 +1047,7 @@ namespace Dynamo.Models
 
             LogWarningMessageEvents.LogWarningMessage += LogWarningMessage;
             LogWarningMessageEvents.LogInfoMessage += LogInfoMessage;
+            FileSavedEvents.FileSaved += OnNodeFileSaved;
 
 #pragma warning disable AUTH_SERVICES
             AuthServices.RequestAuthProvider += AuthServicesEvents_AuthProviderRequested;
@@ -1573,6 +1578,7 @@ namespace Dynamo.Models
 
             LogWarningMessageEvents.LogWarningMessage -= LogWarningMessage;
             LogWarningMessageEvents.LogInfoMessage -= LogInfoMessage;
+            FileSavedEvents.FileSaved -= OnNodeFileSaved;
 
 #pragma warning disable AUTH_SERVICES
             AuthServices.RequestAuthProvider -= AuthServicesEvents_AuthProviderRequested;
@@ -2043,6 +2049,51 @@ namespace Dynamo.Models
             EngineController.LiveRunnerRuntimeCore.RuntimeStatus.LogInfo(InfoID.Default, args.message);
         }
 
+        private void OnNodeFileSaved(string filePath)
+        {
+            if (string.IsNullOrEmpty(filePath))
+                return;
+
+            lock (savedFilesLock)
+            {
+                savedFilesInCurrentRun.Add(filePath);
+            }
+        }
+
+        /// <summary>
+        /// Returns the files reported during the graph run that has just finished,
+        /// in the order they were reported, and empties the list for the next run.
+        /// </summary>
+        /// <returns>The reported files, or an empty list if there were none</returns>
+        internal IReadOnlyList<string> TakeSavedFilesFromCurrentRun()
+        {
+            lock (savedFilesLock)
+            {
+                if (savedFilesInCurrentRun.Count == 0)
+                    return Array.Empty<string>();
+
+                var files = savedFilesInCurrentRun.ToArray();
+                savedFilesInCurrentRun.Clear();
+                return files;
+            }
+        }
+
+        /// <summary>
+        /// Number of graph resets so far. Used to discard a saved-files notification
+        /// that was queued for a graph that has since been cleared, closed or replaced.
+        /// </summary>
+        internal int SavedFilesResetGeneration => Volatile.Read(ref savedFilesResetGeneration);
+
+        private void ResetSavedFiles()
+        {
+            lock (savedFilesLock)
+            {
+                savedFilesInCurrentRun.Clear();
+            }
+            Interlocked.Increment(ref savedFilesResetGeneration);
+        }
+
+        
         private bool ShouldLogVersionedInfoMessage(LogWarningMessageEventArgs args)
         {
             //If CurrentWorkspace is null(unexpected state), the info message is silently dropped. A safer default is return true
@@ -3316,6 +3367,7 @@ namespace Dynamo.Models
             {
                 if (workspace is HomeWorkspaceModel)
                 {
+                    ResetSavedFiles();
                     workspace.Dispose();
                 }
                 OnWorkspaceRemoved(workspace);
@@ -3775,6 +3827,11 @@ namespace Dynamo.Models
 
             this.LinterManager?.SetDefaultLinter();
 
+            if (CurrentWorkspace is HomeWorkspaceModel)
+            {
+                ResetSavedFiles();
+            }
+
             OnWorkspaceCleared(CurrentWorkspace);
         }
 
@@ -3933,6 +3990,10 @@ namespace Dynamo.Models
             _workspaces.Add(workspace);
             CheckForXMLDummyNodes(workspace);
             CheckForInvalidInputSymbols(workspace);
+            if (workspace is HomeWorkspaceModel)
+            {
+                ResetSavedFiles();
+            }
             OnWorkspaceAdded(workspace);
         }
 

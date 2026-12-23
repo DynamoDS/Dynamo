@@ -98,4 +98,25 @@ namespace DynamoServices
             LogErrorToDynamoConsole?.Invoke(message);
         }
     }
+
+    /// <summary>
+    /// Lets nodes report files they have saved, so Dynamo can offer links to open them once
+    /// the graph run has finished.
+    /// </summary>
+    internal static class FileSavedEvents
+    {
+        /// <summary>
+        /// Raised when a node has saved a file.
+        /// </summary>
+        internal static event Action<string> FileSaved;
+
+        /// <summary>
+        /// Reports a saved file. Does nothing when no one is listening.
+        /// </summary>
+        /// <param name="filePath">Full path for the saved file</param>
+        internal static void OnFileSaved(string filePath)
+        {
+            FileSaved?.Invoke(filePath);
+        }
+    }
 }

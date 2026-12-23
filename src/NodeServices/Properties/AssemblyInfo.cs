@@ -37,6 +37,7 @@ using System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("DynamoSandbox")]
 [assembly: InternalsVisibleTo("PackageDetailsViewExtension")]
 [assembly: InternalsVisibleTo("DSCoreNodes")]
+[assembly: InternalsVisibleTo("DSOfficeUtilities")]
 [assembly: InternalsVisibleTo("FFITarget")]
 [assembly: InternalsVisibleTo("DynamoPlayer.Extension")]
 [assembly: InternalsVisibleTo("DynamoPlayer.Workflows")]
