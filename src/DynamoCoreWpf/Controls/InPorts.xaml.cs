@@ -758,12 +758,13 @@ namespace Dynamo.UI.Controls
                 viewModel.PortName,
                 change,
                 node.CanUndoAIChange,
+                node.UndoAIChangeToolTip,
                 node.GetNextAIChangedInput(viewModel) != null);
         }
 
         /// <summary>
-        /// Re-checks the open popover's "Undo this change" and "Next change ›", so they do not go
-        /// stale when an edit lands on the undo stack while the popover is open.
+        /// Re-checks the open popover's "Undo this change" and "Next change ›", so they stay in
+        /// step with whether this node's change can still be undone.
         /// </summary>
         private void UpdateAIChangePopoverActions()
         {
@@ -772,6 +773,7 @@ namespace Dynamo.UI.Controls
             var node = viewModel.NodeViewModel;
             aiChangePopover.UpdateActions(
                 node.CanUndoAIChange,
+                node.UndoAIChangeToolTip,
                 node.GetNextAIChangedInput(viewModel) != null);
         }
 
