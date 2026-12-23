@@ -566,9 +566,6 @@ Pas d'inquiétude, vous aurez la possibilité d'enregistrer votre travail.</valu
   <data name="DynamoViewFileMenuSaveAs" xml:space="preserve">
     <value>En_registrer sous...</value>
   </data>
-  <data name="DynamoViewHelpDictionary" xml:space="preserve">
-    <value>Di_ctionnaire Dynamo</value>
-  </data>
   <data name="DynamoViewHelpMenu" xml:space="preserve">
     <value>A_ide</value>
   </data>
@@ -1848,9 +1845,6 @@ Vous souhaitez publier un autre package?</value>
   </data>
   <data name="StartPageDiscussionForum" xml:space="preserve">
     <value>Forum de discussion</value>
-  </data>
-  <data name="StartPageDynamoDictionary" xml:space="preserve">
-    <value>Dictionnaire Dynamo</value>
   </data>
   <data name="StartPageDynamoPrimer" xml:space="preserve">
     <value>Dynamo Primer</value>

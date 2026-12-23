@@ -26,9 +26,9 @@
 <p>Ten komunikat o błędzie wskazuje, że linie na wyjściu węzła PolyCurve nie tworzą krzywej zamkniętej.</p>
 
 <h4>Jak to naprawić</h4>
-<p>Może to być spowodowane tym, że wyjście węzła PolyCurve zawiera wartości null. Przeanalizuj poszczególne listy na wyjściu węzła PolyCurve, aby sprawdzić, czy krzywe łączą się w jedną linię ciągłą. Jednym ze sposobów na to, aby to zrobić, jest ukrycie podglądu geometrii wszystkich węzłów (kliknij prawym przyciskiem myszy węzeł lub zaznaczone węzły, aby ukryć podgląd geometrii), a następnie zastosowanie węzła <a href="https://dictionary.dynamobim.com/2/#/List/Inspect/Action/GetItemAtIndex"><code>List.GetItemAtIndex</code></a> kolejno do każdej listy i sprawdzenie poszczególnych wartości. </p>
+<p>Może to być spowodowane tym, że wyjście węzła PolyCurve zawiera wartości null. Przeanalizuj poszczególne listy na wyjściu węzła PolyCurve, aby sprawdzić, czy krzywe łączą się w jedną linię ciągłą. Jednym ze sposobów na to, aby to zrobić, jest ukrycie podglądu geometrii wszystkich węzłów (kliknij prawym przyciskiem myszy węzeł lub zaznaczone węzły, aby ukryć podgląd geometrii), a następnie zastosowanie węzła <code>List.GetItemAtIndex</code> kolejno do każdej listy i sprawdzenie poszczególnych wartości. </p>
 
-<p>Ten błąd występuje też często w przypadku obwiedni pomieszczeń — spróbuj użyć <a href="https://dictionary.dynamobim.com/2/#/Revit/Elements/Room/Query/CenterBoundary"><code>Room.CenterBoundary</code></a>, aby zamiast tego wyodrębnić krzywe.</p>
+<p>Ten błąd występuje też często w przypadku obwiedni pomieszczeń — spróbuj użyć <code>Room.CenterBoundary</code>, aby zamiast tego wyodrębnić krzywe.</p>
 
 <h4>Więcej informacji</h4>
 <p>Aby dowiedzieć się więcej, sprawdź <a href="https://forum.dynamobim.com/search?q=curve%20join%20produced%20more%20than%20one%20WIRE%20in%20Polycurve"><span>wpisy na forum Dynamobim z frazą „<strong>curve join produced more than one wire in polycurve</strong>”</span></a>.</p>

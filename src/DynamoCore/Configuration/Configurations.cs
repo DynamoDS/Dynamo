@@ -108,11 +108,6 @@ namespace Dynamo.Configuration
         public static string DynamoVideoTutorials = "http://dynamobim.org/learn/#161";
 
         /// <summary>
-        /// Link to Dynamo dictionary
-        /// </summary>
-        public static string DynamoDictionary = "http://dictionary.dynamobim.com/2/";
-
-        /// <summary>
         /// Link to Dynamo primer
         /// </summary>
         public static string DynamoPrimer = "http://primer2.dynamobim.org/";

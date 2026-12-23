@@ -566,9 +566,6 @@ Nebojte se, budete mít možnost uložit svou práci.</value>
   <data name="DynamoViewFileMenuSaveAs" xml:space="preserve">
     <value>Uložit _jako...</value>
   </data>
-  <data name="DynamoViewHelpDictionary" xml:space="preserve">
-    <value>S_lovník aplikace Dynamo</value>
-  </data>
   <data name="DynamoViewHelpMenu" xml:space="preserve">
     <value>_Nápověda</value>
   </data>
@@ -1848,9 +1845,6 @@ Chcete publikovat jiný balíček?</value>
   </data>
   <data name="StartPageDiscussionForum" xml:space="preserve">
     <value>Diskusní fórum</value>
-  </data>
-  <data name="StartPageDynamoDictionary" xml:space="preserve">
-    <value>Slovník aplikace Dynamo</value>
   </data>
   <data name="StartPageDynamoPrimer" xml:space="preserve">
     <value>Dynamo Primer</value>

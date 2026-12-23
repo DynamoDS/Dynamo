@@ -566,9 +566,6 @@
   <data name="DynamoViewFileMenuSaveAs" xml:space="preserve">
     <value>Sa_lva con nome...</value>
   </data>
-  <data name="DynamoViewHelpDictionary" xml:space="preserve">
-    <value>_Dizionario di Dynamo</value>
-  </data>
   <data name="DynamoViewHelpMenu" xml:space="preserve">
     <value>_?</value>
   </data>
@@ -1841,9 +1838,6 @@ Pubblicare un altro pacchetto?</value>
   </data>
   <data name="StartPageDiscussionForum" xml:space="preserve">
     <value>Forum di discussione</value>
-  </data>
-  <data name="StartPageDynamoDictionary" xml:space="preserve">
-    <value>Dizionario di Dynamo</value>
   </data>
   <data name="StartPageDynamoPrimer" xml:space="preserve">
     <value>Dynamo Primer</value>
