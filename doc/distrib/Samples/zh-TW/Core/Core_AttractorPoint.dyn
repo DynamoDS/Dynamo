@@ -1,7 +1,7 @@
 {
   "Uuid": "3c9d0464-8643-5ffe-96e5-ab1769818209",
   "IsCustomNode": false,
-  "Description": "此圖表會建立圓柱格線，大小由牽引點的位置決定。",
+  "Description": "此圖表會建立圓柱格線，大小由牽引點的位置決定。 ",
   "Name": "Core_AttractorPoint",
   "ElementResolver": {
     "ResolutionMap": {}
@@ -821,7 +821,7 @@
       {
         "Id": "8f8edc6215ab4ea690ba3bcec37ed114",
         "Title": "展開清單結構",
-        "DescriptionText": "對點進一步操作不需要複雜的清單結構。請使用 Flatten 只產生一個清單。",
+        "DescriptionText": "對點進一步操作不需要複雜的清單結構。請使用 Flatten 只產生一個清單。 ",
         "IsExpanded": true,
         "WidthAdjustment": 0.0,
         "HeightAdjustment": 0.0,
@@ -1006,7 +1006,7 @@
       },
       {
         "Id": "4c0c97961c39401eb7f8d7f9a5bf7927",
-        "Title": "展開清單，因為不需要列和欄的架構。請比較此節點的輸入與輸出 - N 個清單的結構變更為一個清單。",
+        "Title": "展開清單，因為不需要列和欄的架構。請比較此節點的輸入與輸出 - N 個清單的結構變更為一個清單。 ",
         "DescriptionText": null,
         "IsExpanded": true,
         "WidthAdjustment": 0.0,
@@ -1132,7 +1132,7 @@
       },
       {
         "Id": "a2483042d8c0405eb25c7e09b897f170",
-        "Title": "牽引點\n\n牽引點是影響系統中其他元素特性的參考點 (也稱為元素)。牽引點的運作方式通常類似磁鐵 - 元素越接近牽引點，受牽引點的影響程度越大。\n\n在此範例中，圓柱的高度和直徑由每個圓柱與移動的牽引點之間的距離決定。越靠近牽引點的圓柱越小。\n\n若要視覺化此行為，請移動 Attractor point 輸入的兩個數字滑棒。\n\n牽引點是一種在設計過程中引入回應程度和動態行為的方式。",
+        "Title": "牽引點\n\n牽引點是影響系統中其他元素特性的參考點 (也稱為元素)。牽引點的運作方式通常類似磁鐵 - 元素越接近牽引點，受牽引點的影響程度越大。\n\n在此範例中，圓柱的高度和直徑由每個圓柱與移動的牽引點之間的距離決定。越靠近牽引點的圓柱越小。\n\n若要視覺化此行為，請移動 Attractor point 輸入的兩個數字滑棒。\n\n牽引點是一種在設計過程中引入回應程度和動態行為的方式。 ",
         "DescriptionText": null,
         "IsExpanded": true,
         "WidthAdjustment": 0.0,
@@ -1152,7 +1152,7 @@
       },
       {
         "Id": "faf7d035a0c048a1aefea6d059b2a6cb",
-        "Title": "節點的笛卡兒積交織會將一個清單中的每個項目與其他每個清單中的每個項目結合，產生一個格線狀的清單結構。\n如果與「Point.ByCoordinates」節點的 X 輸入和 Y 輸入搭配使用，結果是一個平面的點格線。如果使用第三個 Z 座標，結果則是一個立方體的點格線。",
+        "Title": "節點的笛卡兒積交織會將一個清單中的每個項目與其他每個清單中的每個項目結合，產生一個格線狀的清單結構。\n如果與「Point.ByCoordinates」節點的 X 輸入和 Y 輸入搭配使用，結果是一個平面的點格線。如果使用第三個 Z 座標，結果則是一個立方體的點格線。 ",
         "DescriptionText": null,
         "IsExpanded": true,
         "WidthAdjustment": 0.0,

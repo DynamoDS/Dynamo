@@ -133,7 +133,7 @@
         {
           "Id": "db511ee72d2940d1b10ad26c47b3e14a",
           "Name": "string",
-          "Description": "Chaîne dans laquelle remplacer des sous-chaînes.\n\nstring ",
+          "Description": "Chaîne dans laquelle remplacer des sous-chaînes.\n\nstring",
           "UsingDefaultValue": false,
           "Level": 2,
           "UseLevels": false,

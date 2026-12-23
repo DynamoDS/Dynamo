@@ -1178,7 +1178,7 @@
       },
       {
         "Id": "d0db3c96e1bd44089ed5bf7b28d3b6ef",
-        "Title": "若要變更您正在使用的清單層級，請按一下清單輸入埠旁邊的箭頭，然後啟用「使用層級」選項。\r\n\r\n在輸入埠先啟用 List@Level 之後，則會選取第二個最內層 (L2) 的清單來使用。",
+        "Title": "若要變更您正在使用的清單層級，請按一下清單輸入埠旁邊的箭頭，然後啟用「使用層級」選項。\r\n\r\n在輸入埠先啟用 List@Level 之後，則會選取第二個最內層 (L2) 的清單來使用。 ",
         "DescriptionText": null,
         "IsExpanded": true,
         "WidthAdjustment": 0.0,

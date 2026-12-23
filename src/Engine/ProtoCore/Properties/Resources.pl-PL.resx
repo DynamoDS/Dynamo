@@ -127,7 +127,7 @@
     <value>Sprawdza, czy wszystkie elementy z określonej listy są tego samego typu</value>
   </data>
   <data name="ChecksIfLengthsAreSameInMultiDimentionalList" xml:space="preserve">
-    <value>Sprawdza, czy każdy z wierszy na liście wielowymiarowej ma taką samą liczbę elementów</value>
+    <value>Sprawdza, czy każdy z wierszy na liście wielowymiarowej ma taką samą liczbę elementów </value>
   </data>
   <data name="ChecksIfListContainsTheElement" xml:space="preserve">
     <value>Sprawdza, czy określony element znajduje się na określonej liście</value>
@@ -862,10 +862,10 @@
     <value>Żądana replikacja przekracza dostępne wymiary szyku. Ten przypadek nie jest jeszcze obsługiwany {0}</value>
   </data>
   <data name="MultipleFunctionsFound" xml:space="preserve">
-    <value>Nie można zdecydować, którą funkcję wykonać. Podaj bardziej szczegółowe informacje o typie. Możliwe funkcje:</value>
+    <value>Nie można zdecydować, którą funkcję wykonać. Podaj bardziej szczegółowe informacje o typie. Możliwe funkcje: </value>
   </data>
   <data name="MultipleGuidesNotSupported" xml:space="preserve">
-    <value>Niestety, funkcja wielu prowadnic na jednym argumencie, które nie są w porządku rosnącym, nie jest jeszcze obsługiwana, zamiast tego należy użyć pętli.</value>
+    <value>Niestety, funkcja wielu prowadnic na jednym argumencie, które nie są w porządku rosnącym, nie jest jeszcze obsługiwana, zamiast tego należy użyć pętli. </value>
   </data>
   <data name="OneDArrayExpected" xml:space="preserve">
     <value>Oba argumenty powinny być typu jednowymiarowy szyk!</value>

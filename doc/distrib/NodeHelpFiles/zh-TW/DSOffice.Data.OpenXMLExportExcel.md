@@ -5,6 +5,6 @@ showOpenLink is an optional input that is off by default. When it is set to true
 
 The file must be closed in Excel when the node runs, because Excel locks files that are open. If the file is still open, the node shows a warning asking you to close it, and the data is not written. In Automatic run mode, the notice appears again after each run that saves a file, so close the file in Excel before you change the graph again.
 ___
-## 範例檔案
+## Example File
 
 ![Data.OpenXMLExportExcel](./DSOffice.Data.OpenXMLExportExcel_img.png)

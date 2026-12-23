@@ -1901,7 +1901,7 @@
     <value>編輯...</value>
   </data>
   <data name="TabFileNameReadOnlyPrefix" xml:space="preserve">
-    <value>[唯讀]</value>
+    <value>[唯讀] </value>
   </data>
   <data name="TermsOfUseAcceptButton" xml:space="preserve">
     <value>我接受</value>
@@ -2079,7 +2079,7 @@
 要解除安裝下列套件: {0}？</value>
   </data>
   <data name="PreviewText" xml:space="preserve">
-    <value> 此功能為預覽版功能！</value>
+    <value> 此功能為預覽版功能！ </value>
   </data>
   <data name="PackageHostDependencyTooltip" xml:space="preserve">
     <value>此套件包含的節點依賴 Dynamo 外部的應用程式。若要完整使用此套件中的節點，您必須安裝這些外部應用程式。</value>
@@ -3957,7 +3957,7 @@
     <value>...and {0} more</value>
   </data>
   <data name="SavedFilesToastOpenAll" xml:space="preserve">
-    <value>開啟全部</value>
+    <value>Open all</value>
   </data>
   <data name="SavedFilesToastFileNotFound" xml:space="preserve">
     <value>Can't find {0}. It may have been moved or deleted.</value>
@@ -4047,10 +4047,10 @@
     <value>在圖元區底部顯示一段 Autodesk Assistant 最新變更的摘要。關閉此選項不會移除已變更節點上的亮顯部分。</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
-    <value>Ask before the Assistant changes Python scripts</value>
+    <value>Assistant 變更 Python 指令碼前先詢問</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
-    <value>Shows the Autodesk Assistant's changes to an existing Python script and writes them only after you click Accept. Turn this off to let the Assistant change Python scripts without asking. You are still asked when a Python editor has unsaved edits.</value>
+    <value>顯示 Autodesk Assistant 對既有 Python 指令碼所做的變更，只有在您按一下「接受」後才會寫入這些變更。關閉此選項可讓 Assistant 變更 Python 指令碼而不詢問。當 Python 編輯器有未儲存的編輯時，系統仍會詢問您。</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">

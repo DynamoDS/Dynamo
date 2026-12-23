@@ -3940,7 +3940,7 @@ Per aprire questo grafico in Dynamo 3.3-3.6.x: installare il pacchetto PythonNet
     <value>...and {0} more</value>
   </data>
   <data name="SavedFilesToastOpenAll" xml:space="preserve">
-    <value>Apri tutto</value>
+    <value>Open all</value>
   </data>
   <data name="SavedFilesToastFileNotFound" xml:space="preserve">
     <value>Can't find {0}. It may have been moved or deleted.</value>
@@ -4030,10 +4030,10 @@ Per aprire questo grafico in Dynamo 3.3-3.6.x: installare il pacchetto PythonNet
     <value>Mostra un riquadro nella parte inferiore dell'area di disegno che riassume le ultime modifiche apportate da Autodesk Assistant. Disattivando questa opzione, l'evidenziazione dei nodi modificati non viene rimossa.</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
-    <value>Ask before the Assistant changes Python scripts</value>
+    <value>Chiedi prima che l'assistente modifichi gli script Python</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
-    <value>Shows the Autodesk Assistant's changes to an existing Python script and writes them only after you click Accept. Turn this off to let the Assistant change Python scripts without asking. You are still asked when a Python editor has unsaved edits.</value>
+    <value>Mostra le modifiche apportate da Autodesk Assistant ad uno script Python esistente e le scrive solo dopo aver fatto clic su Accetta. Disattivare questa opzione per consentire all'assistente di modificare gli script Python senza chiedere. Viene comunque richiesto se un editor Python contiene modifiche non salvate.</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">

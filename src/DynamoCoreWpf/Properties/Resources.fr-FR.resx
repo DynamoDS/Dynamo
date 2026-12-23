@@ -1011,7 +1011,7 @@ Pas d'inquiétude, vous aurez la possibilité d'enregistrer votre travail.</valu
     <value>Packages installés</value>
   </data>
   <data name="InstalledPackagePartialTextMessage" xml:space="preserve">
-    <value>Affichez les packages installés dans le</value>
+    <value>Affichez les packages installés dans le </value>
   </data>
   <data name="InstalledPackagePartialHyperlinkMessage" xml:space="preserve">
     <value>Package Manager</value>
@@ -2800,7 +2800,7 @@ Ce package sera déchargé après le prochain redémarrage de Dynamo.</value>
     <value>Publier un package</value>
   </data>
   <data name="PackageManagerSettingsRunPrefix" xml:space="preserve">
-    <value>Modifiez les paramètres de votre package dans</value>
+    <value>Modifiez les paramètres de votre package dans </value>
   </data>
   <data name="PackageManagerSettingsHyperlink" xml:space="preserve">
     <value>Préférences</value>
@@ -3952,7 +3952,7 @@ Pour ouvrir ce graphique dans Dynamo 3.3–3.6.x: installez le package PythonNet
     <value>...and {0} more</value>
   </data>
   <data name="SavedFilesToastOpenAll" xml:space="preserve">
-    <value>Ouvrir tout</value>
+    <value>Open all</value>
   </data>
   <data name="SavedFilesToastFileNotFound" xml:space="preserve">
     <value>Can't find {0}. It may have been moved or deleted.</value>
@@ -4042,10 +4042,10 @@ Pour ouvrir ce graphique dans Dynamo 3.3–3.6.x: installez le package PythonNet
     <value>Affiche au bas de la zone de dessin une pastille qui récapitule les dernières modifications apportées par Autodesk Assistant. La désactivation de cette option ne supprime pas la mise en surbrillance des noeuds modifiés.</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
-    <value>Ask before the Assistant changes Python scripts</value>
+    <value>Demander avant que l’Assistant ne modifie les scripts Python</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
-    <value>Shows the Autodesk Assistant's changes to an existing Python script and writes them only after you click Accept. Turn this off to let the Assistant change Python scripts without asking. You are still asked when a Python editor has unsaved edits.</value>
+    <value>Affiche les modifications apportées par l’Autodesk Assistant à un script Python existant et les écrit uniquement après avoir cliqué sur Accepter. Désactivez cette option pour permettre à l’Assistant de modifier les scripts Python sans demander confirmation. Vous êtes toujours invité à indiquer qu’un éditeur Python comporte des modifications non enregistrées.</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">

@@ -4996,7 +4996,7 @@
       },
       {
         "Id": "d4aa517eb2da45f58d2ad5e64e2f2d2e",
-        "Title": "导出为 SAT",
+        "Title": "导出为 SAT ",
         "DescriptionText": "将更新的几何图形导出为 SAT 文件。SAT 文件可以导入到 Autocad、Revit 等。",
         "IsExpanded": true,
         "WidthAdjustment": 0.0,

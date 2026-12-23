@@ -5428,7 +5428,7 @@
       },
       {
         "Id": "9414211e76a442b7b13d4daefa5298ab",
-        "Title": "Code Block\n\n在圖元區中按兩下可建立 Code Block。也可以在「Script」>「Editor」品類下的 Library 節點中找到 Code Block。\n\n\nCode Block 可以包含:\n•  數值 (整數和浮點數數字)\n•  字串 (文字)\n•  布林值 (True 或 False)\n•  清單 [0,1,2]\n•  表示式 (a+3)\n•  變數\n\n其他節點可轉換為 Code Block 表示式: 選取一個或多個節點，然後在節點之間的空間按一下右鍵，選取「將節點轉換為程式碼」。這個動作無法反向，亦即無法將 Code Block 自動轉換為節點。\n",
+        "Title": "Code Block\n\n在圖元區中按兩下可建立 Code Block。也可以在「Script」>「Editor」品類下的 Library 節點中找到 Code Block。\n\n\nCode Block 可以包含:\n•  數值 (整數和浮點數數字)\n•  字串 (文字)\n•  布林值 (True 或 False)\n•  清單 [0,1,2]\n•  表示式 (a+3)\n•  變數\n\n其他節點可轉換為 Code Block 表示式: 選取一個或多個節點，然後在節點之間的空間按一下右鍵，選取「將節點轉換為程式碼」。這個動作無法反向，亦即無法將 Code Block 自動轉換為節點。 \n",
         "DescriptionText": null,
         "IsExpanded": true,
         "WidthAdjustment": 0.0,

@@ -1423,7 +1423,7 @@
     <value>软件包路径</value>
   </data>
   <data name="PackageManagerFinishedPackageFilesUploadedMessage" xml:space="preserve">
-    <value>文件已上传</value>
+    <value> 文件已上传</value>
   </data>
   <data name="PackageManagerFinishedPackageFilesPublishedMessage" xml:space="preserve">
     <value> 文件已发布</value>
@@ -1901,7 +1901,7 @@
     <value>编辑...</value>
   </data>
   <data name="TabFileNameReadOnlyPrefix" xml:space="preserve">
-    <value>[只读]</value>
+    <value>[只读] </value>
   </data>
   <data name="TermsOfUseAcceptButton" xml:space="preserve">
     <value>我接受</value>
@@ -2801,7 +2801,7 @@
     <value>发布软件包</value>
   </data>
   <data name="PackageManagerSettingsRunPrefix" xml:space="preserve">
-    <value>在以下位置编辑软件包设置</value>
+    <value>在以下位置编辑软件包设置 </value>
   </data>
   <data name="PackageManagerSettingsHyperlink" xml:space="preserve">
     <value>首选项</value>
@@ -3865,10 +3865,10 @@
     <value>单击以获取“节点自动完成”建议</value>
   </data>
   <data name="ExportWorkspaceAsImage" xml:space="preserve">
-    <value>工作空间已作为图像导出至</value>
+    <value>工作空间已作为图像导出至 </value>
   </data>
   <data name="ExportWorkspaceAs3DImage" xml:space="preserve">
-    <value>工作空间已作为三维图像导出至</value>
+    <value>工作空间已作为三维图像导出至 </value>
   </data>
   <data name="PackageDetailsViewExtensionName" xml:space="preserve">
     <value>资料包详细信息</value>
@@ -3956,7 +3956,7 @@
     <value>...and {0} more</value>
   </data>
   <data name="SavedFilesToastOpenAll" xml:space="preserve">
-    <value>全部打开</value>
+    <value>Open all</value>
   </data>
   <data name="SavedFilesToastFileNotFound" xml:space="preserve">
     <value>Can't find {0}. It may have been moved or deleted.</value>
@@ -4046,10 +4046,10 @@
     <value>在画布底部显示一个标签块，其中总结了最新的 Autodesk Assistant 更改。禁用此选项不会移除已更改节点上的亮显。</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
-    <value>Ask before the Assistant changes Python scripts</value>
+    <value>助手更改 Python 脚本前询问</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
-    <value>Shows the Autodesk Assistant's changes to an existing Python script and writes them only after you click Accept. Turn this off to let the Assistant change Python scripts without asking. You are still asked when a Python editor has unsaved edits.</value>
+    <value>显示 Autodesk Assistant 对现有 Python 脚本所做的更改，并且仅在您单击“接受”后才写入这些脚本。关闭此选项可让 Assistant 更改 Python 脚本而无需询问。如果 Python 编辑器有未保存的编辑，系统仍会询问您。</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">

@@ -3105,7 +3105,7 @@
       },
       {
         "Id": "32a04f66445c40838b944d14dd28ab6c",
-        "Title": "指定一個或多個分隔符號字元，將一個字串分為多個部分。每個分隔符號可以是一個或多個字元。",
+        "Title": "指定一個或多個分隔符號字元，將一個字串分為多個部分。每個分隔符號可以是一個或多個字元。 ",
         "DescriptionText": null,
         "IsExpanded": true,
         "WidthAdjustment": 0.0,
@@ -3294,7 +3294,7 @@
       },
       {
         "Id": "cd896211c6d243f39fc9aa9161be836b",
-        "Title": "使用 Code Block 建立字串 - \"\" 標記分隔字串值。",
+        "Title": "使用 Code Block 建立字串 - \"\" 標記分隔字串值。 ",
         "DescriptionText": null,
         "IsExpanded": true,
         "WidthAdjustment": 0.0,
