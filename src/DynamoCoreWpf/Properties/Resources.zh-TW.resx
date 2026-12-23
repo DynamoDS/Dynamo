@@ -3947,6 +3947,24 @@
   <data name="ToastHyperlinkPathText" xml:space="preserve">
     <value>此處</value>
   </data>
+  <data name="SavedFilesToastHeader" xml:space="preserve">
+    <value>Files saved</value>
+  </data>
+  <data name="SavedFilesToastMessage" xml:space="preserve">
+    <value>Click a file to open it. Close it before the next run, so Dynamo can save it.</value>
+  </data>
+  <data name="SavedFilesToastMoreFiles" xml:space="preserve">
+    <value>...and {0} more</value>
+  </data>
+  <data name="SavedFilesToastOpenAll" xml:space="preserve">
+    <value>開啟全部</value>
+  </data>
+  <data name="SavedFilesToastFileNotFound" xml:space="preserve">
+    <value>Can't find {0}. It may have been moved or deleted.</value>
+  </data>
+  <data name="SavedFilesToastFileCouldNotOpen" xml:space="preserve">
+    <value>Couldn't open {0}. Check that a program for this file type is installed.</value>
+  </data>
   <data name="DynamoSplashScreen" xml:space="preserve">
     <value>Dynamo 啟動畫面</value>
   </data>
@@ -4029,10 +4047,10 @@
     <value>在圖元區底部顯示一段 Autodesk Assistant 最新變更的摘要。關閉此選項不會移除已變更節點上的亮顯部分。</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
-    <value>Assistant 變更 Python 指令碼前先詢問</value>
+    <value>Ask before the Assistant changes Python scripts</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
-    <value>顯示 Autodesk Assistant 對既有 Python 指令碼所做的變更，只有在您按一下「接受」後才會寫入這些變更。關閉此選項可讓 Assistant 變更 Python 指令碼而不詢問。當 Python 編輯器有未儲存的編輯時，系統仍會詢問您。</value>
+    <value>Shows the Autodesk Assistant's changes to an existing Python script and writes them only after you click Accept. Turn this off to let the Assistant change Python scripts without asking. You are still asked when a Python editor has unsaved edits.</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">

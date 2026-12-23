@@ -3948,6 +3948,24 @@ Aby otworzyć ten wykres w dodatku Dynamo w wersji od 3.3 do 3.6.x, zainstaluj p
   <data name="ToastHyperlinkPathText" xml:space="preserve">
     <value>tutaj</value>
   </data>
+  <data name="SavedFilesToastHeader" xml:space="preserve">
+    <value>Files saved</value>
+  </data>
+  <data name="SavedFilesToastMessage" xml:space="preserve">
+    <value>Click a file to open it. Close it before the next run, so Dynamo can save it.</value>
+  </data>
+  <data name="SavedFilesToastMoreFiles" xml:space="preserve">
+    <value>...and {0} more</value>
+  </data>
+  <data name="SavedFilesToastOpenAll" xml:space="preserve">
+    <value>Otwórz wszystkie</value>
+  </data>
+  <data name="SavedFilesToastFileNotFound" xml:space="preserve">
+    <value>Can't find {0}. It may have been moved or deleted.</value>
+  </data>
+  <data name="SavedFilesToastFileCouldNotOpen" xml:space="preserve">
+    <value>Couldn't open {0}. Check that a program for this file type is installed.</value>
+  </data>
   <data name="DynamoSplashScreen" xml:space="preserve">
     <value>Ekran powitalny dodatku Dynamo</value>
   </data>
@@ -4030,10 +4048,10 @@ Aby otworzyć ten wykres w dodatku Dynamo w wersji od 3.3 do 3.6.x, zainstaluj p
     <value>Wyświetla wskaźnik u dołu obszaru rysunku, który podsumowuje najnowsze zmiany w programie Autodesk Assistant. Wyłączenie tej opcji nie usuwa wyróżnienia zmienionych węzłów.</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
-    <value>Zapytaj, zanim narzędzie Assistant zmieni skrypty w języku Python</value>
+    <value>Ask before the Assistant changes Python scripts</value>
   </data>
   <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
-    <value>Pokazuje zmiany wprowadzone przez Autodesk Assistant w istniejącym skrypcie języka Python i zapisuje je dopiero po kliknij przycisku Zaakceptuj. Wyłącz tę opcję, aby umożliwić narzędziu Assistant zmienianie skryptów w języku Python bez pytania. Nadal jest wyświetlane pytanie, gdy edytor języka Python ma niezapisane zmiany.</value>
+    <value>Shows the Autodesk Assistant's changes to an existing Python script and writes them only after you click Accept. Turn this off to let the Assistant change Python scripts without asking. You are still asked when a Python editor has unsaved edits.</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">
