@@ -248,10 +248,19 @@
   <data name="PythonScriptReviewNothingChangedMessage" xml:space="preserve">
     <value>Ничего не изменилось. Сценарий на этом узле был изменен после открытия этого окна, либо редактор его кода на Python содержал несохраненные изменения или был закрыт.</value>
   </data>
+  <data name="AcceptAllForNodeButton" xml:space="preserve">
+    <value>Принять все</value>
+  </data>
+  <data name="AcceptAllForNodeButtonTooltip" xml:space="preserve">
+    <value>Принять это изменение и другие изменения, внесенные помощником для этого узла в текущем запросе, без спроса. Чтобы вас больше не спрашивали о каждом сценарии Python, отключите параметр «Спрашивать перед тем, как помощник изменит сценарии Python» в настройках &gt; Возможности &gt; Autodesk Assistant. Если в редакторе Python имеются несохраненные изменения, по-прежнему отображается запрос.</value>
+  </data>
+  <data name="PythonScriptApprovalWindowTitle" xml:space="preserve">
+    <value>{0} — утверждение изменений помощника</value>
+  </data>
   <data name="NextChangeButtonTooltip" xml:space="preserve">
-    <value>Next change</value>
+    <value>Следующее изменение</value>
   </data>
   <data name="PreviousChangeButtonTooltip" xml:space="preserve">
-    <value>Previous change</value>
+    <value>Предыдущее изменение</value>
   </data>
 </root>

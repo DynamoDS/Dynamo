@@ -40,6 +40,8 @@ violation (see `AGENTS.md` Key Conventions), credential/secret-handling fixes,
 injection-class fixes, or anything the PR itself explicitly calls a security fix. When in
 doubt, ask the requester rather than silently bucketing it as a plain Bug Fix — security
 fixes get their own `#### Security Fixes` section.
+Describe each security fix neutrally, following `dynamo-public-disclosure`.
+Neutral PR wording can hide a security fix, so check the linked ticket or ask the requester.
 
 ## Breaking-changes sweep
 

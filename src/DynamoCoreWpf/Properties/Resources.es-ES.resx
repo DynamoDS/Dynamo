@@ -3598,7 +3598,7 @@ En determinados gráficos complejos o al usar programas anfitriones, el modo Aut
     <value>El espacio de trabajo no se puede exportar como una imagen porque contiene nodos que están demasiado alejados entre sí.</value>
   </data>
   <data name="CantExportWorkspaceAsImageSaveFailedMessage" xml:space="preserve">
-    <value>The workspace could not be exported as an image. See the Dynamo console for details.</value>
+    <value>No se ha podido exportar el área de trabajo como una imagen. Consulte la consola de Dynamo para obtener más información.</value>
   </data>
   <data name="PreferencesViewSettingIncludeTimestampExportPath" xml:space="preserve">
     <value>Incluir marca de tiempo en la ruta de exportación de imagen</value>
@@ -3961,10 +3961,10 @@ Para abrir este gráfico en Dynamo 3.3–3.6.x, instale el paquete PythonNet des
     <value>Sincronización automática con selección de nodos.</value>
   </data>
   <data name="AIBadgeToolTipEdited" xml:space="preserve">
-    <value>Edited by Autodesk Assistant</value>
+    <value>Editado por Autodesk Assistant</value>
   </data>
   <data name="AIBadgeToolTipPlaced" xml:space="preserve">
-    <value>Placed by Autodesk Assistant</value>
+    <value>Añadido por Autodesk Assistant</value>
   </data>
   <data name="AIChangePopoverAfter" xml:space="preserve">
     <value>Después</value>
@@ -3973,22 +3973,22 @@ Para abrir este gráfico en Dynamo 3.3–3.6.x, instale el paquete PythonNet des
     <value>Antes</value>
   </data>
   <data name="AIChangePopoverInputName" xml:space="preserve">
-    <value>Input {0}</value>
+    <value>Entrada {0}</value>
   </data>
   <data name="AIChangePopoverNextChange" xml:space="preserve">
-    <value>Next change ›</value>
+    <value>Siguiente cambio ›</value>
   </data>
   <data name="AIChangePopoverNoValue" xml:space="preserve">
     <value>Ninguno</value>
   </data>
   <data name="AIChangePopoverUndo" xml:space="preserve">
-    <value>Undo this change</value>
+    <value>Deshacer este cambio</value>
   </data>
   <data name="AIChangePopoverUndoToolTip" xml:space="preserve">
-    <value>Undoes everything Autodesk Assistant changed in this turn</value>
+    <value>Deshace todos los cambios que Autodesk Assistant ha realizado en esta sesión.</value>
   </data>
   <data name="AIChangePopoverUndoUnavailable" xml:space="preserve">
-    <value>Only the latest change can be undone from here</value>
+    <value>Aquí solo se puede deshacer el último cambio.</value>
   </data>
   <data name="AIChangeSummaryChipAddedNodes" xml:space="preserve">
     <value>Autodesk Assistant ha añadido {0} nodos</value>
@@ -4028,6 +4028,12 @@ Para abrir este gráfico en Dynamo 3.3–3.6.x, instale el paquete PythonNet des
   </data>
   <data name="PreferencesViewShowAIChangeSummaryChipTooltip" xml:space="preserve">
     <value>Muestra un recuadro en la parte inferior del lienzo que resume los últimos cambios de Autodesk Assistant. Al desactivar esta opción, no desaparece el resaltado de los nodos modificados.</value>
+  </data>
+  <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
+    <value>Preguntar antes de que el asistente cambie las secuencias de comandos de Python</value>
+  </data>
+  <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
+    <value>Muestra los cambios de Autodesk Assistant en una secuencia de comandos de Python existente y los escribe solo después de hacer clic en Aceptar. Desactive esta opción para permitir que Assistant cambie las secuencias de comandos de Python sin preguntar. Se le sigue preguntando cuándo un editor de Python tiene ediciones sin guardar.</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">

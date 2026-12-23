@@ -248,10 +248,19 @@ Durch Klicken auf Weiter erklären Sie sich damit einverstanden, die Syntaxände
   <data name="PythonScriptReviewNothingChangedMessage" xml:space="preserve">
     <value>Keine Änderungen. Das Skript in diesem Block wurde geändert, nachdem dieses Fenster geöffnet wurde, oder sein Python-Editor weist nicht gespeicherte Änderungen auf oder wurde geschlossen.</value>
   </data>
+  <data name="AcceptAllForNodeButton" xml:space="preserve">
+    <value>Alle akzeptieren</value>
+  </data>
+  <data name="AcceptAllForNodeButtonTooltip" xml:space="preserve">
+    <value>Akzeptieren Sie diese Änderung und alle anderen Änderungen des Assistenten an diesem Knoten in der aktuellen Anfrage, ohne nachzufragen. Um nicht mehr nach jedem Python-Skript gefragt zu werden, deaktivieren Sie die Option Vor Änderungen an Python-Skripten durch den Assistenten fragen, &gt; Funktionen &gt; Autodesk Assistant. Sie werden weiterhin gefragt, wenn ein Python-Editor nicht gespeicherte Änderungen enthält.</value>
+  </data>
+  <data name="PythonScriptApprovalWindowTitle" xml:space="preserve">
+    <value>{0} - Änderungen am Assistenten genehmigen</value>
+  </data>
   <data name="NextChangeButtonTooltip" xml:space="preserve">
-    <value>Next change</value>
+    <value>Nächste Änderung</value>
   </data>
   <data name="PreviousChangeButtonTooltip" xml:space="preserve">
-    <value>Previous change</value>
+    <value>Vorherige Änderung</value>
   </data>
 </root>

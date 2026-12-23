@@ -248,10 +248,19 @@ En cliquant sur "Continuer", vous acceptez d'appliquer les modifications de synt
   <data name="PythonScriptReviewNothingChangedMessage" xml:space="preserve">
     <value>Rien n'a changé. Le script de ce noeud a été modifié après l'ouverture de cette fenêtre, ou son éditeur Python contient des modifications non enregistrées ou a été fermé.</value>
   </data>
+  <data name="AcceptAllForNodeButton" xml:space="preserve">
+    <value>Tout accepter</value>
+  </data>
+  <data name="AcceptAllForNodeButtonTooltip" xml:space="preserve">
+    <value>Acceptez cette modification et les autres modifications apportées par l’Assistant à ce noeud dans la requête actuelle sans demander. Pour ne plus être interrogé sur chaque script Python, désactivez l’option « Demander avant que l’Assistant ne modifie les scripts Python » dans Préférences &gt; Fonctionnalités &gt; Autodesk Assistant. Vous êtes toujours invité à indiquer qu’un éditeur Python comporte des modifications non enregistrées.</value>
+  </data>
+  <data name="PythonScriptApprovalWindowTitle" xml:space="preserve">
+    <value>{0} - Approuver les modifications de l’Assistant</value>
+  </data>
   <data name="NextChangeButtonTooltip" xml:space="preserve">
-    <value>Next change</value>
+    <value>Modification suivante</value>
   </data>
   <data name="PreviousChangeButtonTooltip" xml:space="preserve">
-    <value>Previous change</value>
+    <value>Modification précédente</value>
   </data>
 </root>

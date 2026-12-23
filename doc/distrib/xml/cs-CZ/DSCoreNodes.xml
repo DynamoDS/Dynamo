@@ -613,10 +613,10 @@ Jako výchozí je nastaven standardní formát „F“: „Úterý, 21. února 2
             <search>read file,text,file</search>
         </member>
         <member name="M:DSCore.IO.FileSystem.MoveFile(System.String,System.String,System.Boolean)">
-            <summary>Moves a specified file to a new location, or renames it. To rename a file,
-             keep the same folder in newPath and change only the file name.</summary>
+            <summary>Přesune zadaný soubor do nového umístění nebo jej přejmenuje. Chcete-li soubor přejmenovat,
+             ponechte v parametru newPath stejnou složku a změňte pouze název souboru.</summary>
             <param name="path">Řetězcová reprezentace existující cesty</param>
-            <param name="newPath">String representation of new path. To rename the file, use the same folder with a different file name.</param>
+            <param name="newPath">Řetězcová reprezentace nové cesty. Chcete-li soubor přejmenovat, použijte stejnou složku s jiným názvem souboru.</param>
             <param name="overwrite">Přepnout k přepsání existujících souborů</param>
             <returns name="void">Uzel provede úlohu, nevytvoří výstup</returns>
             <search>rename,rename file,move file</search>

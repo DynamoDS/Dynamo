@@ -3596,7 +3596,7 @@
     <value>작업공간에 서로 너무 멀리 떨어진 노드가 포함되어 있기 때문에 작업공간을 이미지로 내보낼 수 없습니다.</value>
   </data>
   <data name="CantExportWorkspaceAsImageSaveFailedMessage" xml:space="preserve">
-    <value>The workspace could not be exported as an image. See the Dynamo console for details.</value>
+    <value>작업 공간은 이미지로 내보낼 수 없습니다. 자세한 내용은 Dynamo 콘솔을 참조하십시오.</value>
   </data>
   <data name="PreferencesViewSettingIncludeTimestampExportPath" xml:space="preserve">
     <value>이미지 내보내기 경로에 시간 스탬프 포함</value>
@@ -3958,10 +3958,10 @@ Dynamo 3.3–3.6.x에서 이 그래프를 열려면 패키지 관리자에서 Py
     <value>노드 선택과 자동 동기화됩니다.</value>
   </data>
   <data name="AIBadgeToolTipEdited" xml:space="preserve">
-    <value>Edited by Autodesk Assistant</value>
+    <value>Autodesk Assistant가 편집함</value>
   </data>
   <data name="AIBadgeToolTipPlaced" xml:space="preserve">
-    <value>Placed by Autodesk Assistant</value>
+    <value>Autodesk Assistant가 배치함</value>
   </data>
   <data name="AIChangePopoverAfter" xml:space="preserve">
     <value>이후</value>
@@ -3970,22 +3970,22 @@ Dynamo 3.3–3.6.x에서 이 그래프를 열려면 패키지 관리자에서 Py
     <value>이전</value>
   </data>
   <data name="AIChangePopoverInputName" xml:space="preserve">
-    <value>Input {0}</value>
+    <value>입력 {0}</value>
   </data>
   <data name="AIChangePopoverNextChange" xml:space="preserve">
-    <value>Next change ›</value>
+    <value>다음 변경 사항 ›</value>
   </data>
   <data name="AIChangePopoverNoValue" xml:space="preserve">
     <value>없음</value>
   </data>
   <data name="AIChangePopoverUndo" xml:space="preserve">
-    <value>Undo this change</value>
+    <value>이 변경 사항 실행 취소</value>
   </data>
   <data name="AIChangePopoverUndoToolTip" xml:space="preserve">
-    <value>Undoes everything Autodesk Assistant changed in this turn</value>
+    <value>이번 작업 중 Autodesk Assistant가 변경한 모든 사항을 실행 취소합니다.</value>
   </data>
   <data name="AIChangePopoverUndoUnavailable" xml:space="preserve">
-    <value>Only the latest change can be undone from here</value>
+    <value>여기서는 최신 변경 사항만 취소할 수 있습니다.</value>
   </data>
   <data name="AIChangeSummaryChipAddedNodes" xml:space="preserve">
     <value>Autodesk Assistant에서 {0}개의 노드를 추가했습니다.</value>
@@ -4025,6 +4025,12 @@ Dynamo 3.3–3.6.x에서 이 그래프를 열려면 패키지 관리자에서 Py
   </data>
   <data name="PreferencesViewShowAIChangeSummaryChipTooltip" xml:space="preserve">
     <value>캔버스 하단에 최신 Autodesk Assistant 변경 사항을 요약하는 칩을 표시합니다. 이 옵션을 끄더라도 변경된 노드의 강조 표시는 제거되지 않습니다.</value>
+  </data>
+  <data name="PreferencesViewAskBeforeAIPythonChanges" xml:space="preserve">
+    <value>Assistant가 Python 스크립트를 변경하기 전에 묻기</value>
+  </data>
+  <data name="PreferencesViewAskBeforeAIPythonChangesTooltip" xml:space="preserve">
+    <value>기존 Python 스크립트에 대한 Autodesk Assistant의 변경 사항을 표시하고 수락을 클릭한 후에만 기록합니다. Assistant가 묻지 않고 Python 스크립트를 변경할 수 있도록 하려면 이 옵션을 끕니다. Python 편집기에 저장되지 않은 편집 내용이 있는 경우에도 묻는 메시지가 표시됩니다.</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="psDynamoMesh" type="System.Resources.ResXFileRef, System.Windows.Forms">

@@ -248,10 +248,19 @@ IronPython エンジンも 1 つのパッケージとして Dynamo Package Manag
   <data name="PythonScriptReviewNothingChangedMessage" xml:space="preserve">
     <value>何も変更されませんでした。このノードのスクリプトがこのウィンドウを開いた後に変更されたか、Python エディタに未保存の編集があるか閉じられました。</value>
   </data>
+  <data name="AcceptAllForNodeButton" xml:space="preserve">
+    <value>すべて受け入れる</value>
+  </data>
+  <data name="AcceptAllForNodeButtonTooltip" xml:space="preserve">
+    <value>この変更と、現在の要求内のこのノードに対する Assistant の他の変更を、確認せずに受け入れます。すべての Python スクリプトについて尋ねられないようにするには、[基本設定]&gt; 機能 &gt; Autodesk Assistantで[Assistant が Python スクリプトを変更する前に確認する]をオフにします。Python エディタに未保存の編集がある場合は、引き続き質問されます。</value>
+  </data>
+  <data name="PythonScriptApprovalWindowTitle" xml:space="preserve">
+    <value>{0} - アシスタントの変更を承認</value>
+  </data>
   <data name="NextChangeButtonTooltip" xml:space="preserve">
-    <value>Next change</value>
+    <value>次の変更</value>
   </data>
   <data name="PreviousChangeButtonTooltip" xml:space="preserve">
-    <value>Previous change</value>
+    <value>前の変更</value>
   </data>
 </root>

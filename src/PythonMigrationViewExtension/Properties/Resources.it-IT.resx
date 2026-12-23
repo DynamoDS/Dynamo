@@ -248,10 +248,19 @@ Facendo clic su Continua, si accettano di implementare le modifiche della sintas
   <data name="PythonScriptReviewNothingChangedMessage" xml:space="preserve">
     <value>Non è stata apportata alcuna modifica. Lo script su questo nodo è stato modificato dopo l'apertura di questa finestra oppure l'editor Python presenta modifiche non salvate o è stato chiuso.</value>
   </data>
+  <data name="AcceptAllForNodeButton" xml:space="preserve">
+    <value>Accetta tutto</value>
+  </data>
+  <data name="AcceptAllForNodeButtonTooltip" xml:space="preserve">
+    <value>Accettare questa modifica e le altre modifiche apportate dall'assistente a questo nodo nella richiesta corrente senza chiedere. "Per interrompere le richieste relative a tutti gli script Python, disattivare "Chiedi prima che l'assistente modifichi gli script Python"""" in Preferenze &gt; Funzionalità &gt; Autodesk Assistant." Viene comunque richiesto se un editor Python contiene modifiche non salvate.</value>
+  </data>
+  <data name="PythonScriptApprovalWindowTitle" xml:space="preserve">
+    <value>{0} - Approva modifiche assistente</value>
+  </data>
   <data name="NextChangeButtonTooltip" xml:space="preserve">
-    <value>Next change</value>
+    <value>Modifica successiva</value>
   </data>
   <data name="PreviousChangeButtonTooltip" xml:space="preserve">
-    <value>Previous change</value>
+    <value>Modifica precedente</value>
   </data>
 </root>
