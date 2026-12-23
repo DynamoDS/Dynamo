@@ -121,6 +121,7 @@ Area READMEs (layout, entry points, tests, contracts): [`src/DynamoCore/README.m
 - All template declarations must be satisfied; Release Notes section is mandatory (use `N/A` if not user-facing)
 - Include unit tests when adding new features
 - Start with a test that highlights broken behavior when fixing bugs
+- This repo is public. For security-related changes, describe only what the change does in PRs, commits and comments; keep incident details, affected people and known gaps private, and never post an unfixed weakness in a review comment on any PR (see [`dynamo-public-disclosure`](../.claude/skills/dynamo-public-disclosure/SKILL.md)).
 
 ### API Compatibility
 
@@ -165,7 +166,7 @@ Area READMEs (layout, entry points, tests, contracts): [`src/DynamoCore/README.m
 
 For detailed task workflows, rules, and templates, see `.claude/README.md`:
 
-- **Skills**: each in `.claude/skills/<name>/SKILL.md` -- dynamo-codebase-patterns, dynamo-content-designer, dynamo-dotnet-expert, dynamo-dotnet-janitor, dynamo-ecosystem-reviewer, dynamo-onboarding, dynamo-pr-description, dynamo-jira-ticket, dynamo-release-notes, dynamo-skill-writer, dynamo-unit-testing, dynamo-ux-designer, dynamo-webview-component-scaffold
+- **Skills**: each in `.claude/skills/<name>/SKILL.md` -- dynamo-codebase-patterns, dynamo-content-designer, dynamo-dotnet-expert, dynamo-dotnet-janitor, dynamo-ecosystem-reviewer, dynamo-onboarding, dynamo-pr-description, dynamo-public-disclosure, dynamo-jira-ticket, dynamo-release-notes, dynamo-skill-writer, dynamo-unit-testing, dynamo-ux-designer, dynamo-webview-component-scaffold
 - **Templates**: bundled inside skill folders as `template.md` (Jira)
 
 ## Debugging Quick Start

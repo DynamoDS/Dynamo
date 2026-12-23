@@ -144,6 +144,7 @@ Use `[AlsoKnownAs("OldName")]` to preserve backward compatibility when renaming 
 - Commit message: short summary (50 chars max), blank line, detailed body (72 char wrap). Optionally reference Jira: `DYN-1234`.
 - PR title must include Jira ticket: `DYN-1234 concise summary`.
 - Fill all sections of `.github/PULL_REQUEST_TEMPLATE.md`. Release Notes is mandatory — use `N/A` if not user-facing (minimum 6 words otherwise).
+- This repo is public. For security-related changes, describe only what the change does in PRs, commits and comments; keep incident details, affected people and known gaps private, and never post an unfixed weakness in a review comment on any PR (see `dynamo-public-disclosure`).
 - Do not introduce breaking API changes without filing an issue and following [Semantic Versioning](https://github.com/DynamoDS/Dynamo/wiki/Dynamo-Versions).
 
 ## New Nodes
@@ -201,6 +202,7 @@ Read `.claude/` for comprehensive skills and templates:
   - `dynamo-jira-ticket` -- creating/refining Jira tickets (includes template.md)
   - `dynamo-onboarding` -- Dynamo architecture, ecosystem, debugging
   - `dynamo-pr-description` -- PR descriptions matching Dynamo template (uses `.github/PULL_REQUEST_TEMPLATE.md`)
+  - `dynamo-public-disclosure` -- What to keep out of public text for security-related changes
   - `dynamo-release-notes` -- Curate, sweep, draft, cross-check, and publish the GitHub wiki Release-Notes page for a Dynamo release
   - `dynamo-skill-writer` -- Author and maintain Dynamo agent skills
   - `dynamo-unit-testing` -- NUnit test writing following Dynamo patterns
