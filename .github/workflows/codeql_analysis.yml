@@ -40,6 +40,12 @@ jobs:
         # If you are analyzing a compiled language, you can modify the 'build-mode' for that language to customize how
         # your codebase is analyzed, see https://docs.github.com/en/code-security/code-scanning/creating-an-advanced-setup-for-code-scanning/codeql-code-scanning-for-compiled-languages
     steps:
+    # Written from one matrix leg so the run summary shows it once; this used
+    # to be a separate job that cost a runner start for one echo.
+    - name: Print details
+      if: matrix.language == 'csharp'
+      shell: bash
+      run: echo "For details check the [CodeQL Status](https://github.com/DynamoDS/Dynamo/security/code-scanning/tools/CodeQL/status/) page" >> $GITHUB_STEP_SUMMARY
     - name: Checkout repository
       uses: actions/checkout@v7
     - name: Initialize CodeQL
@@ -65,9 +71,3 @@ jobs:
       uses: github/codeql-action/analyze@v4
       with:
         category: "/language:${{matrix.language}}"
-  details:
-    name: Details
-    runs-on: ubuntu-latest
-    steps:
-      - name: Print details
-        run: echo "For details check the [CodeQL Status](https://github.com/DynamoDS/Dynamo/security/code-scanning/tools/CodeQL/status/) page" >> $GITHUB_STEP_SUMMARY
