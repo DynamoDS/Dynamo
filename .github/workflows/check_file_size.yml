@@ -6,26 +6,30 @@ jobs:
     name: Check file size
     runs-on: ubuntu-latest
     steps:
+      # The PR checkout is a merge commit; fetching its parents is enough to
+      # list the files the PR adds or changes (HEAD^1 is the base branch).
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
       - name: Get changed files
         id: get_changed_files
-        uses: tj-actions/changed-files@v46
-        with:
-          write_output_files: true
+        run: |
+          git -c core.quotePath=false diff --name-only --diff-filter=ACMRT HEAD^1 HEAD > "$RUNNER_TEMP/all_changed_files.txt"
+          echo "all_changed_files_count=$(wc -l < "$RUNNER_TEMP/all_changed_files.txt")" >> "$GITHUB_OUTPUT"
       - name: List changed files
         run: |
           echo "# Changed Files" >> $GITHUB_STEP_SUMMARY
           echo "Files changed - ${{ steps.get_changed_files.outputs.all_changed_files_count }}" >> $GITHUB_STEP_SUMMARY
           echo "| File | Size | Check |" >> $GITHUB_STEP_SUMMARY
           echo "| :-- | :-- | :-- |" >> $GITHUB_STEP_SUMMARY
-          for file in $(cat .github/outputs/all_changed_files.txt); do
-            size=$(ls -lh ${file} | awk '{print $5}')
+          while IFS= read -r file; do
+            size=$(ls -lh "${file}" | awk '{print $5}')
             check=$([[ -n $(find "${file}" -type f -size +50M) ]] && echo "❌" || echo "✅")
             echo "| ${file} | ${size} | ${check} |" >> $GITHUB_STEP_SUMMARY
-          done
+          done < "$RUNNER_TEMP/all_changed_files.txt"
       - name: Check file size
         run: |
-          for file in $(cat .github/outputs/all_changed_files.txt); do
+          while IFS= read -r file; do
             [[ -n $(find "${file}" -type f -size +50M) ]] && { echo "❌ $file exceeds file size limit"; exit 1; } || echo "✅ $file"
-          done
+          done < "$RUNNER_TEMP/all_changed_files.txt"
