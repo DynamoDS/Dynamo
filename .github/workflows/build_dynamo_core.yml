@@ -6,6 +6,13 @@ on:
       - master
   pull_request:
 
+# A newer push to the same PR supersedes this run, so cancel the stale one.
+# Other events (push to master, schedule, dispatch) get a group per run, so
+# they are never cancelled or queued behind each other.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build_windows_runtime:
     name: Build DynamoCore windows runtime
