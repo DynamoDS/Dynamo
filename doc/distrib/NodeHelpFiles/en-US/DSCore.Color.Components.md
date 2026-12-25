@@ -1,5 +1,5 @@
 ## In Depth
-Components will return the Days, Hours, Minutes, etc of a TimeSpan. In the example below, a TimeSpan of 5:16:21 returns 0 Days, 5 Hours, 6 Minutes, 21 Seconds, and 0 Milliseconds.
+Components returns the alpha, red, green and blue values of a color as four separate outputs, each in the range 0 to 255. In the example below, two colors created with ByARGB nodes are added together, and a Components node splits the resulting color into its alpha, red, green and blue values.
 ___
 ## Example File
 

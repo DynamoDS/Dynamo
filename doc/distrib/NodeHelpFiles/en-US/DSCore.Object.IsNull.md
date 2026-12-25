@@ -1,5 +1,5 @@
 ## In Depth
-IsNull will return a boolean value based on whether an object is null. In the example below, a grid of circles is drawn with varying radii based on the Red level in a bitmap. Where there is no Red value, no circle is drawn and returns a null in the list of circles. Passing this list through IsNull returns a list of boolean values, with true representing every location of a null value. This list of booleans can be used with List.FilterByBoolMask to return a list without nulls.
+IsNull will return a boolean value based on whether an object is null. In the example below, List.GetItemAtIndex picks items from the list "A".."F" using eight random indices between 0 and 9. Indices beyond the end of the list return null, and passing the results through IsNull returns true for each null item. This list of booleans can then be used with List.FilterByBoolMask to remove the nulls.
 ___
 ## Example File
 
