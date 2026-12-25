@@ -1,5 +1,5 @@
 ## In Depth
-Origin will return a Point at the Origin of the WorldCoordinateSystem. In the example below, a Circle by centerpoint and radius is created using a Point at the WCS Origin.
+Plane Origin returns the origin Point of the input plane. In the example below, we first use a set of random points to create a Plane by Best Fit Through Points, then use Origin to get the plane's origin point.
 ___
 ## Example File
 

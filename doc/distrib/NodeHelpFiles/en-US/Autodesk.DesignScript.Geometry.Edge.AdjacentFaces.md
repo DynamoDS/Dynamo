@@ -1,5 +1,5 @@
 ## In Depth
-AdjacentFaces will return the Faces adjacent to an input Vertex. In the example below, a Vertex on a Cuboid will return a List of three Faces. Adjusting the Index Selector slider will change the input Vertex and return different sets of adjacent Faces. The Faces are represented as Surfaces.
+Edge.AdjacentFaces returns the Faces that meet at the input Edge. In the example below, we extrude a hexagon into a solid, get its edges with Topology.Edges, and pick one edge with List.GetItemAtIndex. Edge.AdjacentFaces returns the two Faces on either side of that edge, which are shown as Surfaces with Face.SurfaceGeometry. Changing the index picks a different edge.
 ___
 ## Example File
 

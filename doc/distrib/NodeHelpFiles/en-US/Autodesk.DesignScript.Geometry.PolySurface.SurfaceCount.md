@@ -1,5 +1,5 @@
 ## In Depth
-`PolySurface.SurfaceCount` returns the number of surface within the given PolySurface object.
+`PolySurface.SurfaceCount` returns the number of surfaces within the given PolySurface object.
 
 In the example below, a PolySurface is created from a cuboid and the surface count is provided with `PolySurface.SurfaceCount`.
 ___
