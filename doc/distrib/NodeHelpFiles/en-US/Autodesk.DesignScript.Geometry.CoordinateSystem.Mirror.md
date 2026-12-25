@@ -1,5 +1,5 @@
 ## In Depth
-Geometry Mirror reflects a Geometry across a defined Plane. In this example, we are Mirroring a Cone across the Y-Axis.
+CoordinateSystem.Mirror reflects a CoordinateSystem across the input plane. In this example, a CoordinateSystem at (2,3,1) is mirrored across the YZ plane, giving a CoordinateSystem at (-2,3,1).
 ___
 ## Example File
 
