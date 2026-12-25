@@ -8,7 +8,7 @@
 - `symmetry`: whether the geometry is symmetrical with respect to its X, Y and Z axes
 - `inSmoothMode`: whether the resulting geometry will appear with smooth or box mode
 
-In the example below, a T-Spline planar surface is created using a line and a plane as input. The size of the surface is controlled by the two points used as `minCorner` and `maxCorner` inputs. 
+In the example below, a T-Spline planar surface is created using a line and a point as input. The size of the surface is controlled by the two points used as `minCorner` and `maxCorner` inputs. 
 
 ## Example File
 
