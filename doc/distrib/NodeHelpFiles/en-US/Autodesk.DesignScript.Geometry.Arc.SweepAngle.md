@@ -1,5 +1,5 @@
 ## In Depth
-Sweep Angle finds the starting angle of the ellipse arc. This is measured in degrees counter-clockwise on the ellipse plane, starting from the start angle. The end angle of the ellipse would be equal to the start angle plus the sweep angle. In the example, we first create an Ellipse Arc by using the XY plane and a series of number sliders. We then use Sweep Angle to extract arc length of the ellipse arc.
+`Arc.SweepAngle` returns the sweep angle of an arc in degrees: the angle the arc covers from its start to its end. The end angle equals the start angle plus the sweep angle. In the example below, an arc is created from three randomly generated points with `Arc.ByThreePoints`, and `Arc.SweepAngle` returns the angle, in degrees, that the arc covers.
 ___
 ## Example File
 
