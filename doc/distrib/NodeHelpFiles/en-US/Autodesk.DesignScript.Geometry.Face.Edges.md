@@ -1,5 +1,5 @@
 ## In Depth
-Edges will return a List of Edges from an input geometry. In the example below, a Cuboid returns a List of 12 Edges.
+Edges will return a List of Edges from an input geometry. In the example below, one face of a hexagonal prism is selected, and Face.Edges returns the 4 edges around it.
 ___
 ## Example File
 
