@@ -8,7 +8,7 @@ In the example below, a torus surface is created using `TSplineSurface.ByTorusCe
 - `frameRotations`: (optional) number of rotations of the bridge extrusion that connects the chosen edges.
 - `spansCounts`: (optional) number of spans/segments of the bridge extrusion that connects the chosen edges. If the number of spans is too low, certain options might not be available until it is increased.
 - `cleanBorderBridges`:(optional) deletes bridges between border bridges to prevent creases.
-- `keepSubdCreases`:(optional) preserves the SubD-creases of the input topology, resulting in a creased treatement of the start and end of the bridge. The torus surface has no creased edges, so this input has no effect on the shape. 
+- `keepSubdCreases`:(optional) preserves the SubD-creases of the input topology, resulting in a creased treatment of the start and end of the bridge. The torus surface has no creased edges, so this input has no effect on the shape. 
 - `firstAlignVertices`(optional) and `secondAlignVertices`: by specifying a shifted pair of vertices, the bridge acquires a light rotation.
 - `flipAlignmentFlags`: (optional) reverses the direction of vertices to align
 

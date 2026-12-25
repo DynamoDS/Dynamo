@@ -10,12 +10,12 @@
 - `frameRotations`: (optional) number of rotations of the bridge extrusion that connects the chosen edges.
 - `spansCounts`: (optional) number of spans/segments of the bridge extrusion that connects the chosen edges. If the number of spans is too low, certain options might not be available until it is increased.
 - `cleanBorderBridges`:(optional) deletes bridges between border bridges to prevent creases
-- `keepSubdCreases`:(optional) preserves the SubD-creases of the input topology, resulting in a creased treatement of the start and end of the bridge
+- `keepSubdCreases`:(optional) preserves the SubD-creases of the input topology, resulting in a creased treatment of the start and end of the bridge
 - `firstAlignVertices`(optional) and `secondAlignVertices`: enforce the alignment between two sets of vertices instead of automatically choosing to connect pairs of closest vertices.
 - `flipAlignmentFlags`: (optional) reverses the direction of vertices to align
 
 
-In the example below, two T-Spline planes are created and a face in the center of each is deleted using the `TSplineSurface.DeleteFaces` node. The edges around the deleted face are collected using the `TSplineTopology.EdgeByIndex` node. To create a bridge, two groups of edges are used as input for the `TSplineSurface.BrideEdgesToEdges` node, along with one of the surfaces. This creates the bridge. More spans are added to the bridge by editing the `spansCounts` input. When a curve is used as input for `followCurves`, the bridge follows the direction of the provided curve. `keepSubdCreases`,`frameRotations`, `firstAlignVertices` and `secondAlignVertices` inputs demonstrate how the shape of the bridge can be fine-tuned. 
+In the example below, two T-Spline planes are created and a face in the center of each is deleted using the `TSplineSurface.DeleteFaces` node. The edges around the deleted face are collected using the `TSplineTopology.EdgeByIndex` node. To create a bridge, two groups of edges are used as input for the `TSplineSurface.BridgeEdgesToEdges` node, along with one of the surfaces. This creates the bridge. More spans are added to the bridge by editing the `spansCounts` input. When a curve is used as input for `followCurves`, the bridge follows the direction of the provided curve. `keepSubdCreases`,`frameRotations`, `firstAlignVertices` and `secondAlignVertices` inputs demonstrate how the shape of the bridge can be fine-tuned. 
 
 ## Example File
 
