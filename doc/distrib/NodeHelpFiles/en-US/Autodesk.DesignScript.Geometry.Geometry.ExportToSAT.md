@@ -1,5 +1,5 @@
 ## In Depth
-ExportToSAT will export the specified geomety to the given SAT file path.
+ExportToSAT will export the specified geometry to the given SAT file path.
 ___
 ## Example File
 
