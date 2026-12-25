@@ -1,5 +1,5 @@
 ## In Depth
-Text note height is returned as a double. The height value is relative to the view scale.
+Rectangle.Height returns the height of the input Rectangle as a double. In the example, a rectangle is built from four corner points, and its height and width are read with Rectangle.Height and Rectangle.Width.
 ___
 ## Example File
 
