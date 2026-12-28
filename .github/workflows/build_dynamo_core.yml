@@ -19,8 +19,9 @@ jobs:
       - name: Setup dotnet
         uses: actions/setup-dotnet@v6
         with:
+          # The runner image already ships a .NET 10 SDK that global.json accepts
+          # (rollForward: minor); installing the exact 10.0.100 cost ~35s per job.
           dotnet-version: 8.0.x
-          global-json-file: Dynamo/global.json
       - name: Disable problem matcher
         run: Write-Output "::remove-matcher owner=csc::"
       - name: Setup msbuild
@@ -49,8 +50,9 @@ jobs:
       - name: Setup dotnet
         uses: actions/setup-dotnet@v6
         with:
+          # The runner image already ships a .NET 10 SDK that global.json accepts
+          # (rollForward: minor); installing the exact 10.0.100 cost ~35s per job.
           dotnet-version: 8.0.x
-          global-json-file: Dynamo/global.json
       - name: Disable problem matcher
         run: Write-Output "::remove-matcher owner=csc::"
       - name: Setup msbuild
@@ -78,8 +80,9 @@ jobs:
       - name: Setup dotnet
         uses: actions/setup-dotnet@v6
         with:
+          # The runner image already ships a .NET 10 SDK that global.json accepts
+          # (rollForward: minor); installing the exact 10.0.100 cost ~35s per job.
           dotnet-version: 8.0.x
-          global-json-file: Dynamo/global.json
       - name: Disable problem matcher
         run: echo "::remove-matcher owner=csc::"
       - name: Install dependencies for linux runtime
