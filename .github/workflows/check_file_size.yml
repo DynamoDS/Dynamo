@@ -26,7 +26,8 @@ jobs:
           while IFS= read -r file; do
             size=$(ls -lh "${file}" | awk '{print $5}')
             check=$([[ -n $(find "${file}" -type f -size +50M) ]] && echo "❌" || echo "✅")
-            echo "| ${file} | ${size} | ${check} |" >> $GITHUB_STEP_SUMMARY
+            # Escape "|" so the file name stays in its own table column.
+            echo "| ${file//|/\\|} | ${size} | ${check} |" >> $GITHUB_STEP_SUMMARY
           done < "$RUNNER_TEMP/all_changed_files.txt"
       - name: Check file size
         run: |
