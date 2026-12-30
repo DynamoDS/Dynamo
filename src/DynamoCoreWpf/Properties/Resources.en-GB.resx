@@ -566,9 +566,6 @@ Don't worry, you'll have the option to save your work.</value>
   <data name="DynamoViewFileMenuSaveAs" xml:space="preserve">
     <value>Save _As...</value>
   </data>
-  <data name="DynamoViewHelpDictionary" xml:space="preserve">
-    <value>Dynamo Di_ctionary</value>
-  </data>
   <data name="DynamoViewHelpMenu" xml:space="preserve">
     <value>_Help</value>
   </data>
@@ -1849,9 +1846,6 @@ Want to publish a different package?</value>
   </data>
   <data name="StartPageDiscussionForum" xml:space="preserve">
     <value>Discussion forum</value>
-  </data>
-  <data name="StartPageDynamoDictionary" xml:space="preserve">
-    <value>Dynamo Dictionary</value>
   </data>
   <data name="StartPageDynamoPrimer" xml:space="preserve">
     <value>Dynamo Primer</value>

@@ -1708,7 +1708,6 @@
     <Resource Include="UI\Images\StartPage\icon-video.png" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="UI\Images\StartPage\icon-dictionary.png" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="UI\Images\task_dialog_crash.png" />
@@ -2181,7 +2180,6 @@
     <None Include="ViewModels\Watch3D\shaderSource\vsDynamoMesh.hlsl" />
     <None Include="ViewModels\Watch3D\shaderSource\vsDynamoPointLine.hlsl" />
     <Resource Include="UI\Images\bubble-arrow.png" />
-    <Resource Include="UI\Images\icon-dictionary-small.png" />
     <Resource Include="UI\Images\no-recommendations.png" />
     <Resource Include="UI\Images\not-authenticated.png" />
   </ItemGroup>

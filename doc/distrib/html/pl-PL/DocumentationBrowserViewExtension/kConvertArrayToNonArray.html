@@ -26,7 +26,7 @@
 <p> Ten komunikat o błędzie wskazuje, że używasz listy list, która jest niepoprawnie sformatowana. Na przykład użycie listy takiej jak <code>[1,2,3,[4,5,6],7]</code>, której elementy znajdują się na różnych poziomach, spowoduje zgłoszenie tego błędu, ale użycie listy takiej jak <code>[[1,2,3],[4,5,6,7]]</code> już nie, ponieważ ma ona spójną głębokość dwóch poziomów.  </p>
 
 <h4>Jak to naprawić</h4>
-<p>Aby rozwiązać ten problem, upewnij się, że lista przekazywana na wejście węzła ma spójne poziomy (tj. dostęp do każdego elementu można uzyskać przy użyciu tego samego poziomu listy). Inną opcją jest użycie węzła <a href="https://dictionary.dynamobim.com/2/#/List/Organize/Action/NormalizeDepth"><code>List.NormalizeDepth</code></a>, który pozwala nadać liście spójne poziomy, ale może sformatować ją w sposób różny od żądanego. </p>
+<p>Aby rozwiązać ten problem, upewnij się, że lista przekazywana na wejście węzła ma spójne poziomy (tj. dostęp do każdego elementu można uzyskać przy użyciu tego samego poziomu listy). Inną opcją jest użycie węzła <code>List.NormalizeDepth</code>, który pozwala nadać liście spójne poziomy, ale może sformatować ją w sposób różny od żądanego. </p>
 
 <h4>Więcej informacji</h4>
 <p>Aby dowiedzieć się więcej, sprawdź <a href="https://forum.dynamobim.com/search?q=array%20rank%20reduction"><span>wpisy na forum Dynamobim z frazą „<strong>array rank reduction</strong>”</span></a>.</p>

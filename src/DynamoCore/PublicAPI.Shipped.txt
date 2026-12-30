@@ -996,8 +996,6 @@ Dynamo.Graph.Nodes.NodeModel.ClearDirtyFlag() -> void
 Dynamo.Graph.Nodes.NodeModel.ConnectorAdded -> System.Action<Dynamo.Graph.Connectors.ConnectorModel>
 Dynamo.Graph.Nodes.NodeModel.Description.get -> string
 Dynamo.Graph.Nodes.NodeModel.Description.set -> void
-Dynamo.Graph.Nodes.NodeModel.DictionaryLink.get -> string
-Dynamo.Graph.Nodes.NodeModel.DictionaryLink.set -> void
 Dynamo.Graph.Nodes.NodeModel.DismissedAlerts.get -> System.Collections.ObjectModel.ObservableCollection<string>
 Dynamo.Graph.Nodes.NodeModel.DismissedAlerts.set -> void
 Dynamo.Graph.Nodes.NodeModel.DismissedAlertsCount.get -> int
@@ -2696,7 +2694,6 @@ readonly Dynamo.Models.DynamoModel.SearchModel -> Dynamo.Search.NodeSearchModel
 readonly Dynamo.Search.SearchElements.NodeSearchElement.keywordWeights -> System.Collections.Generic.List<double>
 static Dynamo.Configuration.Configurations.BackupFileNamePrefix -> string
 static Dynamo.Configuration.Configurations.DynamoBimForum -> string
-static Dynamo.Configuration.Configurations.DynamoDictionary -> string
 static Dynamo.Configuration.Configurations.DynamoDownloadLink -> string
 static Dynamo.Configuration.Configurations.DynamoPrimer -> string
 static Dynamo.Configuration.Configurations.DynamoSiteLink -> string

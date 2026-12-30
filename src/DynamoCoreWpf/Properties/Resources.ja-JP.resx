@@ -566,9 +566,6 @@
   <data name="DynamoViewFileMenuSaveAs" xml:space="preserve">
     <value>名前を付けて保存(_A)...</value>
   </data>
-  <data name="DynamoViewHelpDictionary" xml:space="preserve">
-    <value>Dynamo ディクショナリ(_C)</value>
-  </data>
   <data name="DynamoViewHelpMenu" xml:space="preserve">
     <value>ヘルプ(_H)</value>
   </data>
@@ -1849,9 +1846,6 @@
   </data>
   <data name="StartPageDiscussionForum" xml:space="preserve">
     <value>ディスカッション フォーラム</value>
-  </data>
-  <data name="StartPageDynamoDictionary" xml:space="preserve">
-    <value>Dynamo ディクショナリ</value>
   </data>
   <data name="StartPageDynamoPrimer" xml:space="preserve">
     <value>Dynamo Primer</value>

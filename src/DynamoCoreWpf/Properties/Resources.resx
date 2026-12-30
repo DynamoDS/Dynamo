@@ -802,9 +802,6 @@
   <data name="StartPageDiscussionForum" xml:space="preserve">
     <value>Discussion forum</value>
   </data>
-  <data name="StartPageDynamoDictionary" xml:space="preserve">
-    <value>Dynamo Dictionary</value>
-  </data>
   <data name="StartPageFiles" xml:space="preserve">
     <value>FILES</value>
   </data>
@@ -2588,10 +2585,6 @@ Want to publish a different package?</value>
   </data>
   <data name="SolutionToFolderNotWritatbleError" xml:space="preserve">
     <value>Please update the permissions or go to Preferences &gt;Node and Package Paths...' to change your default directory.</value>
-  </data>
-  <data name="DynamoViewHelpDictionary" xml:space="preserve">
-    <value>Dynamo Di_ctionary</value>
-    <comment>Help menu | Go to Dynamo dictionary</comment>
   </data>
   <data name="RerunButton" xml:space="preserve">
     <value>Apply Changes</value>

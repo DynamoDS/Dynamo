@@ -566,9 +566,6 @@ No se preocupe; tendrá la opción de guardar su trabajo.</value>
   <data name="DynamoViewFileMenuSaveAs" xml:space="preserve">
     <value>Guardar _como...</value>
   </data>
-  <data name="DynamoViewHelpDictionary" xml:space="preserve">
-    <value>Di_ccionario de Dynamo</value>
-  </data>
   <data name="DynamoViewHelpMenu" xml:space="preserve">
     <value>Ay_uda</value>
   </data>
@@ -1849,9 +1846,6 @@ Los siguientes montajes se han cargado varias veces:
   </data>
   <data name="StartPageDiscussionForum" xml:space="preserve">
     <value>Foro de discusión</value>
-  </data>
-  <data name="StartPageDynamoDictionary" xml:space="preserve">
-    <value>Diccionario de Dynamo</value>
   </data>
   <data name="StartPageDynamoPrimer" xml:space="preserve">
     <value>Dynamo Primer</value>

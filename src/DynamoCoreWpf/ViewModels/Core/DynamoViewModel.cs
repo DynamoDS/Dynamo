@@ -4220,16 +4220,6 @@ namespace Dynamo.ViewModels
             return true;
         }
 
-        public void GoToDictionary(object parameter)
-        {
-            Process.Start(new ProcessStartInfo("explorer.exe", Configurations.DynamoDictionary) { UseShellExecute = true });
-        }
-
-        internal bool CanGoToDictionary(object parameter)
-        {
-            return true;
-        }
-
         private void DisplayStartPage(object parameter)
         {
             this.ShowStartPage = true;

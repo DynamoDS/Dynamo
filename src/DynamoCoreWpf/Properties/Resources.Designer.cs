@@ -2271,15 +2271,6 @@ namespace Dynamo.Wpf.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Dynamo Di_ctionary.
-        /// </summary>
-        public static string DynamoViewHelpDictionary {
-            get {
-                return ResourceManager.GetString("DynamoViewHelpDictionary", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to _Help.
         /// </summary>
         public static string DynamoViewHelpMenu {
@@ -10822,15 +10813,6 @@ namespace Dynamo.Wpf.Properties {
         public static string StartPageDiscussionForum {
             get {
                 return ResourceManager.GetString("StartPageDiscussionForum", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Dynamo Dictionary.
-        /// </summary>
-        public static string StartPageDynamoDictionary {
-            get {
-                return ResourceManager.GetString("StartPageDynamoDictionary", resourceCulture);
             }
         }
         

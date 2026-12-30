@@ -26,7 +26,7 @@
 <p> Tato chybová zpráva naznačuje, že používáte seznam seznamů, které nejsou ve správném formátu. Seznam lze použít například takto: <code>[1,2,3,[4,5,6],7]</code>. Prvky se zde nacházejí v různých úrovních, což způsobí chybu. Pokud však seznam použijete takto: <code>[[1,2,3][4,5,6,7]]</code>, k chybě nedojde, protože jsou prvky vždy dvě úrovně hluboko.  </p>
 
 <h4>Jak provést opravu</h4>
-<p>Chcete-li tento problém vyřešit, ujistěte se, že seznam, který jste odeslali jako vstup do vašeho uzlu, má konzistentní úrovně (tj. k jednotlivým prvkům lze získat přístup pomocí stejné úrovně seznamu). Další možností je příkaz <a href="https://dictionary.dynamobim.com/2/#/List/Organize/Action/NormalizeDepth"><code>List.NormalizeDepth</code></a>, který umožňuje získat seznam s konzistentními úrovněmi, ale seznam nemusí být ve správném formátu. </p>
+<p>Chcete-li tento problém vyřešit, ujistěte se, že seznam, který jste odeslali jako vstup do vašeho uzlu, má konzistentní úrovně (tj. k jednotlivým prvkům lze získat přístup pomocí stejné úrovně seznamu). Další možností je příkaz <code>List.NormalizeDepth</code>, který umožňuje získat seznam s konzistentními úrovněmi, ale seznam nemusí být ve správném formátu. </p>
 
 <h4>Další informace</h4>
 <p>Další informace naleznete v <a href="https://forum.dynamobim.com/search?q=array%20rank%20reduction"><span> příspěvcích na fóru Dynamobim na téma &quot;<strong>array rank reduction</strong>&quot;</span></a>.</p>

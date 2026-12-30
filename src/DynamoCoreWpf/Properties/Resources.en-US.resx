@@ -657,10 +657,6 @@ Don't worry, you'll have the option to save your work.</value>
     <value>Save _As...</value>
     <comment>File menu | Save as</comment>
   </data>
-  <data name="DynamoViewHelpDictionary" xml:space="preserve">
-    <value>Dynamo Di_ctionary</value>
-    <comment>Help menu | Go to Dynamo Dictionary</comment>
-  </data>
   <data name="DynamoViewHelpMenu" xml:space="preserve">
     <value>_Help</value>
     <comment>Help menu</comment>
@@ -2106,9 +2102,6 @@ Want to publish a different package?</value>
   </data>
   <data name="StartPageDiscussionForum" xml:space="preserve">
     <value>Discussion forum</value>
-  </data>
-  <data name="StartPageDynamoDictionary" xml:space="preserve">
-    <value>Dynamo Dictionary</value>
   </data>
   <data name="StartPageDynamoPrimer" xml:space="preserve">
     <value>Dynamo Primer</value>

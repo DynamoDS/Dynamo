@@ -26,9 +26,9 @@
 <p>Questo messaggio di errore indica che le linee generate da un nodo PolyCurve non formano una curva chiusa.</p>
 
 <h4>Come risolvere questo problema</h4>
-<p>Ciò potrebbe essere dovuto al fatto che l'output del nodo PolyCurve contiene valori null. Verificare in ogni elenco generato dal nodo PolyCurve se le curve si collegano in una linea continua. Per eseguire questa operazione, nascondere l'anteprima della geometria di tutti i nodi (fare clic con il pulsante destro del mouse sul nodo o sulla selezione di nodi per nascondere l'anteprima della geometria), quindi utilizzare <a href="https://dictionary.dynamobim.com/2/#/List/Inspect/Action/GetItemAtIndex"><code>List.GetItemAtIndex</code></a> per un elenco alla volta da visualizzare. </p>
+<p>Ciò potrebbe essere dovuto al fatto che l'output del nodo PolyCurve contiene valori null. Verificare in ogni elenco generato dal nodo PolyCurve se le curve si collegano in una linea continua. Per eseguire questa operazione, nascondere l'anteprima della geometria di tutti i nodi (fare clic con il pulsante destro del mouse sul nodo o sulla selezione di nodi per nascondere l'anteprima della geometria), quindi utilizzare <code>List.GetItemAtIndex</code> per un elenco alla volta da visualizzare. </p>
 
-<p>Inoltre, questo errore spesso si verifica con i contorni del locale. Provare ad utilizzare <a href="https://dictionary.dynamobim.com/2/#/Revit/Elements/Room/Query/CenterBoundary"><code>Room.CenterBoundary</code></a> per estrarre le curve.</p>
+<p>Inoltre, questo errore spesso si verifica con i contorni del locale. Provare ad utilizzare <code>Room.CenterBoundary</code> per estrarre le curve.</p>
 
 <h4>Ulteriori informazioni</h4>
 <p>Per saperne di più, consultare i <a href="https://forum.dynamobim.com/search?q=curve%20join%20produced%20more%20than%20one%20WIRE%20in%20Polycurve"><span>post nel forum di discussione di Dynamobim &quot;<strong>curve join produced more than one wire in polycurve</strong>&quot;</span></a>.</p>

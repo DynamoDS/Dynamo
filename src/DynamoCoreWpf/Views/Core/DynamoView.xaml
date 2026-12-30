@@ -692,9 +692,6 @@
                         <MenuItem Name="SamplesMenu"
                                   Header="{x:Static p:Resources.DynamoViewHepMenuSamples}"
                                   IsEnabled="{Binding Path=HomeSpaceViewModel.RunSettingsViewModel.RunEnabled}" />
-                        <MenuItem Name="ViewDictionary"
-                                  Command="{Binding GoToDictionaryCommand}"
-                                  Header="{x:Static p:Resources.DynamoViewHelpDictionary}" />
                         <MenuItem Name="ViewDynamoWebsite"
                                   Command="{Binding GoToWebsiteCommand}"
                                   Header="{x:Static p:Resources.DynamoViewHelpMenuGotoWebsite}" />
