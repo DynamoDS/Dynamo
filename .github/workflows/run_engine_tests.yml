@@ -28,6 +28,13 @@ on:
 env:
   TEST_CATEGORY_FILTER: ${{ github.event.inputs.category_filter || 'Category!=Failure' }}
 
+# A newer push to the same PR supersedes this run, so cancel the stale one.
+# Other events (push to master, schedule, dispatch) get a group per run, so
+# they are never cancelled or queued behind each other.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   run_engine_tests:
     name: Engine Tests (ProtoTest)
@@ -84,7 +91,7 @@ jobs:
       # typo'd category or a missing NUnit adapter), which would make the gate
       # silently pass. Parse the TRX and fail unless tests actually ran.
       - name: Verify tests executed
-        if: always()
+        if: ${{ !cancelled() }}
         run: |
           $trx = Get-ChildItem "${{ github.workspace }}\TestResults\*.trx" -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $trx) {
@@ -101,7 +108,7 @@ jobs:
 
       - name: Publish test results
         uses: actions/upload-artifact@v7
-        if: always()
+        if: ${{ !cancelled() }}
         with:
           name: prototest-results
           path: ${{ github.workspace }}\TestResults\*.trx

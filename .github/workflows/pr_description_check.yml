@@ -4,6 +4,13 @@ on:
   pull_request:
     types: [opened, edited, reopened]
 
+# This workflow runs when a PR is opened, edited or reopened, not on pushes.
+# A newer one of these events on the same PR supersedes this run, so cancel
+# the stale one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check_release_notes:
     runs-on: ubuntu-latest
