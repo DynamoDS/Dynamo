@@ -1,5 +1,5 @@
 ## In Depth
-IsLeapYear will return a boolean value based on whether a dateTime falls within a Leap Year. In the example below, a dateTime of 2016 returns true!
+IsLeapYear will return a boolean value based on whether a given year (an integer) is a leap year. In the example below, the year 2016 returns true.
 ___
 ## Example File
 

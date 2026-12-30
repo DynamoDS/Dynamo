@@ -1,5 +1,5 @@
 ## In Depth
-MaxValue will return the maximum value that a TimeSpan can have. In the example below, a TimeSpan of 10,675,199 Days, 2 Hours, 28 Minutes, 5 Seconds, 477 Milliseconds is returned.
+MaxValue will return the latest date and time that a dateTime can represent. In the example below, the dateTime December 31, 9999 11:59 PM is returned.
 ___
 ## Example File
 

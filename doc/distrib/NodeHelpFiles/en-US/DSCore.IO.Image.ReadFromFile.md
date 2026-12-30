@@ -1,5 +1,5 @@
 ## In Depth
-Read From File takes a file as input. The file should be a text file that has data separated by commas. The different lines in the file correspond to the outer list, while the individual values in each line correspond to the inner lists. In the example below, we first use a File Path node and a File.FromPath node to create a file object that points to a text file. Then we use a ReadFromFile node to create a list from the CSV file.
+Read From File loads an image file (for example .jpg or .png) and returns it as an image object. In the example below, we first use a File Path node and a File.FromPath node to create a file object that points to an image file. Then we use a ReadFromFile node to load the image, and a Watch Image node to preview it.
 ___
 ## Example File
 

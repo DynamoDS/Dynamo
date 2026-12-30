@@ -1,5 +1,5 @@
 ## In Depth
-Subtract will return a Vector that is the difference of two other Vectors. In the example below, the difference of the a Vector with coordinates (1,0,1) and WCS Z axis results in a Vector with coordinates of (1,0,0). Adjusting the Vector Direction slider will change the vector's coordinate values and return a different subtracted vector. The Vectors are represented as Lines.
+Subtract will return a new TimeSpan that is the difference of two TimeSpans (the second is subtracted from the first). In the example below, a TimeSpan of 5 Hours is subtracted from a TimeSpan of 10 Days, resulting in 9.19:00:00 (9 Days and 19 Hours).
 ___
 ## Example File
 

@@ -1,5 +1,5 @@
 ## In Depth
-FromString will return a TimeSpan from a String. In the example below, a String "5:6:21" will return a TimeSpan of 5 Hours, 6 Minutes, and 21 Seconds.
+FromString will return a dateTime from a String. In the example below, the String "November 14, 2016 12:36 PM" returns the dateTime November 14, 2016 12:36 PM.
 ___
 ## Example File
 

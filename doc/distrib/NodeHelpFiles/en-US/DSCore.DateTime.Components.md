@@ -1,5 +1,5 @@
 ## In Depth
-Components will return the Days, Hours, Minutes, etc of a TimeSpan. In the example below, a TimeSpan of 5:16:21 returns 0 Days, 5 Hours, 6 Minutes, 21 Seconds, and 0 Milliseconds.
+Components returns the year, month, day, hour, minute, second and millisecond of a DateTime as separate outputs. In the example below, the current date and time from DateTime.Now is split into its components, and Watch nodes show the year, month, day and hour.
 ___
 ## Example File
 
