@@ -989,6 +989,18 @@ namespace Dynamo.ViewModels
         }
 
         /// <summary>
+        /// True if a person's edit split the AI Assistant turn that changed this node across undo steps.
+        /// </summary>
+        internal bool IsAIChangeTurnSplit
+        {
+            get
+            {
+                var change = NodeModel?.AIChange;
+                return change != null && WorkspaceViewModel.Model.IsAITurnSplit(change.TurnId);
+            }
+        }
+
+        /// <summary>
         /// Undoes the AI Assistant turn that changed this node, if it is the latest undo step. The
         /// turn's whole undo step is reverted, so every node it touched goes back.
         /// </summary>

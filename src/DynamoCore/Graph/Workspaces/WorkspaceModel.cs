@@ -1153,9 +1153,10 @@ namespace Dynamo.Graph.Workspaces
             public void Dispose()
             {
                 var owner = Interlocked.Exchange(ref workspace, null);
-                if (owner != null)
+                if (owner != null && Interlocked.Decrement(ref owner.aiEditDepth) == 0 && owner.IsUndoActionGroupOpen)
                 {
-                    Interlocked.Decrement(ref owner.aiEditDepth);
+                    // Undo becomes available again while the client's group stays open
+                    owner.UpdateUndoRedoStack();
                 }
             }
         }
@@ -1441,6 +1442,15 @@ namespace Dynamo.Graph.Workspaces
             return !string.IsNullOrEmpty(turnId)
                 && CanUndo
                 && string.Equals(undoRecorder.TopActionGroupAITurnId, turnId, StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// True if a person's edit made during this AI Assistant turn split it across undo steps,
+        /// so it cannot be undone as one step.
+        /// </summary>
+        internal bool IsAITurnSplit(string turnId)
+        {
+            return undoRecorder != null && undoRecorder.IsAITurnSplit(turnId);
         }
 
         // Call under aiTurnsLock

@@ -34,32 +34,33 @@ namespace Dynamo.Graph.Workspaces
         }
 
         /// <summary>
-        ///     Determine if undo operation is currently possible. Always false while an undo
-        ///     action group opened by <see cref="BeginUndoActionGroup"/> is still open.
+        ///     Determine if undo operation is currently possible. False while an AI edit is
+        ///     recording into an undo action group opened by <see cref="BeginUndoActionGroup"/>.
         /// </summary>
         public bool CanUndo
         {
             get
             {
-                return (null != undoRecorder && undoRecorder.CanUndo && !undoRecorder.IsCoalescingScopeOpen);
+                return (null != undoRecorder && undoRecorder.CanUndo && !IsUndoBlockedByAIEdit);
             }
         }
 
         /// <summary>
-        ///     Determine if redo operation is currently possible. Always false while an undo
-        ///     action group opened by <see cref="BeginUndoActionGroup"/> is still open.
+        ///     Determine if redo operation is currently possible. False while an AI edit is
+        ///     recording into an undo action group opened by <see cref="BeginUndoActionGroup"/>.
         /// </summary>
         public bool CanRedo
         {
             get
             {
-                return (null != undoRecorder && undoRecorder.CanRedo && !undoRecorder.IsCoalescingScopeOpen);
+                return (null != undoRecorder && undoRecorder.CanRedo && !IsUndoBlockedByAIEdit);
             }
         }
 
+        private bool IsUndoBlockedByAIEdit => undoRecorder.IsCoalescingScopeOpen && IsAIEditInProgress;
+
         /// <summary>
         /// True while an undo action group opened by <see cref="BeginUndoActionGroup"/> is still open.
-        /// Undo and redo are unavailable while a group is open.
         /// </summary>
         public bool IsUndoActionGroupOpen
         {
@@ -71,26 +72,19 @@ namespace Dynamo.Graph.Workspaces
 
         /// <summary>
         /// Opens an undo action group that stays open until the returned object is disposed, so that
-        /// every change recorded in the meantime is reverted by a SINGLE undo.
+        /// the edits made inside <see cref="BeginAIEdit"/> in the meantime are reverted by a SINGLE undo.
+        /// Any other edit is its own undo step.
         /// </summary>
         /// <remarks>
         /// <para>
-        /// Individual workspace operations keep recording exactly as they do outside a group, each
-        /// one landing on the undo stack as usual; disposing the returned object merges everything
-        /// they recorded into a single undo step. That is what an automation client (for example an
-        /// assistant applying a batch of edits in response to a single user request) needs so the
-        /// user can reverse the whole batch with one undo rather than one undo per internal
-        /// operation. The number of internal undo steps an operation occupies is an implementation
-        /// detail and varies per operation, so it is not something a client can compensate for by
-        /// counting.
+        /// Individual workspace operations keep recording exactly as they do outside a group.
+        /// Disposing the returned object merges the steps recorded inside <see cref="BeginAIEdit"/>
+        /// into one, so a user can reverse an automation client's batch with one undo. How many
+        /// steps an operation occupies varies, so a client cannot compensate by counting.
         /// </para>
         /// <para>
-        /// The caller MUST dispose the returned object. While a group is open, undo and redo do
-        /// nothing and <see cref="CanUndo"/> and <see cref="CanRedo"/> report false, so a group
-        /// that is never closed leaves undo unavailable for the rest of the session. Callers that
-        /// cannot use a <c>using</c> block — because the group spans several separate calls — must
-        /// hold the object and dispose it on every exit path, including error paths. Disposing it
-        /// more than once is safe.
+        /// The caller MUST dispose the returned object, on every exit path. Disposing it more than
+        /// once is safe.
         /// </para>
         /// <para>
         /// A group in which nothing was recorded leaves the undo stack untouched, so opening and

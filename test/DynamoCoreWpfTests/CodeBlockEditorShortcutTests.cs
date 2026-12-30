@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Windows;
+using CoreNodeModels.Input;
 using System.Windows.Input;
 using ModifierKeys = System.Windows.Input.ModifierKeys;
 using Dynamo.Graph.Nodes;
@@ -144,6 +145,49 @@ namespace DynamoCoreWpfTests
             Assert.AreEqual("a=1;", codeBlock.Code);
             Assert.IsFalse(editor.IsKeyboardFocusWithin);
             Assert.AreEqual(codeBlock.GUID, Model.CurrentWorkspace.Nodes.Single().GUID);
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenFirstCommitFollowsMergedAICreationsThenNoCreationIsLost()
+        {
+            var workspace = Model.CurrentWorkspace;
+            var number = new DoubleInput();
+            var codeBlock = new CodeBlockNodeModel(Model.LibraryServices);
+
+            using (workspace.BeginUndoActionGroup())
+            {
+                using (workspace.BeginAIEdit())
+                {
+                    Model.ExecuteCommand(new DynamoModel.CreateNodeCommand(number, 0, 0, false, false));
+                    Model.ExecuteCommand(new DynamoModel.CreateNodeCommand(codeBlock, 0, 0, true, false));
+                }
+
+                DispatcherUtil.DoEvents();
+
+                // The person types into the empty code block the AI created, which seals the AI's
+                // two creations into one undo step
+                var editor = View.ChildOfType<CodeBlockEditor>();
+                var textArea = editor.ChildOfType<TextArea>();
+                editor.SetFocus();
+                textArea.Document.Text = "a=1";
+                RaiseKey(textArea, Keyboard.PreviewKeyDownEvent);
+                RaiseKey(textArea, Keyboard.PreviewKeyUpEvent);
+                DispatcherUtil.DoEvents();
+                Assert.AreEqual("a=1;", codeBlock.Code);
+            }
+
+            Undo();
+            Assert.IsTrue(string.IsNullOrEmpty(codeBlock.Code), "The person's edit is its own undo step.");
+            Assert.AreEqual(2, workspace.Nodes.Count());
+
+            Undo();
+            Assert.AreEqual(0, workspace.Nodes.Count(), "Both AI creations are still undoable.");
+        }
+
+        private void Undo()
+        {
+            Model.ExecuteCommand(new DynamoModel.UndoRedoCommand(DynamoModel.UndoRedoCommand.Operation.Undo));
         }
 
         private static void RaiseKey(TextArea textArea, RoutedEvent routedEvent)

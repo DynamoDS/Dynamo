@@ -758,7 +758,8 @@ namespace Dynamo.UI.Controls
                 viewModel.PortName,
                 change,
                 node.CanUndoAIChange,
-                node.GetNextAIChangedInput(viewModel) != null);
+                node.GetNextAIChangedInput(viewModel) != null,
+                node.IsAIChangeTurnSplit);
         }
 
         /// <summary>
@@ -772,7 +773,8 @@ namespace Dynamo.UI.Controls
             var node = viewModel.NodeViewModel;
             aiChangePopover.UpdateActions(
                 node.CanUndoAIChange,
-                node.GetNextAIChangedInput(viewModel) != null);
+                node.GetNextAIChangedInput(viewModel) != null,
+                node.IsAIChangeTurnSplit);
         }
 
         // Only listen to the undo stack while the popover is open, so idle ports cost nothing

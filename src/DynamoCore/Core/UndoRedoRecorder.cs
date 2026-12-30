@@ -69,6 +69,11 @@ namespace Dynamo.Core
         /// ReloadModel instead.
         /// </summary>
         void MarkAsModified();
+
+        /// <summary>
+        /// True while an AI client (DynamoMCP) is editing; other edits are a person's.
+        /// </summary>
+        bool IsAIEditInProgress { get; }
     }
 
     internal class UndoRedoRecorder : LogSourceBase
@@ -95,16 +100,20 @@ namespace Dynamo.Core
         private HashSet<Guid> offTrackModels;
 
         // Nesting depth of coalescing scopes (see BeginCoalescingScope), and the undo stack
-        // depth at which the outermost one was opened. Every action group above that mark was
-        // pushed by an operation that ran inside the scope, and the whole run of them is
-        // merged into a single group when the scope closes.
+        // depth where the current AI run of the open scope began. Groups above this mark are
+        // merged on close, or earlier when a person's edit seals the run.
         private int coalescingDepth;
         private int coalescingStackMark;
+        private bool currentActionGroupIsAIEdit;
 
         // The AI Assistant turn that recorded into the open coalescing scope (see
         // TagCoalescingScopeWithAITurn), or null. Empty when more than one turn did: the group the
         // scope leaves then holds several turns' edits and belongs to none of them.
         private string coalescingAITurnId;
+
+        // Set once a person's action split the open scope's undo step; its turn then names no step
+        private bool coalescingScopeSplit;
+        private readonly HashSet<string> splitAITurnIds = new HashSet<string>(StringComparer.Ordinal);
 
         #endregion
 
@@ -145,6 +154,7 @@ namespace Dynamo.Core
             if (isRoot)
             {
                 currentActionGroup = document.CreateElement(ActionGroup);
+                currentActionGroupIsAIEdit = undoClient.IsAIEditInProgress;
             }
             return new ActionGroupDisposable(this, isRoot);
         }
@@ -163,7 +173,22 @@ namespace Dynamo.Core
             // the corresponding EndActionGroup method, then the action group 
             // is discarded.
             if (currentActionGroup.HasChildNodes)
+            {
+                // A person's edit inside a scope becomes its own undo step, splitting the AI's
+                // edits around it. Selection-only groups do not count as edits.
+                var isPersonsEdit = coalescingDepth > 0
+                    && !currentActionGroupIsAIEdit
+                    && !undoClient.IsAIEditInProgress
+                    && currentActionGroup.GetAttribute(AffectsSavedStateAttrib) == bool.TrueString;
+
+                if (isPersonsEdit)
+                    SealCoalescingScope();
+
                 undoStack.Push(currentActionGroup);
+
+                if (isPersonsEdit)
+                    coalescingStackMark = undoStack.Count;
+            }
 
             currentActionGroup = null;
             undoClient.UpdateUndoRedoStack();
@@ -171,9 +196,9 @@ namespace Dynamo.Core
 
         /// <summary>
         /// Opens a coalescing scope, in which operations record exactly as they do outside one
-        /// -- each opening and closing its own action group -- and every action group that
-        /// reaches the undo stack while the scope is open is merged into a single group when
-        /// the outermost scope closes, so the whole batch is reverted by a single undo.
+        /// -- each opening and closing its own action group. AI edits recorded while the scope
+        /// is open are merged into a single group when the outermost scope closes, so that
+        /// batch is reverted by a single undo. Any other edit stays its own undo step.
         /// </summary>
         /// <remarks>
         /// <para>
@@ -187,11 +212,6 @@ namespace Dynamo.Core
         /// whichever was recorded first (see RecordActionInternal), losing for instance the
         /// deletion in a batch that modified a model and then deleted it.
         /// </para>
-        /// <para>
-        /// Undo and redo are unavailable while a scope is open, since either would move a group
-        /// that is about to be merged. They no-op rather than throw, and the owning workspace
-        /// reports CanUndo and CanRedo as false, so UI bound to them disables itself.
-        /// </para>
         /// </remarks>
         /// <returns>An object that closes the scope when disposed.</returns>
         internal IDisposable BeginCoalescingScope()
@@ -200,6 +220,7 @@ namespace Dynamo.Core
             {
                 coalescingStackMark = undoStack.Count;
                 coalescingAITurnId = null;
+                coalescingScopeSplit = false;
             }
 
             coalescingDepth++;
@@ -213,7 +234,7 @@ namespace Dynamo.Core
         private void EndCoalescingScope()
         {
             if (coalescingDepth == 0)
-                throw new InvalidOperationException("No open coalescing scope to end");
+                return;
 
             coalescingDepth--;
             if (coalescingDepth > 0)
@@ -240,6 +261,26 @@ namespace Dynamo.Core
         }
 
         /// <summary>
+        /// Merges what the open scope recorded so far into one undo step, so a person's action
+        /// can follow it as a separate step. The scope stays open.
+        /// </summary>
+        private void SealCoalescingScope()
+        {
+            if (undoStack.Count - coalescingStackMark >= 2)
+                MergeActionGroupsAbove(coalescingStackMark);
+
+            // The turn is now split across undo steps, so none of them names it
+            if (undoStack.Count > coalescingStackMark)
+            {
+                coalescingScopeSplit = true;
+                if (!string.IsNullOrEmpty(coalescingAITurnId))
+                    splitAITurnIds.Add(coalescingAITurnId);
+                if (coalescingAITurnId != null)
+                    coalescingAITurnId = string.Empty;
+            }
+        }
+
+        /// <summary>
         /// Marks the open coalescing scope as holding an AI Assistant turn's edits, so the action
         /// group it leaves on the undo stack names the turn (see <see cref="TopActionGroupAITurnId"/>).
         /// Does nothing outside a scope. A scope more than one turn recorded into names none.
@@ -249,6 +290,13 @@ namespace Dynamo.Core
         {
             if (coalescingDepth == 0 || string.IsNullOrEmpty(turnId))
                 return;
+
+            if (coalescingScopeSplit)
+            {
+                splitAITurnIds.Add(turnId);
+                coalescingAITurnId = string.Empty;
+                return;
+            }
 
             if (coalescingAITurnId == null)
             {
@@ -300,13 +348,16 @@ namespace Dynamo.Core
 
         public void Undo()
         {
-            if (coalescingDepth > 0)
+            if (coalescingDepth > 0 && undoClient.IsAIEditInProgress)
                 return; // A batch is being recorded, see BeginCoalescingScope.
 
             EnsureValidRecorderStates();
 
             if (CanUndo == false)
                 return; // Nothing to be undone.
+
+            if (coalescingDepth > 0)
+                SealCoalescingScope();
 
             // Before undo operation, ensure the top-most item on the undo
             // stack is pushed onto the redo stack so that the same action can 
@@ -318,7 +369,7 @@ namespace Dynamo.Core
 
         public void Redo()
         {
-            if (coalescingDepth > 0)
+            if (coalescingDepth > 0 && undoClient.IsAIEditInProgress)
                 return; // A batch is being recorded, see BeginCoalescingScope.
 
             EnsureValidRecorderStates();
@@ -326,9 +377,16 @@ namespace Dynamo.Core
             if (CanRedo == false)
                 return; // Nothing to be redone.
 
+            if (coalescingDepth > 0)
+                SealCoalescingScope();
+
             // Top-most group gets moved from redo stack to undo stack.
             XmlElement topMostAction = PopActionGroupFromRedoStack();
             RedoActionGroup(topMostAction); // Perform the actual redo activities.
+
+            // Keep the redone step out of the AI's next undo step
+            if (coalescingDepth > 0)
+                coalescingStackMark = undoStack.Count;
         }
 
         /// <summary>
@@ -342,6 +400,7 @@ namespace Dynamo.Core
             EnsureValidRecorderStates();
             undoStack.Clear();
             redoStack.Clear();
+            splitAITurnIds.Clear();
 
             // An open coalescing scope cannot keep a mark referring to a depth the stack no
             // longer has; it merges whatever gets recorded from here on instead.
@@ -449,12 +508,18 @@ namespace Dynamo.Core
         /// <summary>
         /// True while a coalescing scope is open — that is, between a
         /// <see cref="BeginCoalescingScope"/> call and the disposal of the outermost object it
-        /// returned. Undo and redo are unavailable for the duration, so a caller that holds a
-        /// scope open across several separate operations needs to be able to ask whether one is
-        /// currently open. See
+        /// returned. See
         /// <see cref="Dynamo.Graph.Workspaces.WorkspaceModel.BeginUndoActionGroup"/>.
         /// </summary>
         internal bool IsCoalescingScopeOpen { get { return coalescingDepth > 0; } }
+
+        /// <summary>
+        /// True if a person's edit, undo or redo split this AI Assistant turn across undo steps.
+        /// </summary>
+        internal bool IsAITurnSplit(string turnId)
+        {
+            return !string.IsNullOrEmpty(turnId) && splitAITurnIds.Contains(turnId);
+        }
 
         /// <summary>
         /// The AI Assistant turn whose edits the next undo would revert, or null if that undo step
@@ -555,6 +620,22 @@ namespace Dynamo.Core
             XmlAttribute actionAttribute = document.CreateAttribute(UserActionAttrib);
             actionAttribute.Value = action;
             childNode.Attributes.Append(actionAttribute);
+        }
+
+        /// <summary>
+        /// True if the undo step under the top one records only the creation of the given model.
+        /// </summary>
+        internal bool IsCreationOnlyStepBelowTop(ModelBase model)
+        {
+            if (undoStack.Count < 2)
+                return false;
+
+            var group = undoStack.ElementAt(1);
+            return group.ChildNodes.Count == 1
+                && group.FirstChild is XmlElement element
+                && element.GetAttribute(UserActionAttrib) == UserAction.Creation.ToString()
+                && Guid.TryParse(element.GetAttribute("guid"), out var guid)
+                && guid == model.GUID;
         }
 
         internal XmlElement PopActionGroupFromUndoStack()
@@ -774,11 +855,8 @@ namespace Dynamo.Core
         {
             private readonly UndoRedoRecorder recorder;
 
-            // EndCoalescingScope throws when no scope is open, so a second Dispose() would throw
-            // rather than no-op. A `using` block never disposes twice, but this object is meant to
-            // be held across several separate calls (WorkspaceModel.BeginUndoActionGroup), which
-            // can reach a second dispose on an error or teardown path; and a disposable that
-            // throws on redispose is a trap, all the more so for one that is public API.
+            // A second Dispose() must not close an enclosing scope; the handle is held across
+            // separate calls (WorkspaceModel.BeginUndoActionGroup).
             private bool disposed;
 
             public CoalescingScopeDisposable(UndoRedoRecorder recorder)
@@ -887,6 +965,10 @@ namespace Dynamo.Core
                 // affecting the node and its connectors.
                 using (recorder.BeginActionGroup())
                 {
+                    // Connectors changed, so the rebuilt group is a real edit; without this a
+                    // person's edit would not be told apart from a selection change.
+                    recorder.currentActionGroup.SetAttribute(AffectsSavedStateAttrib, bool.TrueString);
+
                     // For each of the deleted connectors, record its respective
                     // XmlElement that was serialized before they were deleted.
                     var deletionString = UserAction.Deletion.ToString();

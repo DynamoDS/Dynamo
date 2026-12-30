@@ -678,6 +678,38 @@ namespace DynamoCoreWpfTests
 
         [Test]
         [Category("UnitTests")]
+        public void UndoThisChangeExplainsWhenThePersonsEditSplitTheTurn()
+        {
+            var number = AddNumberNode();
+            var other = AddNumberNode();
+            var node = AddTwoInputNode();
+
+            using (Workspace.BeginUndoActionGroup())
+            {
+                using (Workspace.BeginAIEdit())
+                {
+                    SetValue(number, "2");
+                }
+
+                SetValue(other, "5");
+
+                using (Workspace.BeginAIEdit())
+                {
+                    SetValue(number, "3");
+                    Workspace.RecordAINodeChange(node.GUID, AIChangeKind.Modified, TurnA, "a", null, "Number.out");
+                }
+            }
+
+            DispatcherUtil.DoEvents();
+
+            var popover = OpenPopover(PortViewOf(node, "a"));
+
+            Assert.IsFalse(popover.UndoButton.IsEnabled);
+            Assert.AreEqual("You edited the graph during this turn. Use Undo (Ctrl+Z) to undo it step by step.", popover.UndoButton.ToolTip);
+        }
+
+        [Test]
+        [Category("UnitTests")]
         public void OpenPopoverDisablesUndoThisChangeWhenALaterEditIsRecorded()
         {
             var number = AddNumberNode();

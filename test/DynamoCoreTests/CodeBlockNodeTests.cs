@@ -2146,6 +2146,7 @@ var06 = g;
             Assert.AreEqual(1, target.InPorts[0].Connectors.Count);
 
             using (CurrentDynamoModel.CurrentWorkspace.BeginUndoActionGroup())
+            using (CurrentDynamoModel.CurrentWorkspace.BeginAIEdit())
             {
                 UpdateCodeBlockNodeContent(source, "a = 1;");
             }
@@ -2158,6 +2159,51 @@ var06 = g;
             // The code change and the connector it dropped are both reverted by that one undo.
             Assert.AreEqual(2, source.OutPorts.Count);
             Assert.AreEqual(1, target.InPorts[0].Connectors.Count);
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenPersonsCodeChangeDropsConnectorInsideUndoActionGroupThenItIsItsOwnUndoStep()
+        {
+            var source = CreateCodeBlockNode();
+            UpdateCodeBlockNodeContent(source, "a = 1;\nb = 2;");
+
+            var target = CreateCodeBlockNode();
+            UpdateCodeBlockNodeContent(target, "x;");
+
+            var other = CreateCodeBlockNode();
+            UpdateCodeBlockNodeContent(other, "1;");
+
+            CurrentDynamoModel.ExecuteCommand(new DynCmd.MakeConnectionCommand(
+                source.GUID, 1, PortType.Output, DynCmd.MakeConnectionCommand.Mode.Begin));
+            CurrentDynamoModel.ExecuteCommand(new DynCmd.MakeConnectionCommand(
+                target.GUID, 0, PortType.Input, DynCmd.MakeConnectionCommand.Mode.End));
+
+            var workspace = CurrentDynamoModel.CurrentWorkspace;
+            using (workspace.BeginUndoActionGroup())
+            {
+                using (workspace.BeginAIEdit())
+                {
+                    UpdateCodeBlockNodeContent(other, "2;");
+                }
+
+                // The person's code change drops the connector
+                UpdateCodeBlockNodeContent(source, "a = 1;");
+
+                using (workspace.BeginAIEdit())
+                {
+                    UpdateCodeBlockNodeContent(other, "3;");
+                }
+            }
+
+            workspace.Undo();
+            Assert.AreEqual("2;", other.Code);
+            Assert.AreEqual(1, source.OutPorts.Count, "The person's edit is not undone with the AI's.");
+
+            workspace.Undo();
+            Assert.AreEqual(2, source.OutPorts.Count);
+            Assert.AreEqual(1, target.InPorts[0].Connectors.Count);
+            Assert.AreEqual("2;", other.Code);
         }
 
         #endregion
