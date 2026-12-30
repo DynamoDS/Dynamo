@@ -1,5 +1,5 @@
 ## In Depth
-Project Input Onto will project an input geometry onto a given surface along a given direction. In the example below, we first create a surface by using a BySweep2Rails. This is the surface we will project onto. We make a circle at the origin to use as the geometry to project, and simply use the world Z-direction as the direction vector for projection. The result is a circle projected onto the surface.
+Project Input Onto projects input geometry (currently points or curves only) onto a solid along a given direction. In the example below, we first create a cube using Cuboid.ByLengths. This is the solid we will project onto. We make a circle on a plane facing the X axis, positioned with three number sliders, and use the world X-direction as the projection vector. The result is the circle projected onto the side of the cube.
 ___
 ## Example File
 

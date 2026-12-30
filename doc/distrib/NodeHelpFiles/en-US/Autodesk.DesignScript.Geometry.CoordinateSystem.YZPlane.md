@@ -1,5 +1,5 @@
 ## In Depth
-YZPlane returns a plane in Dynamo from a reference point in the Revit conceptual design environment.
+YZPlane returns a Plane on the Y and Z axes of the input CoordinateSystem, with its origin at the CoordinateSystem origin. In the example below, a plane is placed on the YZ axes of a rotated CoordinateSystem.
 ___
 ## Example File
 

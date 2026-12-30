@@ -1,5 +1,5 @@
 ## In Depth
-XAxis will return a Vector that represents the WorldCoordinateSystem X axis. In the example below, the Vector returned is used to create a Line that follows the WCS X axis.
+Plane XAxis returns the X axis (X basis Vector) of the input plane. In the example below, we first use a set of random points to create a Plane by Best Fit Through Points, then use XAxis to get the plane's X axis vector.
 ___
 ## Example File
 

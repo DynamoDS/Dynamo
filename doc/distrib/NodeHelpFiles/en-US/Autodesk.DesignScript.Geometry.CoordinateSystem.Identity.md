@@ -1,5 +1,5 @@
 ## In Depth
-Identity will return what is passed in. In the example below, the Identity node is used to preview each piece of geometry created inside a Code Block.
+CoordinateSystem.Identity creates the World Coordinate System: origin at (0,0,0), X axis (1,0,0), Y axis (0,1,0) and Z axis (0,0,1). In the example below, the result is shown in a Watch node.
 ___
 ## Example File
 

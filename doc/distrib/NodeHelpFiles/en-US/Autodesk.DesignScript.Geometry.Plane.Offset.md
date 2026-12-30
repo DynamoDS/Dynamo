@@ -1,5 +1,5 @@
 ## In Depth
-Offset will create a new surface that is offset from the input surface at distance specified by the distance input. A positive distance will create the offset surface according to the Normal direction of the surface, while a negative distance will result in the offset on the opposite side of the surface. In the example below, we first create a surface by using a BySweep2Rails node. We then use a number slider to control the distance of the offset in an Offset node.
+Plane Offset creates a new Plane that is offset from the input plane in its Normal direction by the distance given in the dist input. In the example below, we use a set of random points to create a Plane by Best Fit Through Points, then use a number slider to control the dist input of a Plane.Offset node.
 ___
 ## Example File
 

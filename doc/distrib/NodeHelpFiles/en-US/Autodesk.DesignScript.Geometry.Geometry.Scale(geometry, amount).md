@@ -1,5 +1,5 @@
 ## In Depth
-`Geometry.Scale (amount)` scales an input geometry from the object centroid by an input factor. 
+`Geometry.Scale (amount)` scales an input geometry uniformly about the world origin by an input factor. 
 
 In the example below, a cone is scaled down with a number slider. The original cone edges are drawn for a visual reference.
 

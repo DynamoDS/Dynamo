@@ -1,5 +1,5 @@
 ## In Depth
-Point At Parameter will return the point on a surface specified by U and V parameters. In the example below, we first create a surface by using a BySweep2Rails node. We then use two number sliders to control the U and V values of the parameter for a PointAtParameter node.
+Point At Parameter returns the point on a curve at the given parameter, between the curve's StartParameter and EndParameter. In the example below, we use two sets of random numbers to make a list of points and build a NURBS curve with NurbsCurve.ByControlPoints. A number slider set from 0 to 1 controls the param input of a PointAtParameter node.
 ___
 ## Example File
 

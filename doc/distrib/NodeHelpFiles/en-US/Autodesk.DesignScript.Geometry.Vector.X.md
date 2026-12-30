@@ -1,5 +1,7 @@
 ## In Depth
-X returns a double representing a reference point's X coordinate value in the Revit conceptual design environment.
+`Vector.X` returns a double representing the X component of a vector.
+
+In the example below, two `Vector.X` nodes are used to compare the X values of an original and a scaled vector.
 ___
 ## Example File
 

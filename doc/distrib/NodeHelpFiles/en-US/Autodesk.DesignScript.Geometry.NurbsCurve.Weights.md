@@ -1,5 +1,5 @@
 ## In Depth
-Weights will return the Weights of a NurbsSurface as doubles in a List of Lists. In the example below, a NurbsSurface returns a list of Weights with a value of 1.
+Weights returns the weights of a NurbsCurve's control points as a list of doubles. In the example below, a NurbsCurve is created through random points with NurbsCurve.ByPoints and its weights are returned.
 ___
 ## Example File
 

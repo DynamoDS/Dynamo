@@ -5,8 +5,6 @@
 
 In the example below, a cone is translated along the X-axis. Its distance from the original cone is controlled with a number slider.
 
-In the example below, a cuboid is converted into a Solid Def. Copy the contents of the Watch node to use the Solid Def string representation in another graph.
-
 ___
 ## Example File
 

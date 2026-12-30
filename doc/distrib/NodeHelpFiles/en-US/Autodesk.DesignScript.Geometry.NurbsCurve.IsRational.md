@@ -1,5 +1,5 @@
 ## In Depth
-IsRational will return a boolean value based on whether a NurbsSurface is rational. In the example below, a NurbsSurface created by approximating a Surface returns a false value.
+IsRational returns true if the NurbsCurve is rational (any of its weights is not 1.0). In the example below, a curve created by NurbsCurve.ByPoints is tested.
 ___
 ## Example File
 

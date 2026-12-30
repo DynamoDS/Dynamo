@@ -1,5 +1,5 @@
 ## In Depth
-Origin will return a Point at the Origin of the WorldCoordinateSystem. In the example below, a Circle by centerpoint and radius is created using a Point at the WCS Origin.
+Origin returns the origin point of the input CoordinateSystem. In the example below, CoordinateSystems are created with BySphericalCoordinates, and Origin extracts each one's origin as a Point.
 ___
 ## Example File
 

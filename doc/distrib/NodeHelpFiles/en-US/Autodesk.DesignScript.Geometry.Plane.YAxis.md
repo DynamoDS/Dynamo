@@ -1,5 +1,5 @@
 ## In Depth
-YAxis will return a Vector that represents the WorldCoordinateSystem Y axis. In the example below, the Vector returned is used to create a Line that follows the WCS Y axis.
+Plane YAxis returns the Y axis (Y basis Vector) of the input plane. In the example below, we first use a set of random points to create a Plane by Best Fit Through Points, then use YAxis to get the plane's Y axis vector.
 ___
 ## Example File
 

@@ -1,7 +1,7 @@
 <!--- Autodesk.DesignScript.Geometry.CoordinateSystem.BySphericalCoordinates --->
 <!--- UYY33O65ZLXAIX5KFQN2EYDM2O5XLAGJFC4EWEKGUHZDIXLTI5BA --->
 ## In Depth
-The Point By Spherical Coordinates node creates a point located within a spherical space. Here, we set the lacing to Cross-Reference and use a range of phi and theta angles to generate a grid of points along a cylinder with a dynamic radius. The location of the sphere is set to a Coordinate System with the origin (1, 5, 1).
+CoordinateSystem.BySphericalCoordinates creates a CoordinateSystem at the given radius and angles (theta, phi), measured from the input coordinate system (cs). Here, ranges of theta and phi angles are paired with a fixed radius of 4 to place 20 coordinate systems on a spiral over a sphere. A line along each Z axis is then lofted into a surface.
 ___
 ## Example File
 

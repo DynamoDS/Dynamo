@@ -1,5 +1,5 @@
 ## In Depth
-Geometry Mirror reflects a Geometry across a defined Plane. In this example, we are Mirroring a Cone across the Y-Axis.
+Geometry Mirror reflects a Geometry across a defined Plane. In this example, we are mirroring a Cone across the YZ plane.
 ___
 ## Example File
 

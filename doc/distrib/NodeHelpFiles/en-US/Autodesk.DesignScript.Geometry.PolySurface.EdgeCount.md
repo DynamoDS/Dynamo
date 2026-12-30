@@ -1,5 +1,5 @@
 ## In Depth
-EdgeCount will return the number of Edges on a PolySurface. In the example below, an extruded hexagon has an Edge count of 18. The edges are represented as Lines.
+EdgeCount will return the number of Edges on a PolySurface. In the example below, a PolySurface is lofted between two circles, and EdgeCount returns the number of its edges.
 ___
 ## Example File
 

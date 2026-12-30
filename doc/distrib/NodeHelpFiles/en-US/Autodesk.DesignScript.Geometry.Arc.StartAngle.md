@@ -1,5 +1,5 @@
 ## In Depth
-Start Angle finds the starting angle of the ellipse arc. This is measured in degrees counter-clockwise starting from the plane X-axis. In the example, we first create an Ellipse Arc by using the XY plane and a series of number sliders. We then use Start Angle to extract the angle of the beginning pont of the ellipse.
+`Arc.StartAngle` returns the start angle of an arc in degrees, measured as the rotation from the X axis around the Z axis of the arc's coordinate system. In the example below, an arc is created from three randomly generated points with `Arc.ByThreePoints`. We then use `Arc.StartAngle` to get the angle of the start point of the arc.
 ___
 ## Example File
 

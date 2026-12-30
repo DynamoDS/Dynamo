@@ -1,5 +1,7 @@
 ## In Depth
-Y returns a double representing a reference point's Y coordinate value in the Revit conceptual design environment.
+`Vector.Y` returns a double representing the Y component of a vector.
+
+In the example below, two `Vector.Y` nodes are used to compare the Y values of an original and a scaled vector.
 ___
 ## Example File
 

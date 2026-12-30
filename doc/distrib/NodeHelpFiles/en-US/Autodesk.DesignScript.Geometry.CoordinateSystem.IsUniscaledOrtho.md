@@ -1,5 +1,5 @@
 ## In Depth
-Tests if the scaling orthogonal and are all the vectors normalized.
+Tests if the scaling is orthogonal and all the vectors are normalized.
 ___
 ## Example File
 
