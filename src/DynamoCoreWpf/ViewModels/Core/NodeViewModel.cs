@@ -924,12 +924,28 @@ namespace Dynamo.ViewModels
         /// </summary>
         internal void ReplayAIHaloGlow()
         {
+            StartAIHaloGlowAgain(pulse: false);
+        }
+
+        /// <summary>
+        /// Gives the halo one slow breath when stepping to this node (DYN-11012). No-op without an AI
+        /// change record.
+        /// </summary>
+        internal void PulseAIHaloGlow()
+        {
+            StartAIHaloGlowAgain(pulse: true);
+        }
+
+        private void StartAIHaloGlowAgain(bool pulse)
+        {
             var change = NodeModel?.AIChange;
             if (change == null) return;
 
             lock (aiHaloSync)
             {
-                var glow = AIHaloGlow.Create(AIHaloOpacity, change.Kind != AIChangeKind.Moved);
+                var glow = pulse
+                    ? AIHaloGlow.CreatePulse(AIHaloOpacity)
+                    : AIHaloGlow.Create(AIHaloOpacity, change.Kind != AIChangeKind.Moved);
                 if (isAIHaloHovered)
                 {
                     glow.Hold();
@@ -976,27 +992,53 @@ namespace Dynamo.ViewModels
         }
 
         /// <summary>
-        /// True if undo would revert the AI Assistant turn that changed this node, and only that turn
-        /// (<see cref="WorkspaceModel.CanUndoAITurn"/>).
+        /// True when "Undo this change" can put this node back as it was before the Assistant
+        /// changed it, and leave the turn's other nodes as they are.
         /// </summary>
         internal bool CanUndoAIChange
         {
             get
             {
-                var change = NodeModel?.AIChange;
-                return change != null && WorkspaceViewModel.Model.CanUndoAITurn(change.TurnId);
+                var node = NodeModel;
+                return node != null
+                    && WorkspaceViewModel.Model.GetAINodeUndoAvailability(node.GUID) == AIUndoAvailability.Available;
             }
         }
 
         /// <summary>
-        /// Undoes the AI Assistant turn that changed this node, if it is the latest undo step. The
-        /// turn's whole undo step is reverted, so every node it touched goes back.
+        /// Tooltip for "Undo this change": what the button does, or why it is disabled.
+        /// </summary>
+        internal string UndoAIChangeToolTip
+        {
+            get
+            {
+                var node = NodeModel;
+                if (node == null) return Wpf.Properties.Resources.AIChangePopoverUndoUnavailable;
+
+                switch (WorkspaceViewModel.Model.GetAINodeUndoAvailability(node.GUID))
+                {
+                    case AIUndoAvailability.Available:
+                        return Wpf.Properties.Resources.AIChangePopoverUndoToolTip;
+                    case AIUndoAvailability.DependsOnOtherChanges:
+                        return Wpf.Properties.Resources.AIChangePopoverUndoUseUndoAll;
+                    case AIUndoAvailability.AssistantWorking:
+                        return Wpf.Properties.Resources.AIChangeSummaryChipUndoAllWorking;
+                    default:
+                        return Wpf.Properties.Resources.AIChangePopoverUndoUnavailable;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Puts this node back as it was before the Assistant changed it. The turn's other nodes
+        /// stay.
         /// </summary>
         internal void UndoAIChange()
         {
-            if (!CanUndoAIChange) return;
+            var node = NodeModel;
+            if (node == null || !CanUndoAIChange) return;
 
-            DynamoViewModel.UndoCommand.Execute(null);
+            WorkspaceViewModel.Model.UndoAINodeChange(node.GUID);
         }
 
         /// <summary>

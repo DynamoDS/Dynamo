@@ -1053,6 +1053,173 @@ namespace Dynamo.Controls
             Keyboard.Focus(this);
         }
 
+        protected override void OnPreviewKeyDown(KeyEventArgs e)
+        {
+            base.OnPreviewKeyDown(e);
+            if (e.Handled || e.Key != Key.Tab)
+            {
+                return;
+            }
+
+            var forward = Keyboard.Modifiers == System.Windows.Input.ModifierKeys.None;
+            var backward = Keyboard.Modifiers == System.Windows.Input.ModifierKeys.Shift;
+            if (!forward && !backward)
+            {
+                return;
+            }
+
+            if (IsTypingInSummaryChip(Keyboard.FocusedElement as DependencyObject))
+            {
+                return;
+            }
+
+            if (TryHandleSummaryChipTab(forward))
+            {
+                e.Handled = true;
+            }
+        }
+
+        /// <summary>
+        /// Moves Tab through the chip buttons. The next Tab after the last button moves focus on, and Shift+Tab on the first button moves focus back.
+        /// </summary>
+        /// <param name="forward">True for Tab, false for Shift+Tab.</param>
+        internal bool TryHandleSummaryChipTab(bool forward)
+        {
+            var chip = FindVisibleSummaryChip();
+            if (chip == null)
+            {
+                return false;
+            }
+
+            var stops = ChipTabStops(chip);
+            if (stops.Count == 0)
+            {
+                return false;
+            }
+
+            var focused = Keyboard.FocusedElement as DependencyObject;
+            var current = -1;
+            for (var i = 0; i < stops.Count; i++)
+            {
+                if (ReferenceEquals(focused, stops[i]))
+                {
+                    current = i;
+                    break;
+                }
+            }
+
+            if (current >= 0)
+            {
+                var next = forward ? current + 1 : current - 1;
+                if (next >= 0 && next < stops.Count)
+                {
+                    Keyboard.Focus(stops[next]);
+                    return true;
+                }
+
+                MoveFocusOffChip(stops[current], forward);
+                return true;
+            }
+
+            if (IsInsideChip(focused, chip))
+            {
+                MoveFocusOffChip(focused as UIElement, forward);
+                return true;
+            }
+
+            if (!forward || KeepsItsOwnTab(focused))
+            {
+                return false;
+            }
+
+            Keyboard.Focus(stops[0]);
+            return true;
+        }
+
+        private static void MoveFocusOffChip(UIElement element, bool forward)
+        {
+            element?.MoveFocus(new TraversalRequest(forward
+                ? FocusNavigationDirection.Next
+                : FocusNavigationDirection.Previous));
+        }
+
+        private static bool IsInsideChip(DependencyObject element, AIChangeSummaryChip chip)
+        {
+            for (var current = element; current != null; current = VisualTreeHelper.GetParent(current) ?? LogicalTreeHelper.GetParent(current))
+            {
+                if (ReferenceEquals(current, chip))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool KeepsItsOwnTab(DependencyObject element)
+        {
+            for (var current = element; current != null; current = VisualTreeHelper.GetParent(current) ?? LogicalTreeHelper.GetParent(current))
+            {
+                if (current is WorkspaceView)
+                {
+                    return false;
+                }
+
+                if (current is MenuBase or ToolBar or ComboBox or System.Windows.Controls.TabControl or ListBox or TreeView)
+                {
+                    return true;
+                }
+
+                var name = current.GetType().Name;
+                if (name == "LibraryView" || name == "WebView2")
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static List<Button> ChipTabStops(AIChangeSummaryChip chip)
+        {
+            var stops = new List<Button>();
+            foreach (var button in new[] { chip.PreviousButton, chip.StepButton, chip.NextButton, chip.UndoAllButton })
+            {
+                if (button != null && button.IsVisible && button.IsEnabled)
+                {
+                    stops.Add(button);
+                }
+            }
+
+            return stops;
+        }
+
+        private static bool IsTypingInSummaryChip(DependencyObject element)
+        {
+            for (var current = element; current != null; current = VisualTreeHelper.GetParent(current) ?? LogicalTreeHelper.GetParent(current))
+            {
+                if (current is TextBoxBase or PasswordBox || current is ICSharpCode.AvalonEdit.Editing.TextArea)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private AIChangeSummaryChip FindVisibleSummaryChip()
+        {
+            foreach (var chip in this.ChildrenOfType<AIChangeSummaryChip>())
+            {
+                if (chip.PreviousButton != null && chip.PreviousButton.IsVisible)
+                {
+                    return chip;
+                }
+            }
+
+            return null;
+        }
+
         private void OnRequestPaste()
         {
             // When focus is at webview2 component Keyboard.FocusedElement returns null so we interrupt the execution
