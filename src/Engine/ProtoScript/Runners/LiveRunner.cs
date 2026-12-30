@@ -811,7 +811,7 @@ namespace ProtoScript.Runners
                 List<AssociativeNode> removedNodes = GetInactiveASTList(oldSubTree.AstNodes, st.AstNodes);
 
                 // Removed profiling markers are always deactivated, whichever branch below runs. Input
-                // subtrees and force-executed subtrees otherwise keep their removed statements active, but
+                // subtrees otherwise keep their removed statements active, but
                 // turning profiling off force-executes every node, input nodes included. A marker left
                 // active would keep running, pile up each time profiling is turned back on, and could be
                 // the last statement a run executes. That last statement prefixes the next run's callsite
@@ -837,8 +837,10 @@ namespace ProtoScript.Runners
                         }
                     }
                 }
-                else if (!st.ForceExecution)
+                else
                 {
+                    // Deactivate removed statements, force-executed subtree or not. A statement left
+                    // active keeps running next to the one that replaced it (DYN-11208).
                     // We only need the removed binary ASTs
                     // Function definitions are handled in ChangeSetData.RemovedFunctionDefNodesFromModification
                     csData.RemovedBinaryNodesFromModification.AddRange(removedNodes.Where(n => n is BinaryExpressionNode));

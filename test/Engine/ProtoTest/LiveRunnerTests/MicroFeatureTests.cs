@@ -3725,6 +3725,70 @@ OUT = 100"", [""IN""], [[]]); x = x;"
         }
 
         [Test]
+        public void ForceExecutedSubtreeWithChangedInputDoesNotKeepOldStatement()
+        {
+            // DYN-11208: a node whose input was rewired, in a run that force-executes every node.
+            List<string> codes = new List<string>()
+            {
+                @"import(""FFITarget.dll"");TestUpdateCount.Reset();",
+                "s1 = 10;",
+                "s2 = 20;",
+                "p = TestUpdateCount.Ctor(s1, 20);",
+                "a = p.UpdateCount; v = p.Val;",
+                "p = TestUpdateCount.Ctor(s2, 20);"
+            };
+
+            Guid importGuid = System.Guid.NewGuid();
+            Guid s1Guid = System.Guid.NewGuid();
+            Guid s2Guid = System.Guid.NewGuid();
+            Guid pGuid = System.Guid.NewGuid();
+            Guid resultGuid = System.Guid.NewGuid();
+
+            List<Subtree> added = new List<Subtree>();
+            added.Add(ProtoTestFx.TD.TestFrameWork.CreateSubTreeFromCode(importGuid, codes[0]));
+            liveRunner.UpdateGraph(new GraphSyncData(null, added, null));
+
+            added = new List<Subtree>();
+            added.Add(ProtoTestFx.TD.TestFrameWork.CreateSubTreeFromCode(s1Guid, codes[1]));
+            added.Add(ProtoTestFx.TD.TestFrameWork.CreateSubTreeFromCode(s2Guid, codes[2]));
+            added.Add(ProtoTestFx.TD.TestFrameWork.CreateSubTreeFromCode(pGuid, codes[3]));
+            added.Add(ProtoTestFx.TD.TestFrameWork.CreateSubTreeFromCode(resultGuid, codes[4]));
+            liveRunner.UpdateGraph(new GraphSyncData(null, added, null));
+            AssertValue("a", 1);
+            AssertValue("v", 30);
+
+            Func<string, List<Subtree>> forceExecuteAll = pCode =>
+            {
+                var modified = new List<Subtree>();
+                foreach (var pair in new[]
+                {
+                    Tuple.Create(s1Guid, codes[1]),
+                    Tuple.Create(s2Guid, codes[2]),
+                    Tuple.Create(pGuid, pCode),
+                    Tuple.Create(resultGuid, codes[4])
+                })
+                {
+                    Subtree subtree = ProtoTestFx.TD.TestFrameWork.CreateSubTreeFromCode(pair.Item1, pair.Item2);
+                    subtree.ForceExecution = true;
+                    subtree.DeltaComputation = true;
+                    subtree.IsInput = pair.Item1 == s1Guid || pair.Item1 == s2Guid;
+                    modified.Add(subtree);
+                }
+                return modified;
+            };
+
+            // Rewire p from s1 to s2 and force-execute every node.
+            liveRunner.UpdateGraph(new GraphSyncData(null, null, forceExecuteAll(codes[5])));
+            AssertValue("a", 2);
+            AssertValue("v", 40);
+
+            // Force-execute every node again with no changes. p must run exactly once more.
+            liveRunner.UpdateGraph(new GraphSyncData(null, null, forceExecuteAll(codes[5])));
+            AssertValue("a", 3);
+            AssertValue("v", 40);
+        }
+
+        [Test]
         public void ReproMAGN3551()
         {
             List<string> codes = new List<string>() 
@@ -6691,11 +6755,23 @@ s = 1;
 
         [Test]
         [Category("UnitTests")]
-        public void OrdinaryStatementRemovedOnForceExecution_StaysActive()
+        public void OrdinaryStatementRemovedOnForceExecution_IsDeactivated()
         {
-            // Control: DYN-11176 only changes markers. Other statements removed from a force-executed
-            // subtree keep their existing behaviour. It also shows the test above can fail.
+            // A statement removed from a force-executed subtree must stop running, like one removed
+            // from any other subtree (DYN-11208).
             var (before, after) = ActiveGraphNodesForAStatementRemovedOnForceExecution(flagAsProfilingMarker: false);
+
+            Assert.AreEqual(1, before);
+            Assert.AreEqual(0, after, "removing the statement should deactivate its graph nodes");
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void OrdinaryStatementRemovedOnForceExecutionOfInputNode_StaysActive()
+        {
+            // Control: input nodes take a separate branch in UpdateCachedASTList that only deactivates
+            // markers. It also shows the marker tests can fail.
+            var (before, after) = ActiveGraphNodesForAStatementRemovedOnForceExecution(flagAsProfilingMarker: false, isInput: true);
 
             Assert.AreEqual(1, before);
             Assert.AreEqual(1, after);
