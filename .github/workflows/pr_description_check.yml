@@ -4,9 +4,9 @@ on:
   pull_request:
     types: [opened, edited, reopened]
 
-# A newer push to the same PR supersedes this run, so cancel the stale one.
-# Other events (push to master, schedule, dispatch) get a group per run, so
-# they are never cancelled or queued behind each other.
+# This workflow runs when a PR is opened, edited or reopened, not on pushes.
+# A newer one of these events on the same PR supersedes this run, so cancel
+# the stale one.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}

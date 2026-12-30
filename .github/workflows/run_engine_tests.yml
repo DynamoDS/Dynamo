@@ -90,7 +90,7 @@ jobs:
       # typo'd category or a missing NUnit adapter), which would make the gate
       # silently pass. Parse the TRX and fail unless tests actually ran.
       - name: Verify tests executed
-        if: always()
+        if: ${{ !cancelled() }}
         run: |
           $trx = Get-ChildItem "${{ github.workspace }}\TestResults\*.trx" -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $trx) {
@@ -107,7 +107,7 @@ jobs:
 
       - name: Publish test results
         uses: actions/upload-artifact@v7
-        if: always()
+        if: ${{ !cancelled() }}
         with:
           name: prototest-results
           path: ${{ github.workspace }}\TestResults\*.trx
