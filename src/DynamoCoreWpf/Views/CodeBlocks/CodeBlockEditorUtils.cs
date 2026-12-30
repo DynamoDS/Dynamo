@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows.Media;
@@ -17,6 +19,32 @@ namespace Dynamo.Wpf.Views
     /// </summary>
     public static class CodeHighlightingRuleFactory
     {
+        // These Regex's must match with the grammars in the DS ATG for digits
+        // Refer to the 'number' and 'float' tokens in Start.atg
+        //*******************************************************************************
+        // number = digit {digit} .
+        // float = digit {digit} '.' digit {digit} [('E' | 'e') ['+'|'-'] digit {digit}].
+        //*******************************************************************************
+
+        [StringSyntax("regex")]
+        private const string digit = @"(-?\b\d+)";
+
+        [StringSyntax("regex")]
+        private const string floatingPoint = @"(\.[0-9]+)";
+
+        [StringSyntax("regex")]
+        private const string exponent = @"([eE][+-]?[0-9]+)";
+
+        private const string numberWithExponent = digit + floatingPoint + exponent;
+        private const string numberWithOptionalDecimal = digit + floatingPoint + "?";
+        private const string finalRegex = numberWithExponent + "|" + numberWithOptionalDecimal;
+
+        private static readonly Regex highlightRegex = new Regex(finalRegex, RegexOptions.Compiled);
+
+        // The latest word list regexes, shared by all editors until the loaded libraries change.
+        private static Regex classRegex;
+        private static Regex methodRegex;
+
         /// <summary>
         /// Create hight lighting rule for number.
         /// </summary>
@@ -30,22 +58,7 @@ namespace Dynamo.Wpf.Views
             {
                 Foreground = new CustomizedBrush(color)
             };
-
-            // These Regex's must match with the grammars in the DS ATG for digits
-            // Refer to the 'number' and 'float' tokens in Start.atg
-            //*******************************************************************************
-            // number = digit {digit} .
-            // float = digit {digit} '.' digit {digit} [('E' | 'e') ['+'|'-'] digit {digit}].
-            //*******************************************************************************
-
-            string digit = @"(-?\b\d+)";
-            string floatingPoint = @"(\.[0-9]+)";
-            string numberWithOptionalDecimal = digit + floatingPoint + "?";
-
-            string exponent = @"([eE][+-]?[0-9]+)";
-            string numberWithExponent = digit + floatingPoint + exponent;
-
-            digitRule.Regex = new Regex(numberWithExponent + "|" + numberWithOptionalDecimal);
+            digitRule.Regex = highlightRegex;
 
             return digitRule;
         }
@@ -57,6 +70,9 @@ namespace Dynamo.Wpf.Views
         /// <returns></returns>
         public static HighlightingRule CreateClassHighlightRule(EngineController engineController)
         {
+            var wordList = engineController.CodeCompletionServices.GetClasses();
+            if (!wordList.Any()) return null;
+
             Color color = (Color)ColorConverter.ConvertFromString("#b7d78c");
             var classHighlightRule = new HighlightingRule
             {
@@ -66,11 +82,7 @@ namespace Dynamo.Wpf.Views
                 }
             };
 
-            var wordList = engineController.CodeCompletionServices.GetClasses();
-            if (!wordList.Any()) return null;
-
-            String regex = String.Format(@"\b({0})\b", String.Join("|", wordList));
-            classHighlightRule.Regex = new Regex(regex);
+            classHighlightRule.Regex = GetWordListRegex(wordList, ref classRegex);
 
             return classHighlightRule;
         }
@@ -81,6 +93,9 @@ namespace Dynamo.Wpf.Views
         /// <returns></returns>
         public static HighlightingRule CreateMethodHighlightRule(EngineController engineController)
         {
+            var wordList = engineController.CodeCompletionServices.GetGlobals();
+            if (!wordList.Any()) return null;
+
             Color color = (Color)ColorConverter.ConvertFromString("#84d7ce");
             var methodHighlightRule = new HighlightingRule
             {
@@ -90,13 +105,26 @@ namespace Dynamo.Wpf.Views
                 }
             };
 
-            var wordList = engineController.CodeCompletionServices.GetGlobals();
-            if (!wordList.Any()) return null;
-
-            String regex = String.Format(@"\b({0})\b", String.Join("|", wordList));
-            methodHighlightRule.Regex = new Regex(regex);
+            methodHighlightRule.Regex = GetWordListRegex(wordList, ref methodRegex);
 
             return methodHighlightRule;
+        }
+
+        /// <summary>
+        /// Returns a regex that matches any of the given words, reusing the cached one if the words are unchanged.
+        /// </summary>
+        private static Regex GetWordListRegex(IEnumerable<string> wordList, ref Regex cachedRegex)
+        {
+            var pattern = string.Format(@"\b({0})\b", string.Join("|", wordList.Distinct()));
+            var regex = cachedRegex;
+            if (regex?.ToString() != pattern)
+            {
+                // Not RegexOptions.Compiled: with over a thousand words it is slower both to build and to match.
+                regex = new Regex(pattern);
+                cachedRegex = regex;
+            }
+
+            return regex;
         }
 
 
