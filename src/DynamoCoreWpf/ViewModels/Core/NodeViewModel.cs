@@ -859,13 +859,15 @@ namespace Dynamo.ViewModels
         }
 
         /// <summary>
-        /// Clears the AI change record when a person selects the node. Selections inside an AI edit keep it.
+        /// Clears the AI change record when a person selects the node. Selections inside an AI edit,
+        /// and the review moving on to the node, keep it.
         /// </summary>
         internal void ClearAIChangeOnSelect()
         {
             var node = NodeModel;
             if (node?.AIChange == null) return;
             if (WorkspaceViewModel?.Model?.IsAIEditInProgress == true) return;
+            if (WorkspaceViewModel?.IsNavigatingAIReview == true) return;
 
             node.ClearAIChange();
         }
@@ -1042,10 +1044,17 @@ namespace Dynamo.ViewModels
             if (next.NodeViewModel != this)
             {
                 // Moving the review along is not a person picking the node, so selecting it must not
-                // clear the AI change being reviewed (see ClearAIChangeOnSelect)
-                using (WorkspaceViewModel.Model.BeginAIEdit())
+                // clear the AI change being reviewed (see ClearAIChangeOnSelect). The flag is enough
+                // because selection and the clear both run synchronously inside FocusNode. A narrow
+                // flag, not BeginAIEdit, which is for DynamoMCP edits and would mark this as one.
+                WorkspaceViewModel.IsNavigatingAIReview = true;
+                try
                 {
                     WorkspaceViewModel.FocusNodeCommand.Execute(next.NodeViewModel.NodeModel.GUID.ToString());
+                }
+                finally
+                {
+                    WorkspaceViewModel.IsNavigatingAIReview = false;
                 }
             }
 

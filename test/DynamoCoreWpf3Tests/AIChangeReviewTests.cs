@@ -746,6 +746,42 @@ namespace DynamoCoreWpfTests
 
         [Test]
         [Category("UnitTests")]
+        public void WhenNextChangeMovesToAnotherNodeThenItsAIChangeIsKept()
+        {
+            var first = AddTwoInputNode();
+            var second = AddTwoInputNode();
+            Workspace.RecordAINodeChange(first.GUID, AIChangeKind.Modified, TurnA, "a", null, "A.out");
+            Workspace.RecordAINodeChange(second.GUID, AIChangeKind.Modified, TurnA, "b", null, "B.out");
+            DispatcherUtil.DoEvents();
+            var firstA = PortViewModelOf(PortViewOf(first, "a"));
+            Assert.IsFalse(Workspace.IsAIEditInProgress, "No AI edit scope hides the person-selection clear.");
+
+            firstA.NodeViewModel.ShowNextAIChange(firstA);
+            DispatcherUtil.DoEvents();
+
+            Assert.IsTrue(second.IsSelected);
+            Assert.IsNotNull(second.AIChange, "Moving the review along is not a person picking the node.");
+            Assert.IsFalse(ViewModel.CurrentSpaceViewModel.IsNavigatingAIReview, "The bypass ends with the move.");
+        }
+
+        [Test]
+        [Category("UnitTests")]
+        public void WhenAPersonSelectsANodeThenItsAIChangeIsCleared()
+        {
+            var node = AddTwoInputNode();
+            Workspace.RecordAINodeChange(node.GUID, AIChangeKind.Modified, TurnA, "a", null, "A.out");
+            DispatcherUtil.DoEvents();
+            Assert.IsNotNull(node.AIChange);
+
+            Dynamo.Selection.DynamoSelection.Instance.ClearSelection();
+            Dynamo.Selection.DynamoSelection.Instance.Selection.Add(node);
+            DispatcherUtil.DoEvents();
+
+            Assert.IsNull(node.AIChange);
+        }
+
+        [Test]
+        [Category("UnitTests")]
         public void NextChangeIsDisabledForATurnsOnlyChangedInput()
         {
             var node = AddTwoInputNode();
